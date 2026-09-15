@@ -24,7 +24,9 @@ nv path/to/file
 
 The installer builds pinned Neovim 0.12.5, runs the isolated smoke check, links
 `${XDG_CONFIG_HOME:-$HOME/.config}/nv` to this checkout, and adds the launcher to
-your Nix user profile. An existing link to this checkout is accepted; any other
+your Nix user profile. It prints each stage and enables verbose Nix build output;
+initial evaluation and downloads can still take time. An existing link to this
+checkout is accepted; any other
 existing config path is refused without replacement.
 
 It detects `profile add` versus older `profile install` and passes the
