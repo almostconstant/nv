@@ -15,51 +15,46 @@ servers yet. Tested on Linux/aarch64; macOS runtime testing is still pending.
 
 ## Setup
 
-Requires Nix. From this checkout, build the launcher with pinned Neovim 0.12.5:
+Requires Nix and Bash. From this checkout:
 
 ```sh
-nix-build nv.nix
-bash tests/smoke.sh
-```
-
-Link the checkout into Neovim's config location. This keeps configuration editable
-and future plugin lockfile updates writable. The following refuses an existing
-`nv` path; inspect that path yourself rather than overwriting it:
-
-```sh
-config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
-if [ -e "$config_home/nv" ] || [ -L "$config_home/nv" ]; then
-  printf '%s\n' "Config path already exists: $config_home/nv" >&2
-else
-  mkdir -p "$config_home"
-  ln -s "$PWD" "$config_home/nv"
-fi
-```
-
-### Install the launcher
-
-Once the config link points to this checkout, add the built launcher to your Nix
-user profile:
-
-```sh
-nix --extra-experimental-features nix-command profile add "$(readlink result)"
+bash scripts/install.sh
 nv path/to/file
 ```
 
-Older Nix versions (including 2.28) use `profile install` instead of `profile add`.
-On newer versions, `install` is a deprecated alias. No flakes are required.
+The installer builds pinned Neovim 0.12.5, runs the isolated smoke check, links
+`${XDG_CONFIG_HOME:-$HOME/.config}/nv` to this checkout, and adds the launcher to
+your Nix user profile. An existing link to this checkout is accepted; any other
+existing config path is refused without replacement.
+
+It detects `profile add` versus older `profile install` and passes the
+`nix-command` feature flag explicitly. No flakes, shell config changes, or global
+Nix settings are required. It does not remove existing profile packages; use the
+update instructions below when replacing an installed launcher.
+
+### Just tasks
+
+With [Just](https://just.systems/) installed:
+
+```sh
+just           # List tasks
+just build     # Build the launcher
+just test      # Build, then run isolated startup and installer checks
+just install   # Run the installer
+```
+
+Just is optional; each recipe delegates to the same commands and scripts.
 
 Your Nix profile's `bin` directory must be on `PATH`, normally configured by Nix's
 shell initialization. If `nv` is not found, check that initialization; a common
 profile path is `$HOME/.nix-profile/bin`. No manual binary copy is needed.
 
-To enable the modern CLI persistently, add
-`extra-experimental-features = nix-command` to `~/.config/nix/nix.conf`; then the
-per-command flag can be omitted. Preserve other settings already in that file.
-
-For checkout testing without profile installation, use `./result/bin/nv`.
-Home Manager users can instead add `(import /absolute/path/to/nv/nv.nix {})` to
-`home.packages` and manage installation through Home Manager.
+For checkout testing without profile installation, build with `nix-build nv.nix`
+and use `./result/bin/nv` (the config symlink must already exist). The smoke check
+creates a temporary config link instead and needs no home-directory setup.
+Home Manager users can add `(import /absolute/path/to/nv/nv.nix {})` to
+`home.packages` and manage the config symlink themselves rather than running the
+profile installer.
 
 Keep the checkout at its linked location. Lua changes take effect on the next
 launch without rebuilding or reinstalling.

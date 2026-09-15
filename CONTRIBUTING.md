@@ -10,9 +10,20 @@
 From the repository root:
 
 ```sh
+just test
+```
+
+Without Just:
+
+```sh
 nix-build nv.nix
 bash tests/smoke.sh
+bash tests/install.sh
 ```
+
+Installer checks use temporary paths and mocked build/profile commands. They
+cover build and smoke failures, config conflicts, an existing correct symlink,
+and both Nix command names without modifying your real profile.
 
 The headless smoke check uses temporary XDG directories and a config symlink;
 no home-directory installation is needed. It checks startup, isolated paths,
