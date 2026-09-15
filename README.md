@@ -1,0 +1,3 @@
+# nv
+
+Neovim config
