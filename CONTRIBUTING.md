@@ -16,6 +16,43 @@
   replacement is deliberate.
 - Do not hide required dependency failures behind silent `pcall(require, ...)`.
 
+## Target-version APIs
+
+Target Neovim 0.12 directly; do not add compatibility shims for older versions.
+Before copying older configuration examples, check installed
+`:help deprecated-0.12`, `:help deprecated-0.11`, and the relevant API help.
+
+Common 0.12 migration traps:
+
+| Older pattern | Use instead |
+| --- | --- |
+| `buffer` option in `vim.keymap.set()` / `vim.keymap.del()` | `buf` |
+| `float` option in diagnostic jump configuration | `on_jump` callback for float behavior |
+| `vim.diff()` | `vim.text.diff()` |
+| `vim.lsp.semantic_tokens.start()` / `stop()` | `vim.lsp.semantic_tokens.enable(true/false)` |
+| `vim.lsp.codelens.refresh()` / `clear()` | `vim.lsp.codelens.enable(true/false)` |
+| `vim.lsp.stop_client()` | `client:stop()` |
+| `vim.lsp.set_log_level()` | `vim.lsp.log.set_level()` |
+
+These are migration directions, not guarantees of identical signatures; consult
+API help for arguments and lifecycle behavior. Even 0.11 diagnostic migration
+examples use `float = true`, which is deprecated in 0.12.
+
+Earlier changes also matter:
+
+- Use `vim.hl`, not `vim.highlight`; `vim.uv`, not `vim.loop`.
+- Use `vim.lsp.config()` and `vim.lsp.enable()`, not legacy
+  `require('lspconfig').<server>.setup()`. The `nvim-lspconfig` plugin remains useful
+  as a configuration provider; its old setup API is deprecated, not the plugin.
+- Use colon syntax for LSP client methods, such as `client:supports_method(...)`.
+- Configure diagnostic signs with `vim.diagnostic.config({ signs = ... })`, not
+  `sign_define()` calls.
+- Pass hover and signature-help options to their `vim.lsp.buf` functions rather
+  than installing old `vim.lsp.with()` response-handler overrides.
+
+References: [Neovim 0.12 deprecations](https://github.com/neovim/neovim/blob/v0.12.0/runtime/doc/deprecated.txt),
+[LSP configuration migration](https://github.com/neovim/nvim-lspconfig#readme).
+
 ## Autocmds and augroups
 
 Use one named augroup per feature, owned by one file. Prefix names with `nv.`
