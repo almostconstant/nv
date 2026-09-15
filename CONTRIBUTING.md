@@ -5,6 +5,21 @@
 - Run available checks and report which platforms you tested.
 - Update documentation for user-facing changes.
 
+## Checks
+
+From the repository root:
+
+```sh
+nix-build nv.nix
+bash tests/smoke.sh
+```
+
+The headless smoke check uses temporary XDG directories and a config symlink;
+no home-directory installation is needed. It checks startup, isolated paths,
+argument forwarding, base defaults, and duplicate-free autocmd registration.
+An alternate launcher can be supplied as `bash tests/smoke.sh /path/to/nv`.
+Report platforms actually tested; a Linux pass is not macOS verification.
+
 ## Lua and Neovim conventions
 
 - Prefer Lua APIs such as `vim.opt`, `vim.opt_local`, `vim.keymap.set`, and

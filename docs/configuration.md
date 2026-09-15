@@ -49,12 +49,16 @@ version-control the generated lockfile; do not hand-edit it. Review updates befo
 accepting them and restart to consistently use updated plugin code.
 
 Nix owns Neovim and external executables; `vim.pack` owns Neovim plugins.
+`nv.nix` pins a Nixpkgs revision and content hash, currently providing Neovim
+0.12.5. Its optional `pkgs` argument supports integration with another Nix
+configuration, but must still supply Neovim 0.12.
 Tree-sitter parser artifacts must have one installation owner, not competing
 Nix and plugin-managed installations.
 
 The launcher sets `NVIM_APPNAME=nv` before starting Neovim, keeping standard paths
-separate from `nvim`. Deployment must accommodate writable plugin lockfile updates
-rather than assuming the configuration can live entirely in the read-only Nix store.
+separate from `nvim`. The config directory is a symlink to the writable checkout,
+not a read-only Nix-store copy. Nix builds the launcher independently of the Lua
+files; see the [setup instructions](../README.md#setup).
 
 ## References
 
