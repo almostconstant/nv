@@ -5,6 +5,8 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 launcher=${1:-"$repo/result/bin/nv"}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# Neovim resolves buffer filenames physically (macOS /var points to /private/var).
+tmp=$(cd "$tmp" && pwd -P)
 
 export XDG_CONFIG_HOME="$tmp/config"
 export XDG_DATA_HOME="$tmp/data"
@@ -25,7 +27,9 @@ local ok, err = pcall(function()
   for _, kind in ipairs({ "config", "data", "state", "cache" }) do
     assert(vim.fn.stdpath(kind) == vim.env.NV_SMOKE_TMP .. "/" .. kind .. "/nv")
   end
-  assert(vim.api.nvim_buf_get_name(0) == vim.env.NV_SMOKE_TMP .. "/file with spaces.txt")
+  local expected = vim.env.NV_SMOKE_TMP .. "/file with spaces.txt"
+  local actual = vim.api.nvim_buf_get_name(0)
+  assert(actual == expected, ("Buffer path: expected %s, got %s"):format(expected, actual))
   assert(vim.g.mapleader == " " and vim.g.maplocalleader == " ")
   assert(vim.o.number and vim.o.ignorecase and vim.o.smartcase)
   assert(vim.o.splitright and vim.o.splitbelow)
