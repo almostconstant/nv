@@ -1,0 +1,63 @@
+# Configuration organization
+
+These conventions describe how `nv` configuration is organized as it is built;
+not every directory or feature exists yet.
+
+Use Neovim's standard runtime directories and loading order, not a custom loader.
+Keep configuration split from the beginning and `init.lua` small. Prefer built-in
+features; add plugins only for meaningful functionality or quality-of-life gains.
+
+## Directory responsibilities
+
+| Location | Responsibility |
+| --- | --- |
+| `init.lua` | Leader keys, globals plugins read during startup, and `vim.pack.add()` declarations. |
+| `plugin/` | Automatically loaded, plugin-independent options, mappings, autocmds, and native feature setup. |
+| `after/plugin/` | Plugin-dependent setup and mappings, plus deliberate late overrides. |
+| `after/ftplugin/` | Filetype-local overrides after bundled and plugin defaults. |
+| `lsp/` | Locally owned language-server definitions. |
+| `after/lsp/` | Overrides of supplied language-server definitions. |
+| `lua/nv/` | Reusable helpers only when needed; explicitly loaded with `require()`. |
+| `nv.nix` | Neovim, the isolated `nv` launcher, and required external executables. |
+| `nvim-pack-lock.json` | Generated plugin lockfile, committed to version control once plugins are added. |
+
+Add feature-specific files and runtime directories when their first feature lands;
+no empty placeholders. Keep general mappings separate from plugin-dependent
+mappings, which belong with the corresponding setup in `after/plugin/`.
+
+## Loading phases
+
+- `init.lua` establishes pre-load settings and declares packages.
+  `vim.pack.add()` waits for installation and makes plugins available on the runtime
+  path. During `init.lua`, its default defers plugin startup scripts to normal startup.
+- `plugin/` files load automatically in runtime order, alphabetically within each
+  runtime directory. Keep our files independent; do not also load them with `require()`.
+- Use `after/plugin/` when setup needs the normal plugin startup phase to finish.
+  `after/` controls loading order; it neither installs dependencies nor waits for
+  asynchronous initialization. Filetype and LSP overrides follow their own loading
+  phases, not a single universal "after everything" hook.
+- Use buffer-local settings in `after/ftplugin/`. Server definitions in `lsp/`
+  still need activation with `vim.lsp.enable()`; activate supplied definitions
+  after their config-provider plugin is available.
+- Use normal startup loading. No custom lazy-loading framework; consider targeted
+  deferral only for measured startup cost.
+
+## Dependency management
+
+Use native `vim.pack`, accepting its experimental status. Pin plugin commits and
+version-control the generated lockfile; do not hand-edit it. Review updates before
+accepting them and restart to consistently use updated plugin code.
+
+Nix owns Neovim and external executables; `vim.pack` owns Neovim plugins.
+Tree-sitter parser artifacts must have one installation owner, not competing
+Nix and plugin-managed installations.
+
+The launcher sets `NVIM_APPNAME=nv` before starting Neovim, keeping standard paths
+separate from `nvim`. Deployment must accommodate writable plugin lockfile updates
+rather than assuming the configuration can live entirely in the read-only Nix store.
+
+## References
+
+- [Neovim 0.12 startup and runtime loading](https://github.com/neovim/neovim/blob/v0.12.0/runtime/doc/starting.txt)
+- [Native package management](https://github.com/neovim/neovim/blob/v0.12.0/runtime/doc/pack.txt)
+- [LSP configuration](https://github.com/neovim/neovim/blob/v0.12.0/runtime/doc/lsp.txt)
