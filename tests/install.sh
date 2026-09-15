@@ -14,6 +14,7 @@ export PATH="$tmp/bin:$PATH"
 cat > "$tmp/bin/nix-build" <<'SH'
 #!/usr/bin/env bash
 set -eu
+[[ " $* " == *' --verbose '* ]]
 printf 'build\n' >> "$INSTALL_LOG"
 exit "${BUILD_STATUS:-0}"
 SH
@@ -42,7 +43,10 @@ if SMOKE_STATUS=1 run; then echo 'Expected smoke failure' >&2; exit 1; fi
 [[ ! -e "$XDG_CONFIG_HOME/nv" && ! -L "$XDG_CONFIG_HOME/nv" ]]
 
 : > "$INSTALL_LOG"
-run
+run > "$tmp/output" 2>&1
+for stage in 'Building nv' 'Checking startup' 'Linking config' 'Installing into Nix profile'; do
+  grep -F "$stage" "$tmp/output"
+done
 [[ "$XDG_CONFIG_HOME/nv" -ef "$tmp/repo" ]]
 printf '%s\n' build smoke '--extra-experimental-features nix-command profile add /nix/store/test-nv' > "$tmp/expected"
 cmp "$tmp/expected" "$INSTALL_LOG"

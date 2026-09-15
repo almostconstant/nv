@@ -4,7 +4,7 @@ default:
 
 # Build the pinned Neovim launcher.
 build:
-    nix-build nv.nix
+    nix-build --verbose nv.nix
 
 # Build and run isolated startup and installer checks.
 test: build
