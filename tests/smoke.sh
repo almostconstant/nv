@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+launcher=${1:-"$repo/result/bin/nv"}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+export XDG_CONFIG_HOME="$tmp/config"
+export XDG_DATA_HOME="$tmp/data"
+export XDG_STATE_HOME="$tmp/state"
+export XDG_CACHE_HOME="$tmp/cache"
+export XDG_CONFIG_DIRS="$tmp/config-dirs"
+export XDG_DATA_DIRS="$tmp/data-dirs"
+export NV_SMOKE_ROOT="$repo"
+export NV_SMOKE_TMP="$tmp"
+mkdir -p "$XDG_CONFIG_HOME"
+ln -s "$repo" "$XDG_CONFIG_HOME/nv"
+
+cat > "$tmp/check.lua" <<'LUA'
+local ok, err = pcall(function()
+  assert(vim.v.errmsg == "", vim.v.errmsg)
+  assert(vim.version().major == 0 and vim.version().minor == 12)
+  assert(vim.env.NVIM_APPNAME == "nv")
+  for _, kind in ipairs({ "config", "data", "state", "cache" }) do
+    assert(vim.fn.stdpath(kind) == vim.env.NV_SMOKE_TMP .. "/" .. kind .. "/nv")
+  end
+  assert(vim.api.nvim_buf_get_name(0) == vim.env.NV_SMOKE_TMP .. "/file with spaces.txt")
+  assert(vim.g.mapleader == " " and vim.g.maplocalleader == " ")
+  assert(vim.o.number and vim.o.ignorecase and vim.o.smartcase)
+  assert(vim.o.splitright and vim.o.splitbelow)
+  assert(vim.fn.maparg("<Esc>", "n", false, true).desc == "Clear search highlight")
+  local file = vim.env.NV_SMOKE_ROOT .. "/plugin/autocmds.lua"
+  dofile(file)
+  dofile(file)
+  assert(#vim.api.nvim_get_autocmds({ group = "nv.yank", event = "TextYankPost" }) == 1)
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "smoke check" })
+  vim.cmd.normal({ "yy", bang = true })
+  assert(vim.v.errmsg == "", vim.v.errmsg)
+end)
+if not ok then
+  io.stderr:write(tostring(err), "\n")
+  vim.cmd.cquit()
+end
+print("nv smoke check passed")
+vim.cmd("qa!")
+LUA
+
+# Override an inherited app name, and preserve a filename containing spaces.
+NVIM_APPNAME=nvim "$launcher" --headless -i NONE "$tmp/file with spaces.txt" \
+  '+lua dofile(vim.env.NV_SMOKE_TMP .. "/check.lua")'

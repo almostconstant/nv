@@ -1,3 +1,7 @@
+# Nix build output links
+/result
+/result-*
+
 # ---> Lua
 # Compiled Lua sources
 luac.out
