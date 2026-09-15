@@ -20,6 +20,10 @@ once setup is available.
 - [Configuration organization](docs/configuration.md) — runtime directories,
   loading order, and dependency management.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for change guidelines.
+
 ## License
 
 [MIT](LICENSE)
