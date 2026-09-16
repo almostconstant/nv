@@ -1,1 +1,12 @@
-vim.keymap.set("n", "<Esc>", "<Cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+local set = vim.keymap.set
+
+set({ "n", "x" }, "<Space>", "<Nop>", { desc = "Disable Space default", silent = true })
+set("n", "<Esc>", "<Cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+
+set("n", "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
+set("n", "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
+
+set("x", "<", "<gv", { desc = "Decrease indent and keep selection" })
+set("x", ">", ">gv", { desc = "Increase indent and keep selection" })
+
+set("n", "<leader>e", "<Cmd>Explore<CR>", { desc = "Open file explorer" })
