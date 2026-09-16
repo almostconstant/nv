@@ -25,11 +25,11 @@ Installer checks use temporary paths and mocked build/profile commands. They
 cover build and smoke failures, config conflicts, an existing correct symlink,
 and both Nix command names without modifying your real profile.
 
-The headless smoke check uses temporary XDG directories and a config symlink;
-no home-directory installation is needed. It only checks the launcher boundary:
-the built command can start with an isolated config and a filename containing
-spaces. Neovim owns validation of editor behavior. An alternate launcher can be
-supplied as `bash tests/smoke.sh /path/to/nv`.
+The headless smoke check uses temporary XDG directories and `-u NONE`; no
+home-directory installation or plugin download is needed. It only checks the
+launcher boundary: the built command can start with a filename containing spaces.
+Neovim owns validation of editor behavior. An alternate launcher can be supplied
+as `bash tests/smoke.sh /path/to/nv`.
 Report platforms actually tested; a Linux pass is not macOS verification.
 
 ## Lua and Neovim conventions

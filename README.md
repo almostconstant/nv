@@ -22,7 +22,7 @@ bash scripts/install.sh
 nv path/to/file
 ```
 
-The installer builds pinned Neovim 0.12.5, runs the isolated smoke check, links
+The installer builds pinned Neovim 0.12.5, runs an isolated launcher check, links
 `${XDG_CONFIG_HOME:-$HOME/.config}/nv` to this checkout, and adds the launcher to
 your Nix user profile. It prints each stage and enables verbose Nix build output;
 initial evaluation and downloads can still take time. An existing link to this
@@ -52,8 +52,8 @@ shell initialization. If `nv` is not found, check that initialization; a common
 profile path is `$HOME/.nix-profile/bin`. No manual binary copy is needed.
 
 For checkout testing without profile installation, build with `nix-build nv.nix`
-and use `./result/bin/nv` (the config symlink must already exist). The smoke check
-creates a temporary config link instead and needs no home-directory setup.
+and use `./result/bin/nv` (the config symlink must already exist). The launcher
+check uses temporary XDG directories and `-u NONE`, so it needs no home-directory setup.
 Home Manager users can add `(import /absolute/path/to/nv/nv.nix {})` to
 `home.packages` and manage the config symlink themselves rather than running the
 profile installer.
