@@ -97,6 +97,7 @@ users should update or remove the package through Home Manager instead.
   it in the current window.
 - English and Norwegian Bokmål spell checking is enabled for Markdown and plain
   text. Neovim may offer to download the missing Bokmål dictionary on first use.
+- Diagnostics display inline when a language server or other provider is active.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
 
 ## Documentation
