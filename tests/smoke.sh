@@ -77,7 +77,7 @@ local ok, err = pcall(function()
   }) do
     assert(vim.fn.executable(executable) == 1, executable .. " is unavailable")
   end
-  assert(vim.fn.maparg("<C-Space>", "i", false, true).desc == "Request LSP completion")
+  assert(vim.tbl_isempty(vim.fn.maparg("<C-Space>", "i", false, true)))
   assert(#vim.api.nvim_get_autocmds({ group = "nv.lsp_completion", event = "LspAttach" }) == 1)
   local listchars = vim.opt.listchars:get()
   assert(listchars.eol == "↵" and listchars.tab == "» ")

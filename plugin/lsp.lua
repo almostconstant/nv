@@ -1,7 +1,5 @@
 vim.opt.completeopt = { "menuone", "noselect", "popup" }
 
-vim.keymap.set("i", "<C-Space>", vim.lsp.completion.get, { desc = "Request LSP completion" })
-
 local group = vim.api.nvim_create_augroup("nv.lsp_completion", { clear = true })
 
 vim.api.nvim_create_autocmd("LspAttach", {
