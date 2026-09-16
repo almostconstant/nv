@@ -42,6 +42,7 @@ local ok, err = pcall(function()
   assert(not vim.api.nvim_get_option_value("wrap", { scope = "global" }))
   assert(vim.bo.filetype == "text")
   assert(vim.wo.wrap and vim.wo.linebreak and vim.wo.breakindent)
+  assert(vim.wo.spell and vim.bo.spelllang == "en,nb")
   vim.cmd("ToggleWrap")
   assert(not vim.wo.wrap and not vim.wo.linebreak and not vim.wo.breakindent)
   vim.cmd("ToggleWrap")
@@ -51,6 +52,7 @@ local ok, err = pcall(function()
   vim.wo.wrap, vim.wo.linebreak, vim.wo.breakindent = false, false, false
   vim.bo.filetype = "markdown"
   assert(vim.wo.wrap and vim.wo.linebreak and vim.wo.breakindent)
+  assert(vim.wo.spell and vim.bo.spelllang == "en,nb")
   assert(vim.fn.maparg("<Esc>", "n", false, true).desc == "Clear search highlight")
   local file = vim.env.NV_SMOKE_ROOT .. "/plugin/autocmds.lua"
   dofile(file)
@@ -68,6 +70,8 @@ print("nv smoke check passed")
 vim.cmd("qa!")
 LUA
 
-# Override an inherited app name, and preserve a filename containing spaces.
-NVIM_APPNAME=nvim "$launcher" --headless -i NONE "$tmp/file with spaces.txt" \
+# Override an inherited app name, preserve a filename containing spaces, and
+# suppress interactive dictionary downloads in the isolated test environment.
+NVIM_APPNAME=nvim "$launcher" --headless -i NONE \
+  --cmd 'lua vim.g.loaded_spellfile_plugin = 1' "$tmp/file with spaces.txt" \
   '+lua dofile(vim.env.NV_SMOKE_TMP .. "/check.lua")'

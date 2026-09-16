@@ -95,6 +95,8 @@ users should update or remove the package through Home Manager instead.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
 - Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` toggles
   it in the current window.
+- English and Norwegian Bokmål spell checking is enabled for Markdown and plain
+  text. Neovim may offer to download the missing Bokmål dictionary on first use.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
 
 ## Documentation
