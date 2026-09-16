@@ -88,20 +88,22 @@ users should update or remove the package through Home Manager instead.
 
 ## Base defaults
 
-- Space is the global and local leader.
+- Space is the global leader; backslash (`\`) is the local leader.
 - Line numbers, a column-80 guide, visible whitespace, and matching-delimiter
   feedback; case-insensitive search unless the pattern contains uppercase.
 - New splits open below or to the right.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
-- Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` toggles
-  it in the current window. Uncounted `j` and `k` follow wrapped screen lines.
+- Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` or local
+  `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
+  screen lines.
 - Visual indentation keeps its selection; `<leader>+y` yanks it and
   `<leader>+yy` yanks the current line to the system clipboard without changing
   normal yank behavior.
 - `<leader>e` opens native netrw in tree view; selected files target the previous
   window when available.
 - English and Norwegian Bokmål spell checking is enabled for Markdown and plain
-  text. Neovim may offer to download the missing Bokmål dictionary on first use.
+  text; local `\s` toggles it. Neovim may offer to download the missing Bokmål
+  dictionary on first use.
 - Diagnostics display inline when a language server or other provider is active.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
 
