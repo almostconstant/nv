@@ -91,6 +91,7 @@ users should update or remove the package through Home Manager instead.
 - Space is the global and local leader.
 - Line numbers; case-insensitive search unless the pattern contains uppercase.
 - New splits open below or to the right.
+- Mouse support is enabled in all modes and at hit-enter or more prompts.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
 
 ## Documentation

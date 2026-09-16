@@ -33,6 +33,7 @@ local ok, err = pcall(function()
   assert(vim.g.mapleader == " " and vim.g.maplocalleader == " ")
   assert(vim.o.number and vim.o.ignorecase and vim.o.smartcase)
   assert(vim.o.splitright and vim.o.splitbelow)
+  assert(vim.o.mouse == "ar")
   assert(vim.fn.maparg("<Esc>", "n", false, true).desc == "Clear search highlight")
   local file = vim.env.NV_SMOKE_ROOT .. "/plugin/autocmds.lua"
   dofile(file)
