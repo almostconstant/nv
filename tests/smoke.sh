@@ -7,7 +7,7 @@ tmp=$(mktemp -d)
 # Plugin installation can briefly race temporary-directory cleanup on macOS.
 cleanup() {
   for _ in 1 2 3; do
-    rm -rf "$tmp" && return
+    rm -rf "$tmp" 2>/dev/null && return
     sleep 1
   done
   rm -rf "$tmp"

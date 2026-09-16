@@ -12,7 +12,8 @@ if [[ -e "$config" || -L "$config" ]]; then
 fi
 
 printf '[1/4] Building nv (Nix evaluation and downloads may take a while)...\n' >&2
-nix-build --verbose "$repo/nv.nix" --out-link "$repo/result"
+package=$(nix-build --verbose "$repo/nv.nix" --out-link "$repo/result")
+printf '%s\n' "$package"
 printf '[2/4] Checking startup...\n' >&2
 bash "$repo/tests/smoke.sh"
 
@@ -29,6 +30,6 @@ if nix --extra-experimental-features nix-command profile add --help >/dev/null 2
 else
   action=install
 fi
-nix --extra-experimental-features nix-command profile remove nv
-nix --extra-experimental-features nix-command profile "$action" "$(readlink "$repo/result")"
+nix --extra-experimental-features nix-command profile remove --regex '^nv(-[0-9]+)?$'
+nix --extra-experimental-features nix-command profile "$action" "$package"
 printf 'Installed nv. Ensure your Nix profile bin directory is on PATH, then run nv.\n'

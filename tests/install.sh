@@ -16,6 +16,7 @@ cat > "$tmp/bin/nix-build" <<'SH'
 set -eu
 [[ " $* " == *' --verbose '* ]]
 printf 'build\n' >> "$INSTALL_LOG"
+printf '/nix/store/test-nv\n'
 exit "${BUILD_STATUS:-0}"
 SH
 cat > "$tmp/repo/tests/smoke.sh" <<'SH'
@@ -32,8 +33,8 @@ fi
 printf '%s\n' "$*" >> "$INSTALL_LOG"
 SH
 chmod +x "$tmp/bin/nix" "$tmp/bin/nix-build"
-# Match the link nix-build would produce; no real store or profile changes.
-ln -s /nix/store/test-nv "$tmp/repo/result"
+# A stale link must not override the path returned by the current build.
+ln -s /nix/store/stale-nv "$tmp/repo/result"
 
 run() { bash "$tmp/repo/scripts/install.sh"; }
 : > "$INSTALL_LOG"
@@ -49,7 +50,7 @@ for stage in 'Building nv' 'Checking startup' 'Linking config' 'Installing into 
 done
 [[ "$XDG_CONFIG_HOME/nv" -ef "$tmp/repo" ]]
 printf '%s\n' build smoke \
-  '--extra-experimental-features nix-command profile remove nv' \
+  '--extra-experimental-features nix-command profile remove --regex ^nv(-[0-9]+)?$' \
   '--extra-experimental-features nix-command profile add /nix/store/test-nv' > "$tmp/expected"
 cmp "$tmp/expected" "$INSTALL_LOG"
 
@@ -57,7 +58,7 @@ cmp "$tmp/expected" "$INSTALL_LOG"
 : > "$INSTALL_LOG"
 ADD_HELP_STATUS=1 run
 printf '%s\n' build smoke \
-  '--extra-experimental-features nix-command profile remove nv' \
+  '--extra-experimental-features nix-command profile remove --regex ^nv(-[0-9]+)?$' \
   '--extra-experimental-features nix-command profile install /nix/store/test-nv' > "$tmp/expected"
 cmp "$tmp/expected" "$INSTALL_LOG"
 
