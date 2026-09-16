@@ -106,6 +106,8 @@ users should update or remove the package through Home Manager instead.
   `nvim-lspconfig` supplies pinned server definitions.
 - Native completion uses server trigger characters. `<C-X><C-O>` requests
   completion manually and `<C-Y>` accepts the selected item, including snippets.
+- References to the symbol under the cursor highlight after a short pause when
+  the attached language server supports document highlights.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
 
 ## Documentation
