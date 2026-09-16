@@ -10,8 +10,8 @@ supplies Neovim and external tools; native `vim.pack` will manage plugins when a
 
 ## Status
 
-Base configuration and launcher are available. No external plugins or language
-servers yet. Tested on Linux/aarch64; macOS runtime testing is still pending.
+Base configuration, native completion, and language-server support are available.
+Tested on Linux/aarch64; macOS runtime testing is still pending.
 
 ## Setup
 
@@ -105,6 +105,11 @@ users should update or remove the package through Home Manager instead.
   text; local `\s` toggles it. Neovim may offer to download the missing Bokmål
   dictionary on first use.
 - Diagnostics display inline when a language server or other provider is active.
+- LSP support covers Bash, Python (basedpyright), Go, Terraform, YAML, JSON,
+  JavaScript/TypeScript, HTML, CSS, and Lua. Nix supplies each server;
+  `nvim-lspconfig` supplies pinned server definitions.
+- Native completion uses server trigger characters. `<C-Space>` requests
+  completion manually and `<C-Y>` accepts the selected item, including snippets.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
 
 ## Documentation
