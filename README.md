@@ -89,7 +89,8 @@ users should update or remove the package through Home Manager instead.
 ## Base defaults
 
 - Space is the global and local leader.
-- Line numbers; case-insensitive search unless the pattern contains uppercase.
+- Line numbers and a column-80 guide; case-insensitive search unless the
+  pattern contains uppercase.
 - New splits open below or to the right.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
 - Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` toggles
