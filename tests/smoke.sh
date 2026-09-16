@@ -4,7 +4,15 @@ set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 launcher=${1:-"$repo/result/bin/nv"}
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# Plugin installation can briefly race temporary-directory cleanup on macOS.
+cleanup() {
+  for _ in 1 2 3; do
+    rm -rf "$tmp" && return
+    sleep 1
+  done
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
 # Neovim resolves buffer filenames physically (macOS /var points to /private/var).
 tmp=$(cd "$tmp" && pwd -P)
 
