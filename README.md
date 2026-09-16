@@ -92,6 +92,8 @@ users should update or remove the package through Home Manager instead.
 - Line numbers; case-insensitive search unless the pattern contains uppercase.
 - New splits open below or to the right.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
+- Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` toggles
+  it in the current window.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
 
 ## Documentation

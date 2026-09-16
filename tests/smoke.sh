@@ -34,6 +34,18 @@ local ok, err = pcall(function()
   assert(vim.o.number and vim.o.ignorecase and vim.o.smartcase)
   assert(vim.o.splitright and vim.o.splitbelow)
   assert(vim.o.mouse == "ar")
+  assert(not vim.api.nvim_get_option_value("wrap", { scope = "global" }))
+  assert(vim.bo.filetype == "text")
+  assert(vim.wo.wrap and vim.wo.linebreak and vim.wo.breakindent)
+  vim.cmd("ToggleWrap")
+  assert(not vim.wo.wrap and not vim.wo.linebreak and not vim.wo.breakindent)
+  vim.cmd("ToggleWrap")
+  assert(vim.wo.wrap and vim.wo.linebreak and vim.wo.breakindent)
+  local markdown = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_set_current_buf(markdown)
+  vim.wo.wrap, vim.wo.linebreak, vim.wo.breakindent = false, false, false
+  vim.bo.filetype = "markdown"
+  assert(vim.wo.wrap and vim.wo.linebreak and vim.wo.breakindent)
   assert(vim.fn.maparg("<Esc>", "n", false, true).desc == "Clear search highlight")
   local file = vim.env.NV_SMOKE_ROOT .. "/plugin/autocmds.lua"
   dofile(file)
