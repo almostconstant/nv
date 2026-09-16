@@ -7,7 +7,18 @@ assert pkgs.lib.versions.majorMinor pkgs.neovim.version == "0.12";
 
 pkgs.writeShellApplication {
   name = "nv";
-  runtimeInputs = [ pkgs.neovim ];
+  runtimeInputs = with pkgs; [
+    neovim
+    git
+    bash-language-server
+    basedpyright
+    gopls
+    terraform-ls
+    yaml-language-server
+    vscode-langservers-extracted
+    typescript-language-server
+    lua-language-server
+  ];
   text = ''
     export NVIM_APPNAME=nv
     exec nvim "$@"

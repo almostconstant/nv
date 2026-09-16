@@ -39,6 +39,38 @@ local ok, err = pcall(function()
   assert(vim.o.colorcolumn == "80")
   assert(vim.o.showmatch and vim.o.list)
   assert(vim.diagnostic.config().virtual_text)
+  assert(vim.deep_equal(vim.opt.completeopt:get(), { "menuone", "noselect", "popup" }))
+  for _, server in ipairs({
+    "bashls",
+    "basedpyright",
+    "cssls",
+    "gopls",
+    "html",
+    "jsonls",
+    "lua_ls",
+    "terraformls",
+    "ts_ls",
+    "yamlls",
+  }) do
+    assert(vim.lsp.config[server], server .. " config is missing")
+    assert(vim.lsp.is_enabled(server), server .. " is not enabled")
+  end
+  for _, executable in ipairs({
+    "basedpyright-langserver",
+    "bash-language-server",
+    "gopls",
+    "lua-language-server",
+    "terraform-ls",
+    "typescript-language-server",
+    "vscode-css-language-server",
+    "vscode-html-language-server",
+    "vscode-json-language-server",
+    "yaml-language-server",
+  }) do
+    assert(vim.fn.executable(executable) == 1, executable .. " is unavailable")
+  end
+  assert(vim.fn.maparg("<C-Space>", "i", false, true).desc == "Request LSP completion")
+  assert(#vim.api.nvim_get_autocmds({ group = "nv.lsp_completion", event = "LspAttach" }) == 1)
   local listchars = vim.opt.listchars:get()
   assert(listchars.eol == "↵" and listchars.tab == "» ")
   assert(listchars.trail == "·" and listchars.nbsp == "␣")
