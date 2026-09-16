@@ -8,5 +8,6 @@ set("n", "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 
 set("x", "<", "<gv", { desc = "Decrease indent and keep selection" })
 set("x", ">", ">gv", { desc = "Increase indent and keep selection" })
+set("x", "<leader>+y", [["+y]], { desc = "Yank selection to system clipboard" })
 
 set("n", "<leader>e", "<Cmd>Explore<CR>", { desc = "Open file explorer" })
