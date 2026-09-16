@@ -66,6 +66,8 @@ local ok, err = pcall(function()
   assert(vim.fn.maparg("<leader>e", "n", false, true).desc == "Open file explorer")
   local clipboard_yank = vim.fn.maparg("<leader>+y", "x", false, true)
   assert(clipboard_yank.rhs == [["+y]] and clipboard_yank.desc == "Yank selection to system clipboard")
+  local clipboard_line = vim.fn.maparg("<leader>+yy", "n", false, true)
+  assert(clipboard_line.rhs == [["+yy]] and clipboard_line.desc == "Yank line to system clipboard")
   local file = vim.env.NV_SMOKE_ROOT .. "/plugin/autocmds.lua"
   dofile(file)
   dofile(file)
