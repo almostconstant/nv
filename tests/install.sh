@@ -48,13 +48,17 @@ for stage in 'Building nv' 'Checking startup' 'Linking config' 'Installing into 
   grep -F "$stage" "$tmp/output"
 done
 [[ "$XDG_CONFIG_HOME/nv" -ef "$tmp/repo" ]]
-printf '%s\n' build smoke '--extra-experimental-features nix-command profile add /nix/store/test-nv' > "$tmp/expected"
+printf '%s\n' build smoke \
+  '--extra-experimental-features nix-command profile remove nv' \
+  '--extra-experimental-features nix-command profile add /nix/store/test-nv' > "$tmp/expected"
 cmp "$tmp/expected" "$INSTALL_LOG"
 
 # Existing correct link is accepted; older Nix uses install.
 : > "$INSTALL_LOG"
 ADD_HELP_STATUS=1 run
-printf '%s\n' build smoke '--extra-experimental-features nix-command profile install /nix/store/test-nv' > "$tmp/expected"
+printf '%s\n' build smoke \
+  '--extra-experimental-features nix-command profile remove nv' \
+  '--extra-experimental-features nix-command profile install /nix/store/test-nv' > "$tmp/expected"
 cmp "$tmp/expected" "$INSTALL_LOG"
 
 # Never replace an existing directory or a dangling link, or build on conflict.

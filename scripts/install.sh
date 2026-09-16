@@ -29,5 +29,6 @@ if nix --extra-experimental-features nix-command profile add --help >/dev/null 2
 else
   action=install
 fi
+nix --extra-experimental-features nix-command profile remove nv
 nix --extra-experimental-features nix-command profile "$action" "$(readlink "$repo/result")"
 printf 'Installed nv. Ensure your Nix profile bin directory is on PATH, then run nv.\n'

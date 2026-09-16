@@ -31,8 +31,8 @@ existing config path is refused without replacement.
 
 It detects `profile add` versus older `profile install` and passes the
 `nix-command` feature flag explicitly. No flakes, shell config changes, or global
-Nix settings are required. It does not remove existing profile packages; use the
-update instructions below when replacing an installed launcher.
+Nix settings are required. After a successful build and smoke check, it replaces
+an existing `nv` profile entry.
 
 ### Just tasks
 
@@ -63,19 +63,15 @@ launch without rebuilding or reinstalling.
 
 ### Update or remove
 
-After changing `nv.nix`, build and test before replacing the profile entry:
+After changing `nv.nix`, rerun the installer. It builds and checks the new
+launcher before replacing the existing `nv` profile entry:
 
 ```sh
-nix-build nv.nix
-bash tests/smoke.sh
-nix --extra-experimental-features nix-command profile list
-nix --extra-experimental-features nix-command profile remove nv
-nix --extra-experimental-features nix-command profile add "$(readlink result)"
+bash scripts/install.sh
 ```
 
-Check the name in `profile list`; substitute it for `nv` if Nix assigned a different
-name. This installs a specific store path, so `profile upgrade` cannot rebuild it
-from this checkout. Use `profile install` in place of `profile add` on older Nix.
+The profile contains a specific store path, so `profile upgrade` cannot rebuild it
+from this checkout.
 
 To uninstall only the launcher:
 
