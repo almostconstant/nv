@@ -16,6 +16,8 @@ pkgs.writeShellApplication {
     stdenv.cc
     bash-language-server
     basedpyright
+    clang-tools
+    dockerfile-language-server
     gopls
     terraform-ls
     yaml-language-server
@@ -23,6 +25,7 @@ pkgs.writeShellApplication {
     typescript-language-server
     lua-language-server
     ripgrep
+    sqls
   ];
   text = ''
     export NVIM_APPNAME=nv
