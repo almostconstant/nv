@@ -25,10 +25,10 @@ assert(rendered():find("[" .. require("mini.icons").get("filetype", "lua") .. " 
 
 vim.bo.expandtab = true
 vim.bo.shiftwidth = 2
-assert(rendered():find("␠ 2", 1, true), "Show space indentation width")
+assert(rendered():find("␣ 2", 1, true), "Show space indentation width")
 vim.bo.shiftwidth = 0
 vim.bo.tabstop = 8
-assert(rendered():find("␠ 8", 1, true), "Resolve zero shiftwidth through tabstop")
+assert(rendered():find("␣ 8", 1, true), "Resolve zero shiftwidth through tabstop")
 vim.bo.expandtab = false
 assert(rendered():find("⇥ 8", 1, true), "Show tab display width")
 assert(not rendered():find("REC @", 1, true), "Hide recording indicator when idle")

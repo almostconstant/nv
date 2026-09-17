@@ -104,7 +104,7 @@ users should update or remove the package through Home Manager instead.
   and search count. `REC @q` appears beside the mode while recording a macro.
   The right side brackets the filetype icon and name together alongside indentation
   in a muted box, followed by a lavender cursor-position box. Indentation shows
-  `␠` with effective space indentation width or `⇥` with tab display width, using
+  `␣` with effective space indentation width or `⇥` with tab display width, using
   current buffer settings. The command-line row stays
   visible. A buffer tabline shows open buffers and tabpages; both use file and
   state icons from Mini Icons.
