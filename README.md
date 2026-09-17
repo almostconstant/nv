@@ -91,7 +91,7 @@ users should update or remove the package through Home Manager instead.
 - Space is the global leader; backslash (`\`) is the local leader.
 - Line numbers, a column-80 guide, visible whitespace, and matching-delimiter
   feedback; case-insensitive search unless the pattern contains uppercase.
-- New splits open below or to the right.
+- New splits open below or to the right. Lua files use four-space indentation.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
 - Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` or local
   `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
