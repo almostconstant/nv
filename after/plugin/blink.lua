@@ -10,10 +10,6 @@ require("blink.cmp").setup({
         auto_insert = false,
       },
     },
-    documentation = {
-      auto_show = true,
-      auto_show_delay_ms = 500,
-    },
     ghost_text = {
       enabled = true,
       show_with_menu = false,
