@@ -1,4 +1,10 @@
-return {
+---Tree-sitter parser and filetype inventory shared by setup and installation.
+---@class NvTreesitterConfig
+---@field parsers string[]
+---@field filetypes string[]
+
+---@type NvTreesitterConfig
+local config = {
   parsers = {
     "bash",
     "c",
@@ -48,3 +54,5 @@ return {
     "yaml",
   },
 }
+
+return config

@@ -8,6 +8,7 @@ local localleader = vim.g.maplocalleader
 vim.keymap.set("n", localleader .. "w", "<Cmd>ToggleWrap<CR>", { buf = 0, desc = "Toggle wrapping" })
 vim.keymap.set("n", localleader .. "s", "<Cmd>setlocal spell!<CR>", { buf = 0, desc = "Toggle spelling" })
 
+-- Restore options and mappings when buffer changes filetype.
 local undo = "setlocal wrap< linebreak< breakindent< spelllang< spell<"
 undo = undo .. ' | execute "silent! nunmap <buffer> " . g:maplocalleader . "w"'
 undo = undo .. ' | execute "silent! nunmap <buffer> " . g:maplocalleader . "s"'

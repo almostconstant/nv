@@ -5,6 +5,9 @@ pick.setup()
 extra.setup()
 
 local set = vim.keymap.set
+
+---@param scope "references"|"document_symbol"|"workspace_symbol_live"
+---@return fun()
 local function lsp(scope)
   return function()
     extra.pickers.lsp({ scope = scope })

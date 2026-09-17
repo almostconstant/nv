@@ -1,6 +1,10 @@
 require("nvim-treesitter-textobjects").setup({})
 
 local select = require("nvim-treesitter-textobjects.select")
+
+---@param lhs string
+---@param capture string
+---@param desc string
 local function map(lhs, capture, desc)
   vim.keymap.set({ "x", "o" }, lhs, function()
     select.select_textobject(capture, "textobjects")
