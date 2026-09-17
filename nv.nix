@@ -18,6 +18,7 @@ pkgs.writeShellApplication {
     vscode-langservers-extracted
     typescript-language-server
     lua-language-server
+    ripgrep
   ];
   text = ''
     export NVIM_APPNAME=nv

@@ -97,6 +97,10 @@ users should update or remove the package through Home Manager instead.
   normal yank behavior.
 - `<leader>e` opens native netrw in tree view; selected files replace it in the
   current window.
+- Mini Pick finds files (`<leader>ff`), text (`<leader>fg`), buffers (`<leader>fb`),
+  help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
+  (`<leader>fs` / `<leader>fS`), diagnostics (`<leader>fd`), and keymaps
+  (`<leader>fk`). `<leader>f.` resumes the previous picker and query.
 - English and Norwegian Bokmål spell checking is enabled for Markdown and plain
   text; local `\s` toggles it. Neovim may offer to download the missing Bokmål
   dictionary on first use.
