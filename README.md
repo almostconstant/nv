@@ -104,6 +104,9 @@ users should update or remove the package through Home Manager instead.
   `Alt-h/j/k/l` to move the current line or visual selection (terminal must send
   Alt as Meta). Mini Splitjoin uses `gS` to toggle arguments between one line
   and multiple lines.
+- Mini Align uses `ga` to align and `gA` to align with preview. Select lines,
+  type `gA=`, then Enter to accept alignment around `=`; Escape cancels preview.
+  Normal-mode `ga` replaces native character-code display (`:ascii` remains).
 - Line numbers, a column-80 guide, visible whitespace, and matching-delimiter
   feedback; case-insensitive search unless the pattern contains uppercase.
 - Bundled Catppuccin uses Latte with a light background and Mocha with a dark
