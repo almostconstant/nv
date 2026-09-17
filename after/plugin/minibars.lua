@@ -20,15 +20,16 @@ local function active_statusline()
 		"%<",
 		{ hl = "StatusLine", strings = { file_icon, "%f %m%r" } },
 		"%=",
+		{ hl = "StatusLine", strings = { statusline.section_searchcount({ trunc_width = 75 }) } },
 		{
-			hl = "StatusLine",
+			hl = "NvStatuslineInfo",
 			strings = {
-				statusline.section_searchcount({ trunc_width = 75 }),
+				vim.bo.filetype ~= "" and icons.get("filetype", vim.bo.filetype) or "",
 				"%y",
 				"%{&expandtab ? 'SPC ' . shiftwidth() : 'TAB ' . &tabstop}",
-				"Ln %l/%L  Col %c  %p%%",
 			},
 		},
+		{ hl = "NvStatuslinePosition", strings = { "Ln %l/%L  Col %c  %p%%" } },
 	})
 end
 
@@ -39,6 +40,15 @@ local function soften_statusline()
 	local light = vim.o.background == "light"
 	vim.api.nvim_set_hl(0, "StatusLine", { fg = light and "#4c4f69" or "#cdd6f4", bg = "NONE" })
 	vim.api.nvim_set_hl(0, "StatusLineNC", { fg = light and "#6c6f85" or "#a6adc8", bg = "NONE" })
+	vim.api.nvim_set_hl(0, "NvStatuslineInfo", {
+		fg = light and "#4c4f69" or "#cdd6f4",
+		bg = light and "#ccd0da" or "#313244",
+	})
+	vim.api.nvim_set_hl(0, "NvStatuslinePosition", {
+		fg = "#1e1e2e",
+		bg = light and "#7287fd" or "#b4befe",
+		bold = true,
+	})
 	local colors = {
 		Normal = light and "#7287fd" or "#b4befe",
 		Insert = light and "#40a02b" or "#a6e3a1",
@@ -54,7 +64,7 @@ end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
 	group = vim.api.nvim_create_augroup("nv.statusline", { clear = true }),
-	desc = "Keep statusline transparent with soft mode accents",
+	desc = "Apply transparent statusline, mode accents, and right-side boxes",
 	callback = soften_statusline,
 })
 soften_statusline()

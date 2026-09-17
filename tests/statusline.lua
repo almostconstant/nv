@@ -4,6 +4,10 @@ local function check()
 		local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
 		assert(hl.fg and not hl.bg and not hl.reverse, group .. " must have text but no background")
 	end
+	for _, group in ipairs({ "NvStatuslineInfo", "NvStatuslinePosition" }) do
+		local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+		assert(hl.fg and hl.bg and hl.fg ~= hl.bg, group .. " must be a colored box")
+	end
 	assert(vim.o.cmdheight == 1, "Keep the command-line gap")
 	local line = MiniStatusline.config.content.active()
 	assert(line:find("Ln %l/%L  Col %c  %p%%", 1, true), "Show explicit cursor position")
@@ -14,6 +18,11 @@ end
 local function rendered()
 	return vim.api.nvim_eval_statusline(MiniStatusline.config.content.active(), { maxwidth = 240 }).str
 end
+
+assert(not rendered():find(require("mini.icons").get("filetype", "lua"), 1, true), "No filetype icon when unset")
+vim.cmd("noautocmd setlocal filetype=lua")
+assert(rendered():find(require("mini.icons").get("filetype", "lua"), 1, true), "Show detected filetype icon")
+assert(rendered():find("[lua]", 1, true), "Keep bracketed filetype beside icon")
 
 vim.bo.expandtab = true
 vim.bo.shiftwidth = 2
