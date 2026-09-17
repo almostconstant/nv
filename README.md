@@ -115,8 +115,13 @@ users should update or remove the package through Home Manager instead.
 - Visual indentation keeps its selection; `<leader>+y` yanks it and
   `<leader>+yy` yanks the current line to the system clipboard without changing
   normal yank behavior.
-- `<leader>e` opens native netrw in tree view; selected files replace it in the
-  current window.
+- `<leader>e` opens Mini Files beside the current file with previews (working
+  directory for unnamed buffers). Use `h`/`l` to navigate, `L` to open a file and
+  close the explorer, `q` to close, and `g?` for help. Edit entries to rename,
+  create, or remove files; `=` previews pending operations for confirmation.
+  Removed files go to Mini Files' trash under Neovim's data directory instead
+  of being permanently deleted. Native netrw remains available through
+  `:Explore` and when opening directories; remote browsing is unchanged.
 - Git signs mark added, changed, deleted, and untracked lines. `]h` and `[h`
   move to the next and previous hunk; `<leader>gp` previews the current hunk,
   `<leader>gd` diffs the current file, and `<leader>gq` lists repository hunks
