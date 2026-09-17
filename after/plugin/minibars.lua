@@ -23,7 +23,7 @@ local function active_statusline()
 			hl = "StatusLine",
 			strings = {
 				statusline.section_searchcount({ trunc_width = 75 }),
-				"%{&filetype}",
+				"%y",
 				"Ln %l/%L  Col %c  %p%%",
 			},
 		},
