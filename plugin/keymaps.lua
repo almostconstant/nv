@@ -1,5 +1,13 @@
 local set = vim.keymap.set
 
+local function toggle_quickfix()
+  if vim.fn.getqflist({ winid = 0 }).winid == 0 then
+    vim.cmd.copen()
+  else
+    vim.cmd.cclose()
+  end
+end
+
 set({ "n", "x" }, "<Space>", "<Nop>", { desc = "Disable Space default", silent = true })
 set("n", "<Esc>", "<Cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 
@@ -12,10 +20,4 @@ set("x", "<leader>+y", [["+y]], { desc = "Yank selection to system clipboard" })
 set("n", "<leader>+yy", [["+yy]], { desc = "Yank line to system clipboard" })
 
 set("n", "<leader>e", "<Cmd>Explore<CR>", { desc = "Open file explorer" })
-set("n", "<leader>q", function()
-  if vim.fn.getqflist({ winid = 0 }).winid == 0 then
-    vim.cmd.copen()
-  else
-    vim.cmd.cclose()
-  end
-end, { desc = "Toggle quickfix list" })
+set("n", "<leader>q", toggle_quickfix, { desc = "Toggle quickfix list" })

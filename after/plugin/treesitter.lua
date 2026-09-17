@@ -5,15 +5,17 @@ require("nvim-treesitter").setup({
 
 local group = vim.api.nvim_create_augroup("nv.treesitter", { clear = true })
 
+local function enable_treesitter()
+  vim.treesitter.start()
+  vim.wo.foldmethod = "expr"
+  vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+  vim.wo.foldlevel = 99
+  vim.wo.foldcolumn = "1"
+end
+
 vim.api.nvim_create_autocmd("FileType", {
   group = group,
   pattern = treesitter.filetypes,
   desc = "Enable Tree-sitter highlighting",
-  callback = function()
-    vim.treesitter.start()
-    vim.wo.foldmethod = "expr"
-    vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-    vim.wo.foldlevel = 99
-    vim.wo.foldcolumn = "1"
-  end,
+  callback = enable_treesitter,
 })
