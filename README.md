@@ -107,7 +107,8 @@ users should update or remove the package through Home Manager instead.
   current window.
 - Git signs mark added, changed, deleted, and untracked lines. `]h` and `[h`
   move to the next and previous hunk; `<leader>gp` previews the current hunk,
-  and `<leader>gq` lists repository hunks in quickfix.
+  `<leader>gd` diffs the current file, and `<leader>gq` lists repository hunks
+  in quickfix.
 - Mini Pick finds files (`<leader>ff`), text (`<leader>fg`), buffers (`<leader>fb`),
   help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
   (`<leader>fs` / `<leader>fS`), diagnostics (`<leader>fd`), and keymaps
