@@ -8,6 +8,17 @@ for _, background in ipairs({ "light", "dark" }) do
     assert(vim.api.nvim_get_hl(0, { name = group, link = false }).bg == expected, group .. " keeps soft background after theme reload")
   end
   assert(vim.api.nvim_get_hl(0, { name = "MiniFilesCursorLine", link = false }).bg ~= expected, "Keep cursor row distinct")
+  for group, target in pairs({
+    MiniPickNormal = "MiniFilesNormal",
+    MiniPickBorder = "MiniFilesBorder",
+    MiniPickBorderBusy = "MiniFilesBorderModified",
+    MiniPickBorderText = "MiniFilesTitleFocused",
+    MiniPickPrompt = "MiniFilesTitleFocused",
+    MiniPickMatchCurrent = "MiniFilesCursorLine",
+    MiniPickPreviewLine = "MiniFilesCursorLine",
+  }) do
+    assert(vim.deep_equal(vim.api.nvim_get_hl(0, { name = group, link = false }), vim.api.nvim_get_hl(0, { name = target, link = false })), group .. " matches explorer styling")
+  end
 end
 local open = vim.fn.maparg("<Space>e", "n", false, true).callback
 assert(type(open) == "function", "Explorer mapping must use Mini Files")

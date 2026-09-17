@@ -4,6 +4,27 @@ local extra = require("mini.extra")
 pick.setup()
 extra.setup()
 
+local function soften_picker()
+  for group, target in pairs({
+    MiniPickNormal = "MiniFilesNormal",
+    MiniPickBorder = "MiniFilesBorder",
+    MiniPickBorderBusy = "MiniFilesBorderModified",
+    MiniPickBorderText = "MiniFilesTitleFocused",
+    MiniPickPrompt = "MiniFilesTitleFocused",
+    MiniPickMatchCurrent = "MiniFilesCursorLine",
+    MiniPickPreviewLine = "MiniFilesCursorLine",
+  }) do
+    vim.api.nvim_set_hl(0, group, { link = target })
+  end
+end
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("nv.pick-colors", { clear = true }),
+  desc = "Match picker windows to Mini Files",
+  callback = soften_picker,
+})
+soften_picker()
+
 local set = vim.keymap.set
 
 ---@param scope "references"|"document_symbol"|"workspace_symbol_live"

@@ -148,7 +148,8 @@ users should update or remove the package through Home Manager instead.
 - Mini Pick finds files (`<leader>ff`), text (`<leader>fg`), buffers (`<leader>fb`),
   help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
   (`<leader>fs` / `<leader>fS`), diagnostics (`<leader>fd`), and keymaps
-  (`<leader>fk`). `<leader>f.` resumes the previous picker and query;
+  (`<leader>fk`). Picker windows match Mini Files' soft background, muted borders,
+  and lavender title/prompt. `<leader>f.` resumes the previous picker and query;
   `<leader>q` toggles the quickfix list.
 - English and Norwegian Bokmål spell checking is enabled for Markdown and plain
   text; local `\s` toggles it. Neovim may offer to download the missing Bokmål
