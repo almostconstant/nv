@@ -130,8 +130,8 @@ users should update or remove the package through Home Manager instead.
 - Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` or local
   `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
   screen lines.
-- Visual indentation keeps its selection; `<leader>+y` yanks it and
-  `<leader>+yy` yanks the current line to the system clipboard without changing
+- Visual indentation keeps its selection; `<leader>y` yanks it and
+  `<leader>yy` yanks the current line to the system clipboard without changing
   normal yank behavior.
 - `<leader>e` opens Mini Files beside the current file (working directory for
   unnamed buffers), with a soft background, muted borders, and lavender focused

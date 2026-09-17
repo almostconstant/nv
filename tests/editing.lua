@@ -1,4 +1,7 @@
 vim.cmd.enew({ bang = true })
+assert(vim.fn.maparg("<Space>y", "x") == [["+y]], "Yank selection to clipboard without extra plus key")
+assert(vim.fn.maparg("<Space>yy", "n") == [["+yy]], "Yank line to clipboard without extra plus key")
+assert(vim.fn.maparg("<Space>+y", "x") == "" and vim.fn.maparg("<Space>+yy", "n") == "", "Remove old clipboard mappings")
 local notify = require("mini.notify")
 assert(notify.config.window.winblend == 0, "Match explorer background without additional blending")
 assert(vim.fn.maparg("<Space>fn", "n", false, true).callback == notify.show_history, "Expose notification history")
