@@ -108,7 +108,8 @@ users should update or remove the package through Home Manager instead.
 - Git signs mark added, changed, deleted, and untracked lines. `]h` and `[h`
   move to the next and previous hunk; `<leader>gp` previews the current hunk,
   `<leader>gd` diffs the current file, and `<leader>gq` lists repository hunks
-  in quickfix.
+  in quickfix. Mini Git provides `:Git` for repository-aware Git commands such
+  as `:Git status`, `:Git log --oneline`, and `:Git commit`.
 - Mini Pick finds files (`<leader>ff`), text (`<leader>fg`), buffers (`<leader>fb`),
   help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
   (`<leader>fs` / `<leader>fS`), diagnostics (`<leader>fd`), and keymaps
