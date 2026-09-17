@@ -10,6 +10,24 @@ files.setup({
   options = { use_as_default_explorer = true, permanent_delete = false },
 })
 
+local function soften_explorer()
+  local light = vim.o.background == "light"
+  local bg = light and "#e6e9ef" or "#313244"
+  vim.api.nvim_set_hl(0, "MiniFilesNormal", { fg = light and "#4c4f69" or "#cdd6f4", bg = bg })
+  vim.api.nvim_set_hl(0, "MiniFilesBorder", { fg = light and "#8c8fa1" or "#7f849c", bg = bg })
+  vim.api.nvim_set_hl(0, "MiniFilesBorderModified", { fg = light and "#df8e1d" or "#f9e2af", bg = bg })
+  vim.api.nvim_set_hl(0, "MiniFilesTitle", { link = "MiniFilesNormal" })
+  vim.api.nvim_set_hl(0, "MiniFilesTitleFocused", { fg = light and "#7287fd" or "#b4befe", bg = bg, bold = true })
+  vim.api.nvim_set_hl(0, "MiniFilesCursorLine", { bg = light and "#ccd0da" or "#45475a" })
+end
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("nv.files-colors", { clear = true }),
+  desc = "Give Mini Files a soft background and matching borders",
+  callback = soften_explorer,
+})
+soften_explorer()
+
 vim.api.nvim_create_autocmd("User", {
   group = vim.api.nvim_create_augroup("nv.files", { clear = true }),
   pattern = "MiniFilesBufferCreate",

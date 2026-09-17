@@ -118,7 +118,8 @@ users should update or remove the package through Home Manager instead.
   `<leader>+yy` yanks the current line to the system clipboard without changing
   normal yank behavior.
 - `<leader>e` opens Mini Files beside the current file (working directory for
-  unnamed buffers). Hidden files start visible (`g.` toggles); preview starts
+  unnamed buffers), with a soft background, muted borders, and lavender focused
+  title. Hidden files start visible (`g.` toggles); preview starts
   off (`gp` toggles). Toggle choices persist while Neovim runs. In explorer
   normal mode, `<C-n>`/`<C-p>` select next/previous entry and `<C-y>` enters a
   directory or opens a file and closes the explorer. Insert-mode completion is

@@ -1,5 +1,14 @@
 -- Run through tests/config.sh with the full plugin configuration loaded.
 local files = require("mini.files")
+for _, background in ipairs({ "light", "dark" }) do
+  vim.o.background = background
+  vim.cmd.colorscheme("catppuccin")
+  local expected = background == "light" and 0xe6e9ef or 0x313244
+  for _, group in ipairs({ "MiniFilesNormal", "MiniFilesBorder", "MiniFilesBorderModified", "MiniFilesTitle", "MiniFilesTitleFocused" }) do
+    assert(vim.api.nvim_get_hl(0, { name = group, link = false }).bg == expected, group .. " keeps soft background after theme reload")
+  end
+  assert(vim.api.nvim_get_hl(0, { name = "MiniFilesCursorLine", link = false }).bg ~= expected, "Keep cursor row distinct")
+end
 local open = vim.fn.maparg("<Space>e", "n", false, true).callback
 assert(type(open) == "function", "Explorer mapping must use Mini Files")
 assert(not files.config.windows.preview, "Start with previews disabled")
