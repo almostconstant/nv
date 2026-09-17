@@ -95,6 +95,8 @@ users should update or remove the package through Home Manager instead.
   prefixes such as `g`, `z`, and `<C-w>`. Hints match Mini Files' soft background,
   muted borders, and lavender accents; standard floating windows share that
   background too.
+- Mini Notify displays notifications and LSP progress with the same soft panel
+  styling, retaining severity colors. `<leader>fn` opens notification history.
 - Persistent undo keeps edit history across restarts in nv's isolated state
   directory. Native `u`, `<C-r>`, `:earlier`, and `:later` navigate history.
 - Mini Surround adds (`sa`), deletes (`sd`), and replaces (`sr`) surroundings;
