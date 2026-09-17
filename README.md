@@ -11,7 +11,7 @@ supplies Neovim and external tools; native `vim.pack` will manage plugins when a
 ## Status
 
 Base configuration, native completion, and language-server support are available.
-Tested on Linux/aarch64; macOS runtime testing is still pending.
+Validated on Linux/aarch64 and macOS.
 
 ## Setup
 
