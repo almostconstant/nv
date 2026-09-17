@@ -93,8 +93,8 @@ users should update or remove the package through Home Manager instead.
 - Space is the global leader; backslash (`\`) is the local leader.
 - Line numbers, a column-80 guide, visible whitespace, and matching-delimiter
   feedback; case-insensitive search unless the pattern contains uppercase.
-- Official Catppuccin follows the light or dark background and automatically
-  integrates with installed editor plugins.
+- Bundled Catppuccin uses Latte with a light background and Mocha with a dark
+  background.
 - New splits open below or to the right. Indentation uses tabs displayed at four
   columns by default; bundled filetype rules keep formats such as Python,
   Markdown, and YAML on their recommended space-based settings.
