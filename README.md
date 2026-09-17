@@ -92,7 +92,9 @@ users should update or remove the package through Home Manager instead.
 
 - Space is the global leader; backslash (`\`) is the local leader.
   Mini Clue shows available keys after pausing on these and common native
-  prefixes such as `g`, `z`, and `<C-w>`.
+  prefixes such as `g`, `z`, and `<C-w>`. Hints match Mini Files' soft background,
+  muted borders, and lavender accents; standard floating windows share that
+  background too.
 - Persistent undo keeps edit history across restarts in nv's isolated state
   directory. Native `u`, `<C-r>`, `:earlier`, and `:later` navigate history.
 - Mini Surround adds (`sa`), deletes (`sd`), and replaces (`sr`) surroundings;

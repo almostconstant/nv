@@ -9,6 +9,14 @@ for _, background in ipairs({ "light", "dark" }) do
   end
   assert(vim.api.nvim_get_hl(0, { name = "MiniFilesCursorLine", link = false }).bg ~= expected, "Keep cursor row distinct")
   for group, target in pairs({
+    NormalFloat = "MiniFilesNormal",
+    MiniClueBorder = "MiniFilesBorder",
+    MiniClueDescGroup = "MiniFilesTitleFocused",
+    MiniClueDescSingle = "MiniFilesNormal",
+    MiniClueNextKey = "MiniFilesTitleFocused",
+    MiniClueNextKeyWithPostkeys = "MiniFilesBorderModified",
+    MiniClueSeparator = "MiniFilesBorder",
+    MiniClueTitle = "MiniFilesTitleFocused",
     MiniPickNormal = "MiniFilesNormal",
     MiniPickBorder = "MiniFilesBorder",
     MiniPickBorderBusy = "MiniFilesBorderModified",

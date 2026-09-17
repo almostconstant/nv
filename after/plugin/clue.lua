@@ -29,6 +29,27 @@ clue.setup({
   },
 })
 
+local function soften_clues()
+  for group, target in pairs({
+    MiniClueBorder = "MiniFilesBorder",
+    MiniClueDescGroup = "MiniFilesTitleFocused",
+    MiniClueDescSingle = "MiniFilesNormal",
+    MiniClueNextKey = "MiniFilesTitleFocused",
+    MiniClueNextKeyWithPostkeys = "MiniFilesBorderModified",
+    MiniClueSeparator = "MiniFilesBorder",
+    MiniClueTitle = "MiniFilesTitleFocused",
+  }) do
+    vim.api.nvim_set_hl(0, group, { link = target })
+  end
+end
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("nv.clue-colors", { clear = true }),
+  desc = "Match key hints to Mini Files",
+  callback = soften_clues,
+})
+soften_clues()
+
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("nv.clue", { clear = true }),
   desc = "Refresh clues after filetype mappings load",
