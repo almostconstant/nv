@@ -10,6 +10,10 @@ pkgs.writeShellApplication {
   runtimeInputs = with pkgs; [
     neovim
     git
+    curl
+    gnutar
+    tree-sitter
+    stdenv.cc
     bash-language-server
     basedpyright
     gopls

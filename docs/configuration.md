@@ -52,8 +52,9 @@ Nix owns Neovim and external executables; `vim.pack` owns Neovim plugins.
 `nv.nix` pins a Nixpkgs revision and content hash, currently providing Neovim
 0.12.5. Its optional `pkgs` argument supports integration with another Nix
 configuration, but must still supply Neovim 0.12.
-Tree-sitter parser artifacts must have one installation owner, not competing
-Nix and plugin-managed installations.
+`nvim-treesitter` owns Tree-sitter parser artifacts and matching queries. Nix
+supplies its required CLI, compiler, download, and archive tools; it does not
+install competing parser builds.
 
 The launcher sets `NVIM_APPNAME=nv` before starting Neovim, keeping standard paths
 separate from `nvim`. The config directory is a symlink to the writable checkout,

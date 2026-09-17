@@ -23,8 +23,9 @@ nv path/to/file
 ```
 
 The installer builds pinned Neovim 0.12.5, runs an isolated launcher check, links
-`${XDG_CONFIG_HOME:-$HOME/.config}/nv` to this checkout, and adds the launcher to
-your Nix user profile. It prints each stage and enables verbose Nix build output;
+`${XDG_CONFIG_HOME:-$HOME/.config}/nv` to this checkout, installs pinned
+Tree-sitter parsers, and adds the launcher to your Nix user profile. It prints
+each stage and enables verbose Nix build output;
 initial evaluation and downloads can still take time. An existing link to this
 checkout is accepted; any other
 existing config path is refused without replacement.
@@ -105,6 +106,10 @@ users should update or remove the package through Home Manager instead.
 - English and Norwegian Bokmål spell checking is enabled for Markdown and plain
   text; local `\s` toggles it. Neovim may offer to download the missing Bokmål
   dictionary on first use.
+- Tree-sitter highlighting covers Bash, CSS, Go, HTML, JavaScript/TypeScript,
+  JSON, Lua, Markdown, Python, Terraform, TSX, and YAML. Nix supplies parser
+  build tools; `nvim-treesitter` owns parser versions and queries. Run
+  `:TSUpdate` after manually updating that plugin.
 - Diagnostics display inline when a language server or other provider is active.
 - LSP support covers Bash, Python (basedpyright), Go, Terraform, YAML, JSON,
   JavaScript/TypeScript, HTML, CSS, and Lua. Nix supplies each server;

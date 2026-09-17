@@ -1,0 +1,15 @@
+local treesitter = require("nv.treesitter")
+require("nvim-treesitter").setup({
+  install_dir = vim.fn.stdpath("data") .. "/site",
+})
+
+local group = vim.api.nvim_create_augroup("nv.treesitter", { clear = true })
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = group,
+  pattern = treesitter.filetypes,
+  desc = "Enable Tree-sitter highlighting",
+  callback = function()
+    vim.treesitter.start()
+  end,
+})

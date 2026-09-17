@@ -22,8 +22,8 @@ bash tests/install.sh
 ```
 
 Installer checks use temporary paths and mocked build/profile commands. They
-cover build and smoke failures, config conflicts, an existing correct symlink,
-and both Nix command names without modifying your real profile.
+cover build, smoke, and parser-install failures, config conflicts, an existing
+correct symlink, and both Nix command names without modifying your real profile.
 
 The headless smoke check uses temporary XDG directories and `-u NONE`; no
 home-directory installation or plugin download is needed. It only checks the
