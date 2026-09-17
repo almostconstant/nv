@@ -3,7 +3,11 @@ local files = require("mini.files")
 local open = vim.fn.maparg("<Space>e", "n", false, true).callback
 assert(type(open) == "function", "Explorer mapping must use Mini Files")
 assert(not files.config.windows.preview, "Start with previews disabled")
-assert(not files.config.options.use_as_default_explorer, "Keep netrw available")
+assert(files.config.options.use_as_default_explorer, "Use Mini Files for local directories")
+local remote_handlers = vim.api.nvim_get_autocmds({ group = "Network", event = "BufReadCmd" })
+assert(vim.iter(remote_handlers):any(function(handler)
+  return handler.pattern == "scp://*"
+end), "Keep netrw remote reads registered")
 assert(not files.config.options.permanent_delete, "Use recoverable trash")
 assert(vim.fn.exists(":Explore") == 2, "Keep native explorer command")
 
@@ -14,6 +18,11 @@ assert(files.close())
 
 local directory = vim.fn.tempname()
 vim.fn.mkdir(directory)
+vim.cmd.edit(vim.fn.fnameescape(directory))
+assert(vim.wait(1000, function() return files.get_explorer_state() ~= nil end), "Directory edits open Mini Files")
+assert(files.get_explorer_state().anchor == directory, "Default explorer opens requested directory")
+assert(files.close())
+vim.cmd.enew({ bang = true })
 local path = directory .. "/existing.lua"
 vim.fn.writefile({ "-- explorer check" }, path)
 vim.fn.writefile({}, directory .. "/.hidden")

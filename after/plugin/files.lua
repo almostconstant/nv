@@ -7,7 +7,7 @@ end
 
 files.setup({
   content = { filter = filter },
-  options = { use_as_default_explorer = false, permanent_delete = false },
+  options = { use_as_default_explorer = true, permanent_delete = false },
 })
 
 vim.api.nvim_create_autocmd("User", {

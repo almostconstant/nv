@@ -126,8 +126,10 @@ users should update or remove the package through Home Manager instead.
   `q` to close, and `g?` for help. Edit entries to rename,
   create, or remove files; `=` previews pending operations for confirmation.
   Removed files go to Mini Files' trash under Neovim's data directory instead
-  of being permanently deleted. Native netrw remains available through
-  `:Explore` and when opening directories; remote browsing is unchanged.
+  of being permanently deleted. Mini Files is also the default for local
+  directory opens (`:edit .` or `nv .`). Netrw remains loaded for remote URLs,
+  such as `:edit scp://user@host//absolute/path/file`, and its `:Explore` command
+  remains available.
 - Git signs mark added, changed, deleted, and untracked lines. `]h` and `[h`
   move to the next and previous hunk; `<leader>gp` previews the current hunk,
   `<leader>gd` diffs the current file, and `<leader>gq` lists repository hunks
