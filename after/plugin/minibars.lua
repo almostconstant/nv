@@ -9,6 +9,7 @@ local function active_statusline()
 
 	return statusline.combine_groups({
 		{ hl = mode_hl, strings = { mode } },
+		{ hl = "MiniStatuslineModeReplace", strings = { "%{reg_recording() == '' ? '' : 'REC @' . reg_recording()}" } },
 		{
 			hl = "StatusLine",
 			strings = {
@@ -24,6 +25,7 @@ local function active_statusline()
 			strings = {
 				statusline.section_searchcount({ trunc_width = 75 }),
 				"%y",
+				"%{&expandtab ? 'SPC ' . shiftwidth() : 'TAB ' . &tabstop}",
 				"Ln %l/%L  Col %c  %p%%",
 			},
 		},
@@ -56,3 +58,11 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 	callback = soften_statusline,
 })
 soften_statusline()
+
+vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
+	group = vim.api.nvim_create_augroup("nv.statusline-recording", { clear = true }),
+	desc = "Refresh macro indicator after recording state changes",
+	callback = function()
+		vim.schedule(vim.cmd.redrawstatus)
+	end,
+})

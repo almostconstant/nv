@@ -11,6 +11,24 @@ local function check()
 	assert(line:find("%f %m%r", 1, true), "Use relative filename and preserve buffer flags")
 end
 
+local function rendered()
+	return vim.api.nvim_eval_statusline(MiniStatusline.config.content.active(), { maxwidth = 240 }).str
+end
+
+vim.bo.expandtab = true
+vim.bo.shiftwidth = 2
+assert(rendered():find("SPC 2", 1, true), "Show space indentation width")
+vim.bo.shiftwidth = 0
+vim.bo.tabstop = 8
+assert(rendered():find("SPC 8", 1, true), "Resolve zero shiftwidth through tabstop")
+vim.bo.expandtab = false
+assert(rendered():find("TAB 8", 1, true), "Show tab display width")
+assert(not rendered():find("REC @", 1, true), "Hide recording indicator when idle")
+vim.cmd.normal({ "qq", bang = true })
+assert(rendered():find("REC @q", 1, true), "Show active recording register")
+vim.cmd.normal({ "q", bang = true })
+assert(not rendered():find("REC @", 1, true), "Hide indicator after recording stops")
+
 check()
 for _, background in ipairs({ "light", "dark" }) do
 	vim.o.background = background

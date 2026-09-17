@@ -101,8 +101,11 @@ users should update or remove the package through Home Manager instead.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
 - A transparent statusline uses soft mode-colored text and shows Git state,
   diagnostics, relative filename, filetype, line/total lines, column, percentage,
-  and search count. The command-line row stays visible. A buffer tabline shows open buffers
-  and tabpages; both use file and state icons from Mini Icons.
+  and search count. `REC @q` appears beside the mode while recording a macro.
+  The right side shows `SPC` with effective indentation width or `TAB` with tab
+  display width, using current buffer settings. The command-line row stays
+  visible. A buffer tabline shows open buffers and tabpages; both use file and
+  state icons from Mini Icons.
 - Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` or local
   `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
   screen lines.
