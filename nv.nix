@@ -25,6 +25,7 @@ pkgs.writeShellApplication {
     typescript-language-server
     lua-language-server
     ripgrep
+    sqlfluff
     sqls
   ];
   text = ''

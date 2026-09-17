@@ -117,9 +117,11 @@ users should update or remove the package through Home Manager instead.
   parameters (`aa` / `ia`), conditionals (`ai` / `ii`), loops (`al` / `il`),
   and comments (`a/` / `i/`) where language queries support them.
 - Diagnostics display inline when a language server or other provider is active.
-- LSP support covers Bash, Python (basedpyright), Go, Terraform, YAML, JSON,
-  JavaScript/TypeScript, HTML, CSS, and Lua. Nix supplies each server;
-  `nvim-lspconfig` supplies pinned server definitions.
+  SQLFluff lints SQL files on save; select its dialect per project in `.sqlfluff`
+  (for example, `[sqlfluff]` followed by `dialect = snowflake`).
+- LSP support covers Bash, C/C++, CSS, Dockerfile, Go, HTML, JSON, Lua, Python
+  (basedpyright), SQL, Terraform, JavaScript/TypeScript, and YAML. Nix supplies
+  each server; `nvim-lspconfig` supplies pinned server definitions.
 - Blink completion combines LSP, path, snippet, and buffer suggestions. It
   preselects without inserting; `<C-X><C-O>` opens the menu, `<C-N>` and `<C-P>`
   select, and `<C-Y>` accepts. `<C-Space>` opens the menu or toggles
