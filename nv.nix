@@ -19,14 +19,17 @@ pkgs.writeShellApplication {
     clang-tools
     dockerfile-language-server
     gopls
+    hadolint
     terraform-ls
     yaml-language-server
     vscode-langservers-extracted
     typescript-language-server
     lua-language-server
     ripgrep
+    shellcheck
     sqlfluff
     sqls
+    tflint
   ];
   text = ''
     export NVIM_APPNAME=nv

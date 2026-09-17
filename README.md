@@ -117,7 +117,8 @@ users should update or remove the package through Home Manager instead.
   parameters (`aa` / `ia`), conditionals (`ai` / `ii`), loops (`al` / `il`),
   and comments (`a/` / `i/`) where language queries support them.
 - Diagnostics display inline when a language server or other provider is active.
-  SQLFluff lints SQL files on save; select its dialect per project in `.sqlfluff`
+  ShellCheck, Hadolint, SQLFluff, and TFLint lint shell scripts, Dockerfiles, SQL,
+  and Terraform on save. Select SQLFluff's dialect per project in `.sqlfluff`
   (for example, `[sqlfluff]` followed by `dialect = snowflake`).
 - LSP support covers Bash, C/C++, CSS, Dockerfile, Go, HTML, JSON, Lua, Python
   (basedpyright), SQL, Terraform, JavaScript/TypeScript, and YAML. Nix supplies
