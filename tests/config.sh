@@ -16,6 +16,7 @@ export XDG_CACHE_HOME="$tmp/cache"
 
 NVIM_APPNAME=nv "$launcher" --headless -i NONE \
   '+lua if vim.v.errmsg ~= "" then vim.cmd.cquit(1) end' \
+  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/statusline.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
   +qa
 
 echo "Full config check passed"
