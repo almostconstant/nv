@@ -139,7 +139,9 @@ users should update or remove the package through Home Manager instead.
   off (`gp` toggles). Toggle choices persist while Neovim runs. In explorer
   normal mode, `<C-n>`/`<C-p>` select next/previous entry and `<C-y>` enters a
   directory or opens a file and closes the explorer. Insert-mode completion is
-  unchanged. Use `h`/`l` to navigate, `L` to open a file and close the explorer,
+  unchanged. `gx` opens the selected file or directory in the OS default app,
+  on the machine running Neovim (Linux needs an opener such as `xdg-open`).
+  Use `h`/`l` to navigate, `L` to open a file and close the explorer,
   `q` to close, and `g?` for help. Edit entries to rename,
   create, or remove files; `=` previews pending operations for confirmation.
   Removed files go to Mini Files' trash under Neovim's data directory instead

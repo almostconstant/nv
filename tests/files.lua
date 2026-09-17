@@ -55,7 +55,7 @@ assert(vim.wait(1000, function() return files.get_explorer_state() ~= nil end), 
 assert(files.get_explorer_state().anchor == directory, "Default explorer opens requested directory")
 assert(files.close())
 vim.cmd.enew({ bang = true })
-local path = directory .. "/existing.lua"
+local path = directory .. "/existing file.lua"
 vim.fn.writefile({ "-- explorer check" }, path)
 vim.fn.writefile({}, directory .. "/.hidden")
 for _, name in ipairs({ path, directory .. "/new.lua" }) do
@@ -91,6 +91,22 @@ assert(vim.api.nvim_win_get_cursor(0)[1] == 2, "Ctrl-n selects next entry")
 press("<C-p>")
 assert(vim.api.nvim_win_get_cursor(0)[1] == 1, "Ctrl-p selects previous entry")
 press("<C-n>")
+local ui_open, notify, get_entry = vim.ui.open, vim.notify, files.get_fs_entry
+local opened, reported
+vim.ui.open = function(selected) opened = selected; return {} end
+press("gx")
+assert(opened == path, "Open selected path, including spaces, in default app")
+assert(files.get_explorer_state(), "External opening keeps explorer open")
+vim.ui.open = function() return nil, "No opener configured" end
+vim.notify = function(message, level) reported = { message, level } end
+press("gx")
+assert(vim.deep_equal(reported, { "No opener configured", vim.log.levels.ERROR }), "Report missing opener")
+files.get_fs_entry = function() return nil end
+opened = nil
+vim.ui.open = function(selected) opened = selected end
+press("gx")
+assert(opened == nil, "Ignore lines without filesystem entries")
+vim.ui.open, vim.notify, files.get_fs_entry = ui_open, notify, get_entry
 press("<C-y>")
 assert(files.get_explorer_state() == nil, "Ctrl-y closes explorer after opening a file")
 assert(vim.api.nvim_buf_get_name(0) == path, "Ctrl-y opens selected file")

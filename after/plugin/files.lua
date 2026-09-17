@@ -41,6 +41,12 @@ vim.api.nvim_create_autocmd("User", {
     vim.keymap.set("n", "<C-y>", function()
       files.go_in({ close_on_file = true })
     end, { buf = buf, desc = "Open entry and close on file" })
+    vim.keymap.set("n", "gx", function()
+      local entry = files.get_fs_entry()
+      if not entry then return end
+      local _, err = vim.ui.open(entry.path)
+      if err then vim.notify(err, vim.log.levels.ERROR) end
+    end, { buf = buf, desc = "Open entry in default app" })
     vim.keymap.set("n", "g.", function()
       show_hidden = not show_hidden
       files.refresh({ content = { filter = filter } })
