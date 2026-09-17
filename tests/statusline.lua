@@ -11,7 +11,7 @@ local function check()
 	assert(vim.o.cmdheight == 1, "Keep the command-line gap")
 	local line = MiniStatusline.config.content.active()
 	assert(line:find("Ln %l/%L  Col %c  %p%%", 1, true), "Show explicit cursor position")
-	assert(line:find("%=", 1, true) < assert(line:find("%y", 1, true)), "Show bracketed filetype on the right")
+	assert(line:find("%=", 1, true) < assert(line:find("%{&filetype}", 1, true)), "Show bracketed filetype on the right")
 	assert(line:find("%f %m%r", 1, true), "Use relative filename and preserve buffer flags")
 end
 
@@ -21,17 +21,16 @@ end
 
 assert(not rendered():find(require("mini.icons").get("filetype", "lua"), 1, true), "No filetype icon when unset")
 vim.cmd("noautocmd setlocal filetype=lua")
-assert(rendered():find(require("mini.icons").get("filetype", "lua"), 1, true), "Show detected filetype icon")
-assert(rendered():find("[lua]", 1, true), "Keep bracketed filetype beside icon")
+assert(rendered():find("[" .. require("mini.icons").get("filetype", "lua") .. " lua]", 1, true), "Bracket filetype icon and name together")
 
 vim.bo.expandtab = true
 vim.bo.shiftwidth = 2
-assert(rendered():find("SPC 2", 1, true), "Show space indentation width")
+assert(rendered():find("␠ 2", 1, true), "Show space indentation width")
 vim.bo.shiftwidth = 0
 vim.bo.tabstop = 8
-assert(rendered():find("SPC 8", 1, true), "Resolve zero shiftwidth through tabstop")
+assert(rendered():find("␠ 8", 1, true), "Resolve zero shiftwidth through tabstop")
 vim.bo.expandtab = false
-assert(rendered():find("TAB 8", 1, true), "Show tab display width")
+assert(rendered():find("⇥ 8", 1, true), "Show tab display width")
 assert(not rendered():find("REC @", 1, true), "Hide recording indicator when idle")
 vim.cmd.normal({ "qq", bang = true })
 assert(rendered():find("REC @q", 1, true), "Show active recording register")

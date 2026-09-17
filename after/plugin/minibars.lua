@@ -24,9 +24,8 @@ local function active_statusline()
 		{
 			hl = "NvStatuslineInfo",
 			strings = {
-				vim.bo.filetype ~= "" and icons.get("filetype", vim.bo.filetype) or "",
-				"%y",
-				"%{&expandtab ? 'SPC ' . shiftwidth() : 'TAB ' . &tabstop}",
+				vim.bo.filetype ~= "" and ("[" .. icons.get("filetype", vim.bo.filetype) .. " %{&filetype}]") or "",
+				"%{&expandtab ? '␠ ' . shiftwidth() : '⇥ ' . &tabstop}",
 			},
 		},
 		{ hl = "NvStatuslinePosition", strings = { "Ln %l/%L  Col %c  %p%%" } },
