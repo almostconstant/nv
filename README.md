@@ -105,6 +105,8 @@ users should update or remove the package through Home Manager instead.
   normal yank behavior.
 - `<leader>e` opens native netrw in tree view; selected files replace it in the
   current window.
+- Git signs mark added, changed, deleted, and untracked lines. `]h` and `[h`
+  move to the next and previous hunk.
 - Mini Pick finds files (`<leader>ff`), text (`<leader>fg`), buffers (`<leader>fb`),
   help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
   (`<leader>fs` / `<leader>fS`), diagnostics (`<leader>fd`), and keymaps
