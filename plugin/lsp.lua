@@ -1,4 +1,6 @@
-vim.opt.completeopt = { "menuone", "noselect", "popup" }
+vim.lsp.config("*", {
+  capabilities = require("blink.cmp").get_lsp_capabilities(),
+})
 
 local attach_group = vim.api.nvim_create_augroup("nv.lsp_attach", { clear = true })
 local reference_group = vim.api.nvim_create_augroup("nv.lsp_references", { clear = true })
@@ -8,9 +10,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
   desc = "Enable native LSP features",
   callback = function(ev)
     local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
-    if client:supports_method("textDocument/completion") then
-      vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
-    end
     if client:supports_method("textDocument/documentHighlight") then
       vim.api.nvim_clear_autocmds({ group = reference_group, buffer = ev.buf })
       vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {

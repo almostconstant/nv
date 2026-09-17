@@ -104,8 +104,10 @@ users should update or remove the package through Home Manager instead.
 - LSP support covers Bash, Python (basedpyright), Go, Terraform, YAML, JSON,
   JavaScript/TypeScript, HTML, CSS, and Lua. Nix supplies each server;
   `nvim-lspconfig` supplies pinned server definitions.
-- Native completion uses server trigger characters. `<C-X><C-O>` requests
-  completion manually and `<C-Y>` accepts the selected item, including snippets.
+- Blink completion combines LSP, path, snippet, and buffer suggestions. It
+  preselects without inserting; `<C-X><C-O>` opens the menu, `<C-N>` and `<C-P>`
+  select, and `<C-Y>` accepts. Documentation and signature help appear when
+  available, while ghost text previews suggestions after the menu closes.
 - References to the symbol under the cursor highlight after a short pause when
   the attached language server supports document highlights.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.

@@ -3,6 +3,7 @@ vim.g.maplocalleader = "\\"
 
 vim.pack.add({
   { src = "https://github.com/neovim/nvim-lspconfig", version = "v2.11.0" },
+  { src = "https://github.com/Saghen/blink.cmp", version = "v1.10.2" },
 })
 
 vim.g.netrw_banner = 0
