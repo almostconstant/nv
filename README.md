@@ -10,7 +10,7 @@ supplies Neovim and external tools; native `vim.pack` will manage plugins when a
 
 ## Status
 
-Base configuration, native completion, and language-server support are available.
+Editing tools, Blink completion, formatting, and language-server support are available.
 Validated on Linux/aarch64 and macOS.
 
 ## Setup
@@ -91,6 +91,15 @@ users should update or remove the package through Home Manager instead.
 ## Base defaults
 
 - Space is the global leader; backslash (`\`) is the local leader.
+  Mini Clue shows available keys after pausing on these and common native
+  prefixes such as `g`, `z`, and `<C-w>`.
+- Persistent undo keeps edit history across restarts in nv's isolated state
+  directory. Native `u`, `<C-r>`, `:earlier`, and `:later` navigate history.
+- Mini Surround adds (`sa`), deletes (`sd`), and replaces (`sr`) surroundings;
+  for example, `saiw)` wraps a word in parentheses. Mini Move uses
+  `Alt-h/j/k/l` to move the current line or visual selection (terminal must send
+  Alt as Meta). Mini Splitjoin uses `gS` to toggle arguments between one line
+  and multiple lines.
 - Line numbers, a column-80 guide, visible whitespace, and matching-delimiter
   feedback; case-insensitive search unless the pattern contains uppercase.
 - Bundled Catppuccin uses Latte with a light background and Mocha with a dark
@@ -158,11 +167,17 @@ users should update or remove the package through Home Manager instead.
   ShellCheck, Hadolint, SQLFluff, and TFLint lint shell scripts, Dockerfiles, SQL,
   and Terraform on save. Select SQLFluff's dialect per project in `.sqlfluff`
   (for example, `[sqlfluff]` followed by `dialect = snowflake`).
-- LSP support covers Bash, C/C++, CSS, Dockerfile, Go, HTML, JSON, Lua, Python
-  (Basedpyright plus Ruff formatting and linting), SQL, Terraform,
+- LSP support covers Bash, C/C++, CSS, Dockerfile, Go, HTML, JSON, Lua, Nix
+  (`nixd`), Python (Basedpyright plus Ruff linting), SQL, Terraform,
   JavaScript/TypeScript, and YAML. Nix supplies each server; `nvim-lspconfig`
-  supplies pinned server definitions. `<leader>cf` formats the current buffer
-  when an attached server supports formatting.
+  supplies pinned server definitions. Rust LSP is not enabled.
+- `<leader>cf` formats the current buffer through Conform, without saving it.
+  Formatting on save is not enabled. Nix supplies StyLua (Lua), nixfmt (Nix),
+  shfmt (shell), Ruff (Python), Taplo (TOML), and Prettier (JS/TS/JSX/TSX,
+  JSON/JSONC, YAML, HTML/CSS/SCSS/Less, Markdown/MDX). SQL uses the existing
+  SQLFluff with project configuration and dialect. Other filetypes fall back to
+  an attached LSP formatter when available. `:ConformInfo` shows formatter
+  availability and errors.
 - Blink completion combines LSP, path, snippet, and buffer suggestions. It
   preselects without inserting; `<C-X><C-O>` opens the menu, `<C-N>` and `<C-P>`
   select, and `<C-Y>` accepts. `<C-Space>` opens the menu or toggles

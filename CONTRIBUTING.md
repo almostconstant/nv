@@ -30,6 +30,17 @@ bash tests/config.sh
 nix-build nv.nix && bash tests/smoke.sh
 ```
 
+For formatter/tool packaging changes, also exercise the packaged executables:
+
+```sh
+nix-build nv.nix
+NV_TEST_FORMATTERS=1 bash tests/config.sh ./result/bin/nv
+```
+
+This checks formatter availability and formats Nix and JSON through Conform.
+The regular full-config check covers editing modules, Nix LSP enablement, and
+undo history reloaded from disk without requiring the extra tools on `PATH`.
+
 An alternate Neovim or launcher can be passed to either test script. Report
 platforms actually tested; a Linux pass is not macOS verification.
 
