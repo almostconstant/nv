@@ -99,6 +99,9 @@ users should update or remove the package through Home Manager instead.
   columns by default; bundled filetype rules keep formats such as Python,
   Markdown, and YAML on their recommended space-based settings.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
+- An icon-free statusline shows mode, Git state, diagnostics, LSP, file details,
+  position, and search count. An icon-free tabline shows open buffers and
+  tabpages.
 - Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` or local
   `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
   screen lines.
