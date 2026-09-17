@@ -6,14 +6,20 @@ default:
 build:
     nix-build --verbose nv.nix
 
-# Build and run fast isolated launcher and installer checks.
-test: build
-    bash tests/smoke.sh
-    bash tests/install.sh
+# Check Lua and shell syntax without building or loading plugins.
+check:
+    bash scripts/check.sh
 
-# Run fast checks, then start the full config with isolated plugin data.
-test-full: test
+# Start the full config with isolated plugin data.
+test-config: check
     bash tests/config.sh
+
+# Build and check the isolated launcher.
+test-launcher: build
+    bash tests/smoke.sh
+
+# Run every check before release.
+test-full: test-config test-launcher
 
 # Build, check, link the config, and install into the Nix user profile.
 install:

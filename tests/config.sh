@@ -3,7 +3,7 @@
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
-launcher=${1:-"$repo/result/bin/nv"}
+launcher=${1:-nvim}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

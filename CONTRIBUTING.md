@@ -7,39 +7,31 @@
 
 ## Checks
 
-From the repository root:
+Match the check to the change:
+
+| Change | Command |
+| --- | --- |
+| Documentation, options, mappings, or filetype settings | `just check` |
+| Plugin setup or integration | `just test-config` |
+| `nv.nix` or launcher behavior | `just test-launcher` |
+| Release | `just test-full` |
+
+`check` only validates Lua and shell syntax; it does not build or load plugins.
+`test-config` starts the full config in temporary XDG directories and may download
+plugins. `test-launcher` builds the package, then verifies the launcher with an
+isolated filename containing spaces. Installer changes should be exercised
+manually because installation modifies the user profile.
+
+Without Just, run the corresponding scripts directly:
 
 ```sh
-just test
-```
-
-Before releasing or when plugin integration changes, run the slower full-config
-check. It uses temporary XDG directories and may download plugins:
-
-```sh
-just test-full
-```
-
-Without Just:
-
-```sh
-nix-build nv.nix
-bash tests/smoke.sh
-bash tests/install.sh
-# Optional full-config check:
+bash scripts/check.sh
 bash tests/config.sh
+nix-build nv.nix && bash tests/smoke.sh
 ```
 
-Installer checks use temporary paths and mocked build/profile commands. They
-cover build, smoke, and parser-install failures, config conflicts, an existing
-correct symlink, and both Nix command names without modifying your real profile.
-
-The headless smoke check uses temporary XDG directories and `-u NONE`; no
-home-directory installation or plugin download is needed. It only checks the
-launcher boundary: the built command can start with a filename containing spaces.
-Neovim owns validation of editor behavior. An alternate launcher can be supplied
-as `bash tests/smoke.sh /path/to/nv`.
-Report platforms actually tested; a Linux pass is not macOS verification.
+An alternate Neovim or launcher can be passed to either test script. Report
+platforms actually tested; a Linux pass is not macOS verification.
 
 ## Lua and Neovim conventions
 

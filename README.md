@@ -40,16 +40,18 @@ an existing `nv` profile entry.
 With [Just](https://just.systems/) installed:
 
 ```sh
-just           # List tasks
-just build     # Build the launcher
-just test      # Build, then run fast launcher and installer checks
-just test-full # Also start the full config with isolated plugin data
-just install   # Run the installer
+just               # List tasks
+just check         # Check Lua and shell syntax
+just test-config   # Start the full config with isolated plugin data
+just test-launcher # Build and smoke-test the launcher
+just test-full     # Run every check before release
+just install       # Run the installer
 ```
 
 Just is optional; each recipe delegates to the same commands and scripts.
-`test-full` downloads plugins into temporary directories, so it is slower and
-requires network access.
+Use `check` for routine configuration edits. `test-config` and `test-full`
+download plugins into temporary directories, so they are slower and require
+network access.
 
 Your Nix profile's `bin` directory must be on `PATH`, normally configured by Nix's
 shell initialization. If `nv` is not found, check that initialization; a common
