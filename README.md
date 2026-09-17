@@ -42,11 +42,14 @@ With [Just](https://just.systems/) installed:
 ```sh
 just           # List tasks
 just build     # Build the launcher
-just test      # Build, then run isolated startup and installer checks
+just test      # Build, then run fast launcher and installer checks
+just test-full # Also start the full config with isolated plugin data
 just install   # Run the installer
 ```
 
 Just is optional; each recipe delegates to the same commands and scripts.
+`test-full` downloads plugins into temporary directories, so it is slower and
+requires network access.
 
 Your Nix profile's `bin` directory must be on `PATH`, normally configured by Nix's
 shell initialization. If `nv` is not found, check that initialization; a common

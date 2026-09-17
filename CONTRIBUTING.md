@@ -13,12 +13,21 @@ From the repository root:
 just test
 ```
 
+Before releasing or when plugin integration changes, run the slower full-config
+check. It uses temporary XDG directories and may download plugins:
+
+```sh
+just test-full
+```
+
 Without Just:
 
 ```sh
 nix-build nv.nix
 bash tests/smoke.sh
 bash tests/install.sh
+# Optional full-config check:
+bash tests/config.sh
 ```
 
 Installer checks use temporary paths and mocked build/profile commands. They
