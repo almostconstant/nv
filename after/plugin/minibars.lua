@@ -22,10 +22,15 @@ local function active_statusline()
 		"%=",
 		{ hl = "StatusLine", strings = { statusline.section_searchcount({ trunc_width = 75 }) } },
 		{
-			hl = "NvStatuslineInfo",
+			hl = "StatusLine",
 			strings = {
 				"%{&fileencoding == '' ? &encoding : &fileencoding}",
 				vim.bo.filetype ~= "" and ("[" .. icons.get("filetype", vim.bo.filetype) .. " %{&filetype}]") or "",
+			},
+		},
+		{
+			hl = "NvStatuslineInfo",
+			strings = {
 				"%{&expandtab ? '␣ ' . shiftwidth() : '⇥ ' . &tabstop}",
 			},
 		},
