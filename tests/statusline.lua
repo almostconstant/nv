@@ -9,6 +9,7 @@ local function check()
 		assert(hl.fg and hl.bg and hl.fg ~= hl.bg, group .. " must be a colored box")
 	end
 	assert(vim.o.cmdheight == 1, "Keep the command-line gap")
+	assert(vim.o.tabline == "" and vim.o.showtabline == 1, "Use native tabs-only tabline, hidden with one tab")
 	local line = MiniStatusline.config.content.active()
 	assert(line:find("Ln %l/%L  Col %c  %p%%", 1, true), "Show explicit cursor position")
 	assert(line:find("%=", 1, true) < assert(line:find("%{&filetype}", 1, true)), "Show bracketed filetype on the right")

@@ -107,8 +107,8 @@ users should update or remove the package through Home Manager instead.
   Indentation sits in a muted box, followed by a lavender cursor-position box. Indentation shows
   `␣` with effective space indentation width or `⇥` with tab display width, using
   current buffer settings. The command-line row stays
-  visible. A buffer tabline shows open buffers and tabpages; both use file and
-  state icons from Mini Icons.
+  visible. The native tabline shows Neovim tabpages, not individual buffers,
+  and stays hidden with only one tab. Statusline icons come from Mini Icons.
 - Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` or local
   `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
   screen lines.

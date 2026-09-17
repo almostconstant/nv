@@ -39,7 +39,6 @@ local function active_statusline()
 end
 
 statusline.setup({ content = { active = active_statusline }, use_icons = true })
-require("mini.tabline").setup({ show_icons = true })
 
 local function soften_statusline()
 	local light = vim.o.background == "light"
