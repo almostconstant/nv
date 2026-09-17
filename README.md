@@ -102,8 +102,9 @@ users should update or remove the package through Home Manager instead.
 - A transparent statusline uses soft mode-colored text and shows Git state,
   diagnostics, relative filename, filetype, line/total lines, column, percentage,
   and search count. `REC @q` appears beside the mode while recording a macro.
-  The right side brackets the filetype icon and name together alongside indentation
-  in a muted box, followed by a lavender cursor-position box. Indentation shows
+  The right side shows encoding (falling back to Neovim's encoding when unset),
+  then the bracketed filetype icon and name alongside indentation in a muted box,
+  followed by a lavender cursor-position box. Indentation shows
   `␣` with effective space indentation width or `⇥` with tab display width, using
   current buffer settings. The command-line row stays
   visible. A buffer tabline shows open buffers and tabpages; both use file and

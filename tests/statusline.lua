@@ -23,6 +23,14 @@ assert(not rendered():find(require("mini.icons").get("filetype", "lua"), 1, true
 vim.cmd("noautocmd setlocal filetype=lua")
 assert(rendered():find("[" .. require("mini.icons").get("filetype", "lua") .. " lua]", 1, true), "Bracket filetype icon and name together")
 
+for _, encoding in ipairs({ "", "utf-8", "latin1" }) do
+	vim.bo.fileencoding = encoding
+	local text = rendered()
+	local expected = encoding == "" and vim.o.encoding or encoding
+	assert(assert(text:find(expected, 1, true)) < assert(text:find("[" .. require("mini.icons").get("filetype", "lua") .. " lua]", 1, true)), "Show effective encoding before filetype")
+end
+vim.bo.fileencoding = ""
+
 vim.bo.expandtab = true
 vim.bo.shiftwidth = 2
 assert(rendered():find("␣ 2", 1, true), "Show space indentation width")

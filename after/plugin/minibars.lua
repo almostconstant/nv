@@ -24,6 +24,7 @@ local function active_statusline()
 		{
 			hl = "NvStatuslineInfo",
 			strings = {
+				"%{&fileencoding == '' ? &encoding : &fileencoding}",
 				vim.bo.filetype ~= "" and ("[" .. icons.get("filetype", vim.bo.filetype) .. " %{&filetype}]") or "",
 				"%{&expandtab ? '␣ ' . shiftwidth() : '⇥ ' . &tabstop}",
 			},
