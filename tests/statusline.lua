@@ -8,8 +8,11 @@ local function check()
 		local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
 		assert(hl.fg and hl.bg and hl.fg ~= hl.bg, group .. " must be a colored box")
 	end
+	for group, target in pairs({ TabLine = "NvStatuslineInfo", TabLineSel = "NvStatuslinePosition", TabLineFill = "StatusLine" }) do
+		assert(vim.deep_equal(vim.api.nvim_get_hl(0, { name = group, link = false }), vim.api.nvim_get_hl(0, { name = target, link = false })), group .. " must match statusline styling")
+	end
 	assert(vim.o.cmdheight == 1, "Keep the command-line gap")
-	assert(vim.o.tabline == "" and vim.o.showtabline == 1, "Use native tabs-only tabline, hidden with one tab")
+	assert(vim.o.tabline == "%!v:lua.require'nv.tabline'.render()" and vim.o.showtabline == 1, "Use tabs-only labels, hidden with one tab")
 	local line = MiniStatusline.config.content.active()
 	assert(line:find("Ln %l/%L  Col %c  %p%%", 1, true), "Show explicit cursor position")
 	assert(line:find("%=", 1, true) < assert(line:find("%{&filetype}", 1, true)), "Show bracketed filetype on the right")

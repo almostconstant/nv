@@ -39,6 +39,7 @@ local function active_statusline()
 end
 
 statusline.setup({ content = { active = active_statusline }, use_icons = true })
+vim.o.tabline = "%!v:lua.require'nv.tabline'.render()"
 
 local function soften_statusline()
 	local light = vim.o.background == "light"
@@ -53,6 +54,9 @@ local function soften_statusline()
 		bg = light and "#7287fd" or "#b4befe",
 		bold = true,
 	})
+	vim.api.nvim_set_hl(0, "TabLine", { link = "NvStatuslineInfo" })
+	vim.api.nvim_set_hl(0, "TabLineSel", { link = "NvStatuslinePosition" })
+	vim.api.nvim_set_hl(0, "TabLineFill", { link = "StatusLine" })
 	local colors = {
 		Normal = light and "#7287fd" or "#b4befe",
 		Insert = light and "#40a02b" or "#a6e3a1",
@@ -68,7 +72,7 @@ end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
 	group = vim.api.nvim_create_augroup("nv.statusline", { clear = true }),
-	desc = "Apply transparent statusline, mode accents, and right-side boxes",
+	desc = "Apply statusline accents and matching native tab colors",
 	callback = soften_statusline,
 })
 soften_statusline()
