@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Verify installer safety and Nix compatibility using isolated fake commands and paths.
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)

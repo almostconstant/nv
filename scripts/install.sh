@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Build and verify nv, link this repo as its config, then install it into the Nix profile.
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
