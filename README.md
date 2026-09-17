@@ -117,9 +117,13 @@ users should update or remove the package through Home Manager instead.
 - Visual indentation keeps its selection; `<leader>+y` yanks it and
   `<leader>+yy` yanks the current line to the system clipboard without changing
   normal yank behavior.
-- `<leader>e` opens Mini Files beside the current file with previews (working
-  directory for unnamed buffers). Use `h`/`l` to navigate, `L` to open a file and
-  close the explorer, `q` to close, and `g?` for help. Edit entries to rename,
+- `<leader>e` opens Mini Files beside the current file (working directory for
+  unnamed buffers). Hidden files start visible (`g.` toggles); preview starts
+  off (`gp` toggles). Toggle choices persist while Neovim runs. In explorer
+  normal mode, `<C-n>`/`<C-p>` select next/previous entry and `<C-y>` enters a
+  directory or opens a file and closes the explorer. Insert-mode completion is
+  unchanged. Use `h`/`l` to navigate, `L` to open a file and close the explorer,
+  `q` to close, and `g?` for help. Edit entries to rename,
   create, or remove files; `=` previews pending operations for confirmation.
   Removed files go to Mini Files' trash under Neovim's data directory instead
   of being permanently deleted. Native netrw remains available through
