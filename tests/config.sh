@@ -17,6 +17,7 @@ export XDG_CACHE_HOME="$tmp/cache"
 NVIM_APPNAME=nv "$launcher" --headless -i NONE \
   '+lua assert(vim.v.errmsg == "", vim.v.errmsg)' \
   '+lua assert(package.loaded["lint"], "nvim-lint setup did not load")' \
+  '+lua if vim.fn.maparg(" cf", "n") == "" then vim.cmd.cquit(1) end' \
   +qa
 
 echo "Full config check passed"
