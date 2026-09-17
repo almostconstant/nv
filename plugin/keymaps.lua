@@ -20,5 +20,5 @@ set("x", "<leader>+y", [["+y]], { desc = "Yank selection to system clipboard" })
 set("n", "<leader>+yy", [["+yy]], { desc = "Yank line to system clipboard" })
 
 set("n", "<leader>e", "<Cmd>Explore<CR>", { desc = "Open file explorer" })
-set("n", "<leader>cf", vim.lsp.buf.format, { desc = "Format buffer" })
+set("n", "<leader>cf", function() vim.lsp.buf.format({ timeout_ms = 10000 }) end, { desc = "Format buffer" })
 set("n", "<leader>q", toggle_quickfix, { desc = "Toggle quickfix list" })
