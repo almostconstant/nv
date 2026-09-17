@@ -6,6 +6,7 @@ vim.pack.add({
   { src = "https://github.com/Saghen/blink.cmp", version = "v1.10.2" },
   { src = "https://github.com/echasnovski/mini.nvim", version = "v0.18.0" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter" },
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects" },
 })
 
 vim.g.netrw_banner = 0

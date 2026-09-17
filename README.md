@@ -106,10 +106,16 @@ users should update or remove the package through Home Manager instead.
 - English and Norwegian Bokmål spell checking is enabled for Markdown and plain
   text; local `\s` toggles it. Neovim may offer to download the missing Bokmål
   dictionary on first use.
-- Tree-sitter highlighting covers Bash, CSS, Go, HTML, JavaScript/TypeScript,
-  JSON, Lua, Markdown, Python, Terraform, TSX, and YAML. Nix supplies parser
-  build tools; `nvim-treesitter` owns parser versions and queries. Run
-  `:TSUpdate` after manually updating that plugin.
+- Tree-sitter highlighting covers Bash, C, CSS, Dockerfile, Go, HTML,
+  JavaScript/TypeScript, JSON, Lua, Markdown, Nix, Perl, Python, Rust, SQL,
+  Terraform, TOML, TSX, and YAML. Nix supplies parser build tools;
+  `nvim-treesitter` owns parser versions and queries. Run `:TSUpdate` after
+  manually updating that plugin.
+- Tree-sitter folds start open with a visible fold column. Native `za`, `zc`,
+  `zo`, `zM`, and `zR` mappings control them.
+- Tree-sitter text objects select functions (`af` / `if`), classes (`ac` / `ic`),
+  parameters (`aa` / `ia`), conditionals (`ai` / `ii`), loops (`al` / `il`),
+  and comments (`a/` / `i/`) where language queries support them.
 - Diagnostics display inline when a language server or other provider is active.
 - LSP support covers Bash, Python (basedpyright), Go, Terraform, YAML, JSON,
   JavaScript/TypeScript, HTML, CSS, and Lua. Nix supplies each server;
