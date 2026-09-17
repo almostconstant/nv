@@ -1,7 +1,6 @@
 require("blink.cmp").setup({
   keymap = {
     preset = "default",
-    ["<C-Space>"] = false,
     ["<C-x><C-o>"] = { "show" },
   },
   completion = {

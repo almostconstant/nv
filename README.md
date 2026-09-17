@@ -106,8 +106,9 @@ users should update or remove the package through Home Manager instead.
   `nvim-lspconfig` supplies pinned server definitions.
 - Blink completion combines LSP, path, snippet, and buffer suggestions. It
   preselects without inserting; `<C-X><C-O>` opens the menu, `<C-N>` and `<C-P>`
-  select, and `<C-Y>` accepts. Documentation and signature help appear when
-  available, while ghost text previews suggestions after the menu closes.
+  select, and `<C-Y>` accepts. `<C-Space>` opens the menu or toggles
+  documentation. Documentation and signature help appear when available, while
+  ghost text previews suggestions after the menu closes.
 - References to the symbol under the cursor highlight after a short pause when
   the attached language server supports document highlights.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
