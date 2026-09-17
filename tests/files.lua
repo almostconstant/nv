@@ -72,4 +72,9 @@ press("<C-y>")
 assert(files.get_explorer_state() == nil, "Ctrl-y closes explorer after opening a file")
 assert(vim.api.nvim_buf_get_name(0) == path, "Ctrl-y opens selected file")
 vim.cmd.enew({ bang = true })
+for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+  if vim.api.nvim_buf_get_name(buf):sub(1, #directory + 1) == directory .. "/" then
+    vim.api.nvim_buf_delete(buf, { force = true })
+  end
+end
 vim.fn.delete(directory, "rf")

@@ -25,6 +25,12 @@ pkgs.writeShellApplication {
     vscode-langservers-extracted
     typescript-language-server
     lua-language-server
+    nixd
+    nixfmt
+    prettier
+    shfmt
+    stylua
+    taplo
     ripgrep
     ruff
     shellcheck

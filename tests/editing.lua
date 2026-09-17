@@ -1,0 +1,27 @@
+vim.cmd.enew({ bang = true })
+assert(MiniSurround and MiniMove and MiniSplitjoin and MiniClue, "Load editing modules")
+assert(vim.iter(MiniClue.config.triggers):any(function(trigger) return trigger.keys == "<LocalLeader>" end), "Clue local leader")
+assert(MiniSurround.config.mappings.add == "sa", "Use surround defaults")
+assert(MiniMove.config.mappings.down == "<M-j>", "Use move defaults")
+assert(MiniSplitjoin.config.mappings.toggle == "gS", "Map split/join toggle")
+assert(vim.fn.maparg("sa", "n") ~= "", "Map surround")
+assert(vim.fn.maparg("gS", "n") ~= "", "Map split/join")
+
+assert(vim.fn.maparg("af", "o", false, true).desc == "Around function", "Preserve Tree-sitter textobjects")
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "word" })
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+vim.api.nvim_feedkeys("saiw)", "xt", false)
+assert(vim.api.nvim_get_current_line() == "(word)", "Add surrounding through clue trigger")
+
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "one", "two" })
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+MiniMove.move_line("down")
+assert(vim.api.nvim_buf_get_lines(0, 0, -1, false)[1] == "two", "Move line")
+
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "f(a, b)" })
+vim.api.nvim_win_set_cursor(0, { 1, 2 })
+MiniSplitjoin.toggle()
+assert(#vim.api.nvim_buf_get_lines(0, 0, -1, false) > 1, "Split arguments")
+MiniSplitjoin.toggle()
+assert(#vim.api.nvim_buf_get_lines(0, 0, -1, false) == 1, "Join arguments")
+vim.bo.modified = false

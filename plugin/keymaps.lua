@@ -19,5 +19,4 @@ set("x", ">", ">gv", { desc = "Increase indent and keep selection" })
 set("x", "<leader>+y", [["+y]], { desc = "Yank selection to system clipboard" })
 set("n", "<leader>+yy", [["+yy]], { desc = "Yank line to system clipboard" })
 
-set("n", "<leader>cf", function() vim.lsp.buf.format({ timeout_ms = 10000 }) end, { desc = "Format buffer" })
 set("n", "<leader>q", toggle_quickfix, { desc = "Toggle quickfix list" })

@@ -19,6 +19,10 @@ NVIM_APPNAME=nv "$launcher" --headless -i NONE \
   '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/statusline.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
   '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/files.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
   '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/tabline.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
+  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/batteries.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
+  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/editing.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
+  '+lua if vim.env.NV_TEST_FORMATTERS == "1" then local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/formatters.lua"); if not ok then print(err); vim.cmd.cquit(1) end end' \
+  '+lua if vim.v.errmsg ~= "" then print(vim.v.errmsg); vim.cmd.cquit(1) end' \
   +qa
 
 echo "Full config check passed"

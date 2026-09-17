@@ -55,6 +55,7 @@ vim.lsp.enable({
   "html",
   "jsonls",
   "lua_ls",
+  "nixd",
   "ruff",
   "sqls",
   "terraformls",
