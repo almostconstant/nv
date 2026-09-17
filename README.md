@@ -149,7 +149,9 @@ users should update or remove the package through Home Manager instead.
   help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
   (`<leader>fs` / `<leader>fS`), diagnostics (`<leader>fd`), and keymaps
   (`<leader>fk`). Picker windows match Mini Files' soft background, muted borders,
-  and lavender title/prompt. `<leader>f.` resumes the previous picker and query;
+  and lavender title/prompt. Built-in Python navigation mappings have readable
+  function/class descriptions in keymap search and clues.
+  `<leader>f.` resumes the previous picker and query;
   `<leader>q` toggles the quickfix list.
 - English and Norwegian Bokmål spell checking is enabled for Markdown and plain
   text; local `\s` toggles it. Neovim may offer to download the missing Bokmål

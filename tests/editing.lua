@@ -25,3 +25,23 @@ assert(#vim.api.nvim_buf_get_lines(0, 0, -1, false) > 1, "Split arguments")
 MiniSplitjoin.toggle()
 assert(#vim.api.nvim_buf_get_lines(0, 0, -1, false) == 1, "Join arguments")
 vim.bo.modified = false
+
+vim.cmd.enew()
+-- Load the ftplugins directly: isolated config tests do not install parsers.
+vim.cmd("noautocmd setlocal filetype=python")
+vim.cmd("runtime! ftplugin/python.vim ftplugin/python.lua")
+for _, mode in ipairs({ "n", "x", "o" }) do
+  for _, lhs in ipairs({ "]m", "[m", "]M", "[M", "]]", "[[", "][", "[]" }) do
+    local mapping = vim.fn.maparg(lhs, mode, false, true)
+    assert(mapping.desc and mapping.desc:find("function/class", 1, true), "Describe Python motion " .. lhs)
+    assert(mapping.buffer == 1 and mapping.rhs:find("Python_jump", 1, true), "Preserve native Python motion")
+  end
+end
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "def first():", "    pass", "", "def second():", "    pass" })
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+vim.api.nvim_feedkeys("]m", "xt", false)
+assert(vim.api.nvim_win_get_cursor(0)[1] == 4, "Python motion still executes native script")
+vim.bo.modified = false
+-- Explicit filetype change runs native undo_ftplugin and removes local motions.
+vim.bo.filetype = "text"
+assert(vim.fn.maparg("]m", "n", false, true).buffer ~= 1, "Clean up Python motions on filetype change")
