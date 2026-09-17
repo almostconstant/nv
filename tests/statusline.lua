@@ -7,6 +7,7 @@ local function check()
 	assert(vim.o.cmdheight == 1, "Keep the command-line gap")
 	local line = MiniStatusline.config.content.active()
 	assert(line:find("Ln %l/%L  Col %c  %p%%", 1, true), "Show explicit cursor position")
+	assert(line:find("%=", 1, true) < assert(line:find("%{&filetype}", 1, true)), "Show filetype on the right")
 	assert(line:find("%f %m%r", 1, true), "Use relative filename and preserve buffer flags")
 end
 

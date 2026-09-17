@@ -100,8 +100,8 @@ users should update or remove the package through Home Manager instead.
   Markdown, and YAML on their recommended space-based settings.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
 - A transparent statusline uses soft mode-colored text and shows Git state,
-  diagnostics, relative filename, line/total lines, column, percentage, and search
-  count. The command-line row stays visible. A buffer tabline shows open buffers
+  diagnostics, relative filename, filetype, line/total lines, column, percentage,
+  and search count. The command-line row stays visible. A buffer tabline shows open buffers
   and tabpages; both use file and state icons from Mini Icons.
 - Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` or local
   `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
