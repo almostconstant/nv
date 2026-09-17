@@ -128,9 +128,10 @@ users should update or remove the package through Home Manager instead.
   and Terraform on save. Select SQLFluff's dialect per project in `.sqlfluff`
   (for example, `[sqlfluff]` followed by `dialect = snowflake`).
 - LSP support covers Bash, C/C++, CSS, Dockerfile, Go, HTML, JSON, Lua, Python
-  (basedpyright), SQL, Terraform, JavaScript/TypeScript, and YAML. Nix supplies
-  each server; `nvim-lspconfig` supplies pinned server definitions. `<leader>cf`
-  formats the current buffer when an attached server supports formatting.
+  (Basedpyright plus Ruff formatting and linting), SQL, Terraform,
+  JavaScript/TypeScript, and YAML. Nix supplies each server; `nvim-lspconfig`
+  supplies pinned server definitions. `<leader>cf` formats the current buffer
+  when an attached server supports formatting.
 - Blink completion combines LSP, path, snippet, and buffer suggestions. It
   preselects without inserting; `<C-X><C-O>` opens the menu, `<C-N>` and `<C-P>`
   select, and `<C-Y>` accepts. `<C-Space>` opens the menu or toggles

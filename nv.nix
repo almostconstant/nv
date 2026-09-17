@@ -26,6 +26,7 @@ pkgs.writeShellApplication {
     typescript-language-server
     lua-language-server
     ripgrep
+    ruff
     shellcheck
     sqlfluff
     sqls
