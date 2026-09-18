@@ -1,3 +1,15 @@
+local function set_colors()
+  local color = vim.o.background == "light" and "#7287fd" or "#b4befe"
+  vim.api.nvim_set_hl(0, "NvMarkdownCheckboxChecked", { fg = color })
+end
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("nv.markdown-colors", { clear = true }),
+  desc = "Apply quiet Markdown accents",
+  callback = set_colors,
+})
+set_colors()
+
 local headings = {}
 for level = 1, 6 do
   headings["heading_" .. level] = { sign = "", hl = "@markup.heading." .. level .. ".markdown" }
@@ -21,7 +33,7 @@ require("markview").setup({
   markdown_inline = {
     checkboxes = {
       unchecked = { text = "☐", hl = "Comment" },
-      checked = { text = "☑", hl = "DiagnosticOk" },
+      checked = { text = "☑", hl = "NvMarkdownCheckboxChecked" },
     },
   },
 })
