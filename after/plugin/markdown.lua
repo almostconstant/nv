@@ -3,13 +3,14 @@ for level = 1, 6 do
   headings["heading_" .. level] = { sign = "", hl = "@markup.heading." .. level .. ".markdown" }
 end
 for level = 1, 2 do
-  headings["setext_" .. level] = { sign = "", hl = "@markup.heading." .. level .. ".markdown" }
+  headings["setext_" .. level] = { style = "simple", sign = "", hl = "@markup.heading." .. level .. ".markdown" }
 end
 
 require("markview").setup({
   preview = { map_gx = false },
   markdown = {
     headings = headings,
+    horizontal_rules = { enable = false },
     code_blocks = { sign = false, style = "simple" },
     list_items = {
       marker_minus = { text = "·", hl = "Comment" },

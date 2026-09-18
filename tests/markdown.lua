@@ -13,6 +13,11 @@ for level = 1, 6 do
   assert(heading.sign == "", "Hide heading signs")
   assert(not vim.api.nvim_get_hl(0, { name = heading.hl, link = false }).bg, "No heading background")
 end
+for level = 1, 2 do
+  local heading = spec.get({ "markdown", "headings", "setext_" .. level })
+  assert(heading.style == "simple" and heading.sign == "", "Quiet Setext heading " .. level)
+end
+assert(not spec.get({ "markdown", "horizontal_rules" }), "Keep horizontal rules source-sized")
 local code_blocks = spec.get({ "markdown", "code_blocks" })
 assert(code_blocks.sign == false and code_blocks.style == "simple", "Quiet wrapping-compatible code blocks")
 for _, marker in ipairs({ "marker_minus", "marker_plus", "marker_star" }) do
