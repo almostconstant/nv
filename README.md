@@ -224,7 +224,8 @@ without changing file contents.
 | Toggle checkbox on current line | `\x` |
 
 Headings have no background or Markview gutter signs; Setext underlines and
-horizontal rules stay source-sized. Bullets use `·` and checkboxes use `☐`/`☑`.
+horizontal rules stay source-sized. Bullets use `·`; checkboxes use muted `☐`
+and lavender `☑`.
 Code backgrounds use Markview's wrapping-compatible `simple` style. `\r`
 toggles Markview only; Snacks document images remain active.
 
