@@ -9,7 +9,7 @@ end
 require("markview").setup({
   markdown = {
     headings = headings,
-    code_blocks = { sign = false },
+    code_blocks = { sign = false, style = "block" },
     list_items = {
       marker_minus = { text = "·", hl = "Comment" },
       marker_plus = { text = "·", hl = "Comment" },

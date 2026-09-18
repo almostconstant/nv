@@ -14,6 +14,7 @@ for level = 1, 6 do
   assert(not vim.api.nvim_get_hl(0, { name = heading.hl, link = false }).bg, "No heading background")
 end
 assert(spec.get({ "markdown", "code_blocks" }).sign == false, "Hide code signs")
+assert(spec.get({ "markdown", "code_blocks" }).style == "block", "Use content-sized code blocks")
 for _, marker in ipairs({ "marker_minus", "marker_plus", "marker_star" }) do
   assert(spec.get({ "markdown", "list_items", marker }).text == "·", "Quiet bullet " .. marker)
 end
@@ -37,25 +38,10 @@ for key, rhs in pairs(mappings) do
   assert(mapping.buffer == 1 and mapping.rhs == rhs, "Markdown mapping " .. key)
 end
 assert(vim.fn.maparg("gx", "n", false, true).buffer ~= 1, "Keep native gx")
-local columns = vim.o.columns
-vim.o.columns = 120
-local original = vim.api.nvim_get_current_win()
-local view = vim.fn.maparg(vim.g.maplocalleader .. "v", "n", false, true)
-assert(view.buffer == 1 and view.callback, "Buffer-local reading view")
-view.callback()
-local reading = vim.api.nvim_get_current_win()
-assert(reading ~= original and vim.api.nvim_win_get_config(reading).relative == "editor", "Open reading float")
-assert(vim.api.nvim_win_get_width(reading) - require("mini.misc").get_gutter_width() == 80, "80 editable columns")
-assert(vim.wo.wrap and vim.wo.linebreak, "Wrap prose in reading view")
-view.callback()
-assert(not vim.api.nvim_win_is_valid(reading) and vim.api.nvim_get_current_win() == original, "Restore original view")
-vim.o.columns = 60
-view.callback()
-assert(vim.api.nvim_win_get_width(0) <= 58, "Fit narrow terminals")
-view.callback()
-vim.o.columns = columns
+assert(not vim.wo.wrap and not vim.wo.linebreak and not vim.wo.breakindent, "Disable Markdown wrapping")
+assert(not vim.wo.spell, "Disable default Markdown spell underlines")
+assert(vim.fn.maparg(vim.g.maplocalleader .. "v", "n") == "", "Remove reading view mapping")
 vim.bo.filetype = "text"
-assert(vim.fn.maparg(vim.g.maplocalleader .. "v", "n") == "", "Clean up reading view mapping")
 for key in pairs(mappings) do
   assert(vim.fn.maparg(vim.g.maplocalleader .. key, "n") == "", "Clean up Markdown mapping " .. key)
 end
