@@ -1,3 +1,29 @@
+local headings = {}
+for level = 1, 6 do
+  headings["heading_" .. level] = { sign = "", hl = "@markup.heading." .. level .. ".markdown" }
+end
+for level = 1, 2 do
+  headings["setext_" .. level] = { sign = "", hl = "@markup.heading." .. level .. ".markdown" }
+end
+
+require("markview").setup({
+  markdown = {
+    headings = headings,
+    code_blocks = { sign = false },
+    list_items = {
+      marker_minus = { text = "·", hl = "Comment" },
+      marker_plus = { text = "·", hl = "Comment" },
+      marker_star = { text = "·", hl = "Comment" },
+    },
+  },
+  markdown_inline = {
+    checkboxes = {
+      unchecked = { text = "☐", hl = "Comment" },
+      checked = { text = "☑", hl = "DiagnosticOk" },
+    },
+  },
+})
+
 require("snacks").setup({
   image = {
     enabled = true,
