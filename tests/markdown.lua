@@ -3,6 +3,9 @@ assert(vim.fn.exists(":LivePreview") == 2, "Load browser preview")
 assert(Snacks.config.image.enabled and Snacks.image.config.doc.enabled, "Enable document images")
 assert(Snacks.image.config.doc.inline, "Display images inline in Kitty")
 assert(not Snacks.image.config.math.enabled, "Do not require a math renderer")
+local zen = Snacks.config.zen
+assert(zen.win.width == 80 and vim.tbl_isempty(zen.toggles), "Keep Zen narrow and independent")
+assert(zen.win.backdrop.win.wo.winhighlight == "Normal:NormalFloat", "Hide the duplicate buffer behind Zen")
 local preview = require("livepreview.config").config
 assert(preview.address == "127.0.0.1" and preview.dynamic_root, "Document-relative local browser preview")
 
@@ -42,12 +45,23 @@ for key, rhs in pairs(mappings) do
   local mapping = vim.fn.maparg(vim.g.maplocalleader .. key, "n", false, true)
   assert(mapping.buffer == 1 and mapping.rhs == rhs, "Markdown mapping " .. key)
 end
+local zen_mapping = vim.fn.maparg(vim.g.maplocalleader .. "z", "n", false, true)
+assert(zen_mapping.buffer == 1 and zen_mapping.callback, "Markdown Zen mapping")
 assert(vim.fn.maparg("gx", "n", false, true).buffer ~= 1, "Keep native gx")
 assert(vim.wo.wrap and vim.wo.linebreak and vim.wo.breakindent, "Wrap Markdown in normal buffer")
 assert(not vim.wo.spell, "Disable default Markdown spell underlines")
 assert(vim.fn.maparg(vim.g.maplocalleader .. "v", "n") == "", "No reading-view mapping")
+local columns, parent = vim.o.columns, vim.api.nvim_get_current_win()
+vim.o.columns = 120
+zen_mapping.callback()
+local reading = vim.api.nvim_get_current_win()
+assert(reading ~= parent and vim.api.nvim_win_get_config(reading).relative == "editor", "Open Zen overlay")
+assert(vim.api.nvim_win_get_width(reading) == 80 and vim.wo.wrap and vim.wo.linebreak, "Use narrow wrapped Zen window")
+zen_mapping.callback()
+assert(vim.api.nvim_get_current_win() == parent and not vim.api.nvim_win_is_valid(reading), "Close Zen overlay")
+vim.o.columns = columns
 vim.bo.filetype = "text"
-for key in pairs(mappings) do
+for _, key in ipairs({ "r", "p", "P", "z" }) do
   assert(vim.fn.maparg(vim.g.maplocalleader .. key, "n") == "", "Clean up Markdown mapping " .. key)
 end
 vim.o.eventignore = eventignore

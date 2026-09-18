@@ -31,6 +31,27 @@ require("snacks").setup({
     enabled = true,
     math = { enabled = false },
   },
+  zen = {
+    toggles = {},
+    win = {
+      width = 80,
+      backdrop = {
+        transparent = false,
+        win = { wo = { winhighlight = "Normal:NormalFloat", winblend = 0 } },
+      },
+      wo = {
+        wrap = true,
+        linebreak = true,
+        number = false,
+        relativenumber = false,
+        signcolumn = "no",
+        foldcolumn = "0",
+        statuscolumn = "",
+        list = false,
+        colorcolumn = "",
+      },
+    },
+  },
 })
 
 require("livepreview.config").set({ dynamic_root = true })
