@@ -7,7 +7,6 @@ not a promise that every renderer supports every extension.
 | Action | Key |
 | :--- | :--- |
 | Toggle Markview in this buffer | `\r` |
-| Toggle 80-column reading window | `\v` |
 | Open browser preview | `\p` |
 | Stop browser preview | `\P` |
 | Open link under cursor | `gx` |
@@ -41,7 +40,7 @@ Code containing a backtick: `` `quoted` ``. Code containing pipes: `a | b`.
 
 Unicode: æ ø å — café — 日本語 — λ → ∞. Emoji: 🌱 🐈 ✅.
 
-This is a long paragraph intended to wrap across multiple screen lines in a narrow window. Compare how the rendered view handles wrapping, concealed link destinations, **bold phrases**, and inline code such as `vim.opt_local.wrap = true` while moving the cursor through the paragraph.
+This is a long paragraph intended to extend beyond a narrow window with wrapping disabled. Use `\w` to compare wrapped and horizontally scrolling views, concealed link destinations, **bold phrases**, and inline code such as `vim.opt_local.wrap = false` while moving the cursor through the paragraph.
 
 This sentence has a soft
 line break in its source.
@@ -284,7 +283,8 @@ Browser preview supports math. Snacks math conversion is disabled in nv.
 
 - [ ] Headings and inline styles remain readable, without heading backgrounds or gutter signs.
 - [ ] Bullets use `·` and checkboxes use `☐`/`☑`.
-- [ ] `\v` limits prose and code backgrounds to 80 text columns; repeating it restores the layout.
+- [ ] Wrapping and spell underlines start off; code backgrounds use content-sized blocks (minimum width 60).
+- [ ] `\w` allows comparing Markview's wrapped fallback with its unwrapped block style.
 - [ ] Tables align; wide-table limitations are understandable.
 - [ ] `\r` restores readable source without changing file contents.
 - [ ] Local images render in Kitty and stay placed while scrolling.

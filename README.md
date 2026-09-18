@@ -131,8 +131,8 @@ users should update or remove the package through Home Manager instead.
   hidden with only one tab. Clickable labels show the focused window's filetype
   icon, filename, and `+` when modified. It uses muted inactive tabs, a lavender
   active tab, and transparent empty space. Icons come from Mini Icons.
-- Line wrapping is enabled for Markdown and plain text; `:ToggleWrap` or local
-  `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
+- Line wrapping is enabled for plain text, but disabled for Markdown to allow
+  Markview block rendering; `:ToggleWrap` or local `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
   screen lines.
 - Visual indentation keeps its selection; `<leader>y` yanks it and
   `<leader>yy` yanks the current line to the system clipboard without changing
@@ -170,10 +170,10 @@ users should update or remove the package through Home Manager instead.
   `\r` toggles rendering in the current buffer. Native `gx` opens links.
   Bullets use muted `·`, checkboxes use `☐`/`☑`, headings have no background,
   and Markview adds no heading/code signs to the gutter.
-  Local `\v` toggles an 80-text-column reading window (narrower on small
-  terminals), preserving the original layout and file contents. Wrapping stays
-  enabled; code-block backgrounds fit this window instead of the full editor.
-  Outside reading view, code backgrounds still span their window.
+  Code blocks use Markview's `block` style, retaining backgrounds sized to
+  content with its default minimum width of 60. Long lines scroll horizontally;
+  there is no 80-column reading window. Enabling wrapping or using tabs inside
+  a code block makes Markview fall back to its simple code style.
   Try the [Markdown showcase](docs/markdown-showcase.md) for tables, images,
   links, relative paths, and Mermaid diagrams.
 - Snacks Image displays Markdown images inline in Kitty. Nix supplies
@@ -185,8 +185,8 @@ users should update or remove the package through Home Manager instead.
   only on demand, binds to `127.0.0.1`, and serves from the document's directory.
   Preview trusted documents only. Mermaid CLI and terminal diagram rendering
   are not installed; use the browser for diagrams.
-- English and Norwegian Bokmål spell checking is enabled for Markdown and plain
-  text; local `\s` toggles it. Neovim may offer to download the missing Bokmål
+- English and Norwegian Bokmål spell checking is enabled for plain text and
+  off by default for Markdown; local `\s` toggles it. Neovim may offer to download the missing Bokmål
   dictionary on first use.
 - Tree-sitter highlighting covers Bash, C, CSS, Dockerfile, Go, HTML,
   JavaScript/TypeScript, JSON, Lua, Markdown, Nix, Perl, Python, Rust, SQL,
