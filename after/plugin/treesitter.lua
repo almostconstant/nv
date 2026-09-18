@@ -11,6 +11,7 @@ local function enable_treesitter()
   vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
   vim.wo.foldlevel = 99
   vim.wo.foldcolumn = "1"
+  vim.opt_local.fillchars:append({ foldinner = " " })
 end
 
 vim.api.nvim_create_autocmd("FileType", {

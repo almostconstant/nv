@@ -170,7 +170,8 @@ users should update or remove the package through Home Manager instead.
   Terraform, TOML, TSX, and YAML. Nix supplies parser build tools;
   `nvim-treesitter` owns parser versions and queries. Run `:TSUpdate` after
   manually updating that plugin.
-- Tree-sitter folds start open with a visible fold column. Native `za`, `zc`,
+- Tree-sitter folds start open with a visible fold column, without nesting-depth
+  numbers. Native `za`, `zc`,
   `zo`, `zM`, and `zR` mappings control them.
 - Tree-sitter text objects select functions (`af` / `if`), classes (`ac` / `ic`),
   parameters (`aa` / `ia`), conditionals (`ai` / `ii`), loops (`al` / `il`),
