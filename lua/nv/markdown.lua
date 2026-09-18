@@ -105,6 +105,7 @@ function M.refresh()
     state.source[option] = vim.wo[option]
   end
   local view = vim.fn.winsaveview()
+  state.cursor = { view.lnum, view.col }
   active = state
   state.win = Snacks.win({
     show = false,
@@ -129,6 +130,18 @@ function M.refresh()
       then
         vim.api.nvim_win_set_cursor(state.parent, vim.api.nvim_win_get_cursor(window.win))
       end
+      if not window:win_valid() then
+        -- Keep the last reading cursor if an external close invalidated the window.
+        if vim.api.nvim_win_is_valid(state.parent) and vim.api.nvim_win_get_buf(state.parent) == buf then
+          state.cursor[1] = math.min(state.cursor[1], vim.api.nvim_buf_line_count(buf))
+          vim.api.nvim_win_set_cursor(state.parent, state.cursor)
+        end
+      end
+      -- External :close invokes on_close without Snacks' close() cleanup.
+      -- A second close is harmless when the toggle already performed it.
+      vim.schedule(function()
+        window:close()
+      end)
       clear_images(state)
       if vim.api.nvim_buf_is_valid(buf) then
         -- Closing or leaving reading view remembers source mode for this buffer.
@@ -147,6 +160,11 @@ function M.refresh()
     end,
   })
   state.win:show()
+  state.win:on({ "CursorMoved", "CursorMovedI" }, function(window)
+    if vim.api.nvim_get_current_win() == window.win then
+      state.cursor = vim.api.nvim_win_get_cursor(window.win)
+    end
+  end, { buf = true })
   vim.fn.winrestview(view)
   local markview = require("markview.actions")
   markview.attach(buf)

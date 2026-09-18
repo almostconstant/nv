@@ -109,6 +109,25 @@ for _ = 1, 3 do
   mode.toggle()
   assert(not rendered and vim.api.nvim_get_current_win() == parent, "Repeated toggle restores source")
 end
+vim.wait(100) -- Finish scheduled cleanup from previous toggles.
+local window_groups = vim.fn.getcompletion("snacks_win_", "augroup")
+mode.toggle()
+assert(
+  vim.wait(1000, function()
+    return rendered
+  end),
+  "Read before external close"
+)
+vim.api.nvim_win_set_cursor(0, { 1, 5 })
+vim.api.nvim_exec_autocmds("CursorMoved", { buffer = buf })
+vim.cmd.close()
+assert(
+  vim.wait(1000, function()
+    return vim.deep_equal(vim.fn.getcompletion("snacks_win_", "augroup"), window_groups)
+  end),
+  "External close cleans window autocmds"
+)
+assert(vim.deep_equal(vim.api.nvim_win_get_cursor(parent), { 1, 5 }), "External close preserves cursor")
 mode.toggle()
 mode.toggle()
 vim.wait(150)
