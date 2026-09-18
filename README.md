@@ -131,8 +131,8 @@ users should update or remove the package through Home Manager instead.
   hidden with only one tab. Clickable labels show the focused window's filetype
   icon, filename, and `+` when modified. It uses muted inactive tabs, a lavender
   active tab, and transparent empty space. Icons come from Mini Icons.
-- Line wrapping is enabled for plain text, but disabled for Markdown to allow
-  Markview block rendering; `:ToggleWrap` or local `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
+- Line wrapping is enabled for plain text and Markdown reading mode, but off
+  in Markdown source mode; `:ToggleWrap` or local `\w` toggles it in the current window. Uncounted `j` and `k` follow wrapped
   screen lines.
 - Visual indentation keeps its selection; `<leader>y` yanks it and
   `<leader>yy` yanks the current line to the system clipboard without changing
@@ -166,25 +166,8 @@ users should update or remove the package through Home Manager instead.
   function/class descriptions in keymap search and clues.
   `<leader>f.` resumes the previous picker and query;
   `<leader>q` toggles the quickfix list.
-- Markdown headings, tables, links, and lists render through Markview; local
-  `\r` toggles rendering in the current buffer. Native `gx` opens links.
-  Bullets use muted `·`, checkboxes use `☐`/`☑`, headings have no background,
-  and Markview adds no heading/code signs to the gutter.
-  Code blocks use Markview's `block` style, retaining backgrounds sized to
-  content with its default minimum width of 60. Long lines scroll horizontally;
-  there is no 80-column reading window. Enabling wrapping or using tabs inside
-  a code block makes Markview fall back to its simple code style.
-  Try the [Markdown showcase](docs/markdown-showcase.md) for tables, images,
-  links, relative paths, and Mermaid diagrams.
-- Snacks Image displays Markdown images inline in Kitty. Nix supplies
-  ImageMagick for image conversion; no other Snacks features are enabled.
-  Run `:checkhealth snacks` if images do not appear. With tmux, Kitty graphics
-  may require `set -g allow-passthrough on` in your tmux configuration.
-- Local `\p` opens live-preview.nvim in the default browser for Markdown tables,
-  images, and Mermaid diagrams; `\P` stops the preview server. Preview starts
-  only on demand, binds to `127.0.0.1`, and serves from the document's directory.
-  Preview trusted documents only. Mermaid CLI and terminal diagram rendering
-  are not installed; use the browser for diagrams.
+- Markdown opens in [reading mode](#markdown-reading-mode). Local `\r` switches
+  the complete reading/source experience; `gx` remains Neovim's native link opener.
 - English and Norwegian Bokmål spell checking is enabled for plain text and
   off by default for Markdown; local `\s` toggles it. Neovim may offer to download the missing Bokmål
   dictionary on first use.
@@ -223,6 +206,48 @@ users should update or remove the package through Home Manager instead.
 - References to the symbol under the cursor highlight after a short pause when
   the attached language server supports document highlights.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
+
+## Markdown reading mode
+
+New Markdown buffers open in a centered reading window, at most **80 text
+columns** wide. Long lines soft-wrap at word boundaries without changing file
+contents. Narrow terminals use the available width.
+
+| Action | Markdown-local key |
+| --- | --- |
+| Switch reading/source mode | `\r` |
+| Open browser preview | `\p` |
+| Stop browser preview | `\P` |
+| Toggle wrapping manually | `\w` |
+| Toggle spelling manually | `\s` |
+
+Reading mode enables Markview and inline Kitty images. It hides line numbers,
+fold/sign gutters, the column guide, whitespace markers, and spell underlines.
+Headings have no background; bullets use `·` and checkboxes use `☐`/`☑`.
+Code backgrounds fill the bounded reading area, using Markview's
+wrapping-compatible `simple` style rather than content-sized boxes.
+
+Source mode disables Markview and document images, returning to the previous
+editor layout with native syntax highlighting and no wrapping. Cursor position
+and edits survive toggling. Closing or leaving the reading window also selects
+source mode for that buffer; `\r` reopens it. Mode preference and Markview
+rendering are buffer-scoped, not independent for multiple splits of one file.
+Opening another file inside reading view keeps that file in the underlying
+editor window. No separate `\v` layout toggle remains.
+
+Snacks supplies window sizing and image rendering; Nix supplies ImageMagick.
+Run `:checkhealth snacks` if images do not appear. With tmux, Kitty graphics may
+require `set -g allow-passthrough on`. Terminal image placement still needs a
+visual check in Kitty; headless tests cannot verify pixels.
+
+Use browser preview for wide tables, Mermaid, and math. It starts on demand,
+binds to `127.0.0.1`, and serves from the document's directory. Preview trusted
+documents only. No Mermaid CLI or terminal math renderer is installed.
+
+Try [the Markdown showcase](docs/markdown-showcase.md). Configuration is split by
+purpose: `after/plugin/markdown.lua` owns visual styling and plugin setup,
+`after/ftplugin/markdown.lua` owns source defaults and local keys, and
+`lua/nv/markdown.lua` coordinates reading-window and image lifecycle.
 
 ## Documentation
 

@@ -6,7 +6,7 @@ not a promise that every renderer supports every extension.
 
 | Action | Key |
 | :--- | :--- |
-| Toggle Markview in this buffer | `\r` |
+| Switch reading/source mode (layout, Markview, images) | `\r` |
 | Open browser preview | `\p` |
 | Stop browser preview | `\P` |
 | Open link under cursor | `gx` |
@@ -40,7 +40,7 @@ Code containing a backtick: `` `quoted` ``. Code containing pipes: `a | b`.
 
 Unicode: æ ø å — café — 日本語 — λ → ∞. Emoji: 🌱 🐈 ✅.
 
-This is a long paragraph intended to extend beyond a narrow window with wrapping disabled. Use `\w` to compare wrapped and horizontally scrolling views, concealed link destinations, **bold phrases**, and inline code such as `vim.opt_local.wrap = false` while moving the cursor through the paragraph.
+This is a long paragraph intended to soft-wrap inside the 80-column reading area without inserting actual newlines. Use `\r` to compare rendered reading mode and native source mode, concealed link destinations, **bold phrases**, and inline code such as `vim.opt_local.wrap = true` while moving the cursor through the paragraph.
 
 This sentence has a soft
 line break in its source.
@@ -283,10 +283,12 @@ Browser preview supports math. Snacks math conversion is disabled in nv.
 
 - [ ] Headings and inline styles remain readable, without heading backgrounds or gutter signs.
 - [ ] Bullets use `·` and checkboxes use `☐`/`☑`.
-- [ ] Wrapping and spell underlines start off; code backgrounds use content-sized blocks (minimum width 60).
-- [ ] `\w` allows comparing Markview's wrapped fallback with its unwrapped block style.
+- [ ] Reading mode opens centered, at most 80 text columns wide, with soft wrapping.
+- [ ] Code backgrounds fit the reading area; gutters, column guide, and whitespace markers are hidden.
+- [ ] `\r` restores source layout and removes rendering and images; another `\r` restores reading mode.
+- [ ] Resizing, changing files, opening splits, and repeated toggles preserve edits and cursor position.
 - [ ] Tables align; wide-table limitations are understandable.
-- [ ] `\r` restores readable source without changing file contents.
+- [ ] Long paragraphs remain single source lines; toggling never changes file contents.
 - [ ] Local images render in Kitty and stay placed while scrolling.
 - [ ] Images still behave after resizing or opening a split.
 - [ ] `gx` opens ordinary external links.
