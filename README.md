@@ -166,6 +166,17 @@ users should update or remove the package through Home Manager instead.
   function/class descriptions in keymap search and clues.
   `<leader>f.` resumes the previous picker and query;
   `<leader>q` toggles the quickfix list.
+- Markdown headings, tables, links, and lists render through Markview; local
+  `\r` toggles rendering in the current buffer. Native `gx` opens links.
+- Snacks Image displays Markdown images inline in Kitty. Nix supplies
+  ImageMagick for image conversion; no other Snacks features are enabled.
+  Run `:checkhealth snacks` if images do not appear. With tmux, Kitty graphics
+  may require `set -g allow-passthrough on` in your tmux configuration.
+- Local `\p` opens live-preview.nvim in the default browser for Markdown tables,
+  images, and Mermaid diagrams; `\P` stops the preview server. Preview starts
+  only on demand, binds to `127.0.0.1`, and serves from the document's directory.
+  Preview trusted documents only. Mermaid CLI and terminal diagram rendering
+  are not installed; use the browser for diagrams.
 - English and Norwegian Bokmål spell checking is enabled for Markdown and plain
   text; local `\s` toggles it. Neovim may offer to download the missing Bokmål
   dictionary on first use.
