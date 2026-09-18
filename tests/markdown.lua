@@ -48,6 +48,13 @@ for key, rhs in pairs(mappings) do
 end
 local zen_mapping = vim.fn.maparg(vim.g.maplocalleader .. "z", "n", false, true)
 assert(zen_mapping.buffer == 1 and zen_mapping.callback, "Markdown Zen mapping")
+local checkbox_mapping = vim.fn.maparg(vim.g.maplocalleader .. "x", "n", false, true)
+assert(checkbox_mapping.buffer == 1 and checkbox_mapping.callback, "Markdown checkbox mapping")
+vim.api.nvim_set_current_line("- [ ] task")
+checkbox_mapping.callback()
+assert(vim.api.nvim_get_current_line() == "- [x] task", "Check Markdown task")
+checkbox_mapping.callback()
+assert(vim.api.nvim_get_current_line() == "- [ ] task", "Uncheck Markdown task")
 assert(vim.fn.maparg("gx", "n", false, true).buffer ~= 1, "Keep native gx")
 assert(vim.wo.wrap and vim.wo.linebreak and vim.wo.breakindent, "Wrap Markdown in normal buffer")
 assert(not vim.wo.spell, "Disable default Markdown spell underlines")
@@ -62,8 +69,9 @@ assert(vim.wo.winhighlight:find("Normal:NormalFloat", 1, true), "Use opaque Zen 
 zen_mapping.callback()
 assert(vim.api.nvim_get_current_win() == parent and not vim.api.nvim_win_is_valid(reading), "Close Zen overlay")
 vim.o.columns = columns
+vim.bo.modified = false
 vim.bo.filetype = "text"
-for _, key in ipairs({ "r", "p", "P", "z" }) do
+for _, key in ipairs({ "r", "p", "P", "x", "z" }) do
   assert(vim.fn.maparg(vim.g.maplocalleader .. key, "n") == "", "Clean up Markdown mapping " .. key)
 end
 vim.o.eventignore = eventignore
