@@ -40,6 +40,7 @@ require("snacks").setup({
         win = { wo = { winhighlight = "Normal:NormalFloat", winblend = 0 } },
       },
       wo = {
+        winhighlight = "Normal:NormalFloat,NormalFloat:NormalFloat",
         wrap = true,
         linebreak = true,
         number = false,
