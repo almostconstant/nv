@@ -15,7 +15,11 @@ Validated on Linux/aarch64 and macOS.
 
 ## Setup
 
-Requires Nix and Bash. From this checkout:
+Requires Nix, Bash, and a [Nerd Font](https://www.nerdfonts.com/) selected in
+your terminal for fold chevrons to render correctly. The installer does not
+install or configure terminal fonts.
+
+From this checkout:
 
 ```sh
 bash scripts/install.sh
