@@ -1,3 +1,4 @@
+-- Native source-view defaults; reading mode changes only its own window.
 vim.opt_local.wrap = false
 vim.opt_local.linebreak = false
 vim.opt_local.breakindent = false
@@ -7,7 +8,7 @@ vim.opt_local.spell = false
 local localleader = vim.g.maplocalleader
 vim.keymap.set("n", localleader .. "w", "<Cmd>ToggleWrap<CR>", { buf = 0, desc = "Toggle wrapping" })
 vim.keymap.set("n", localleader .. "s", "<Cmd>setlocal spell!<CR>", { buf = 0, desc = "Toggle spelling" })
-vim.keymap.set("n", localleader .. "r", "<Cmd>Markview toggle<CR>", { buf = 0, desc = "Toggle Markdown rendering" })
+vim.keymap.set("n", localleader .. "r", require("nv.markdown").toggle, { buf = 0, desc = "Toggle Markdown reading mode" })
 vim.keymap.set("n", localleader .. "p", "<Cmd>LivePreview start<CR>", { buf = 0, desc = "Preview Markdown in browser" })
 vim.keymap.set("n", localleader .. "P", "<Cmd>LivePreview close<CR>", { buf = 0, desc = "Stop browser preview" })
 
