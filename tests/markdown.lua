@@ -4,7 +4,7 @@ assert(Snacks.config.image.enabled and Snacks.image.config.doc.enabled, "Enable 
 assert(Snacks.image.config.doc.inline, "Display images inline in Kitty")
 assert(not Snacks.image.config.math.enabled, "Do not require a math renderer")
 local zen = Snacks.config.zen
-assert(zen.win.width == 80 and vim.tbl_isempty(zen.toggles), "Keep Zen narrow and independent")
+assert(zen.win.width == 80 and zen.toggles.dim == false, "Keep Zen narrow without cursor-scope dimming")
 assert(zen.win.wo.winhighlight == "Normal:NormalFloat,NormalFloat:NormalFloat", "Keep Zen background opaque")
 assert(zen.win.backdrop.win.wo.winhighlight == "Normal:NormalFloat", "Match the Zen backdrop")
 local preview = require("livepreview.config").config

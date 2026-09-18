@@ -32,7 +32,7 @@ require("snacks").setup({
     math = { enabled = false },
   },
   zen = {
-    toggles = {},
+    toggles = { dim = false },
     win = {
       width = 80,
       backdrop = {
