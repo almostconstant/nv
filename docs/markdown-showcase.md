@@ -7,6 +7,7 @@ not a promise that every renderer supports every extension.
 | Action | Key |
 | :--- | :--- |
 | Toggle Markview rendering | `\r` |
+| Toggle 80-column Zen view | `\z` |
 | Open browser preview | `\p` |
 | Stop browser preview | `\P` |
 | Open link under cursor | `gx` |
@@ -285,6 +286,7 @@ Browser preview supports math. Snacks math conversion is disabled in nv.
 - [ ] Setext underlines and horizontal rules stay source-sized instead of spanning the window.
 - [ ] Bullets use `·` and checkboxes use `☐`/`☑`.
 - [ ] Markdown soft-wraps at the normal window edge.
+- [ ] `\z` opens a centered 80-column view with no visible duplicate behind it.
 - [ ] Code backgrounds remain readable while wrapping.
 - [ ] `\r` toggles Markview without changing layout or image handling.
 - [ ] Resizing, changing files, opening splits, and repeated toggles behave normally.

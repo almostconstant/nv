@@ -216,6 +216,7 @@ without changing file contents.
 | Action | Markdown-local key |
 | --- | --- |
 | Toggle Markview rendering | `\r` |
+| Toggle 80-column Zen view | `\z` |
 | Open browser preview | `\p` |
 | Stop browser preview | `\P` |
 | Toggle wrapping | `\w` |
@@ -225,6 +226,10 @@ Headings have no background or Markview gutter signs; Setext underlines and
 horizontal rules stay source-sized. Bullets use `·` and checkboxes use `☐`/`☑`.
 Code backgrounds use Markview's wrapping-compatible `simple` style. `\r`
 toggles Markview only; Snacks document images remain active.
+
+`\z` opens the same buffer in Snacks Zen's centered 80-column window. An opaque
+backdrop hides the underlying duplicate; Snacks owns window cleanup and option
+restoration. Markview, images, edits, and the source buffer remain shared.
 
 Snacks renders images inline in Kitty; Nix supplies ImageMagick. Run
 `:checkhealth snacks` if images do not appear. With tmux, Kitty graphics may
