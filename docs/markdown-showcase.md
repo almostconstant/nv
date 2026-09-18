@@ -285,7 +285,7 @@ Browser preview supports math. Snacks math conversion is disabled in nv.
 
 - [ ] Headings and inline styles remain readable, without heading backgrounds or gutter signs.
 - [ ] Setext underlines and horizontal rules stay source-sized instead of spanning the window.
-- [ ] Bullets use `·`; checkboxes use muted `☐` and lavender `☑`; `\x` toggles this task.
+- [ ] Bullets use `·`; checkboxes use muted `☐` and green `☑`; `\x` toggles this task.
 - [ ] Markdown soft-wraps at the normal window edge.
 - [ ] `\z` opens a centered 80-column view with no visible duplicate behind it.
 - [ ] Code backgrounds remain readable while wrapping.
