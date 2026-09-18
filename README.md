@@ -221,6 +221,7 @@ without changing file contents.
 | Stop browser preview | `\P` |
 | Toggle wrapping | `\w` |
 | Toggle spelling | `\s` |
+| Toggle checkbox on current line | `\x` |
 
 Headings have no background or Markview gutter signs; Setext underlines and
 horizontal rules stay source-sized. Bullets use `·` and checkboxes use `☐`/`☑`.

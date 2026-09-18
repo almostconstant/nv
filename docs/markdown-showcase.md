@@ -12,6 +12,7 @@ not a promise that every renderer supports every extension.
 | Stop browser preview | `\P` |
 | Open link under cursor | `gx` |
 | Toggle line wrapping | `\w` |
+| Toggle checkbox on current line | `\x` |
 
 For local source files, try native `gf` with the cursor on the path. `gx` uses
 an external opener; relative paths and anchors may behave differently from
@@ -284,7 +285,7 @@ Browser preview supports math. Snacks math conversion is disabled in nv.
 
 - [ ] Headings and inline styles remain readable, without heading backgrounds or gutter signs.
 - [ ] Setext underlines and horizontal rules stay source-sized instead of spanning the window.
-- [ ] Bullets use `·` and checkboxes use `☐`/`☑`.
+- [ ] Bullets use `·` and checkboxes use `☐`/`☑`; `\x` toggles this task.
 - [ ] Markdown soft-wraps at the normal window edge.
 - [ ] `\z` opens a centered 80-column view with no visible duplicate behind it.
 - [ ] Code backgrounds remain readable while wrapping.
