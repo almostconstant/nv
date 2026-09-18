@@ -168,6 +168,8 @@ users should update or remove the package through Home Manager instead.
   `<leader>q` toggles the quickfix list.
 - Markdown headings, tables, links, and lists render through Markview; local
   `\r` toggles rendering in the current buffer. Native `gx` opens links.
+  Try the [Markdown showcase](docs/markdown-showcase.md) for tables, images,
+  links, relative paths, and Mermaid diagrams.
 - Snacks Image displays Markdown images inline in Kitty. Nix supplies
   ImageMagick for image conversion; no other Snacks features are enabled.
   Run `:checkhealth snacks` if images do not appear. With tmux, Kitty graphics
