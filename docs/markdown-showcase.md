@@ -6,7 +6,7 @@ not a promise that every renderer supports every extension.
 
 | Action | Key |
 | :--- | :--- |
-| Switch reading/source mode (layout, Markview, images) | `\r` |
+| Toggle Markview rendering | `\r` |
 | Open browser preview | `\p` |
 | Stop browser preview | `\P` |
 | Open link under cursor | `gx` |
@@ -40,7 +40,7 @@ Code containing a backtick: `` `quoted` ``. Code containing pipes: `a | b`.
 
 Unicode: æ ø å — café — 日本語 — λ → ∞. Emoji: 🌱 🐈 ✅.
 
-This is a long paragraph intended to soft-wrap inside the 80-column reading area without inserting actual newlines. Use `\r` to compare rendered reading mode and native source mode, concealed link destinations, **bold phrases**, and inline code such as `vim.opt_local.wrap = true` while moving the cursor through the paragraph.
+This is a long paragraph intended to soft-wrap at the normal window edge without inserting actual newlines. Use `\r` to compare Markview rendering with native source display, concealed link destinations, **bold phrases**, and inline code such as `vim.opt_local.wrap = true` while moving the cursor through the paragraph.
 
 This sentence has a soft
 line break in its source.
@@ -283,10 +283,10 @@ Browser preview supports math. Snacks math conversion is disabled in nv.
 
 - [ ] Headings and inline styles remain readable, without heading backgrounds or gutter signs.
 - [ ] Bullets use `·` and checkboxes use `☐`/`☑`.
-- [ ] Reading mode opens centered, at most 80 text columns wide, with soft wrapping.
-- [ ] Code backgrounds fit the reading area; gutters, column guide, and whitespace markers are hidden.
-- [ ] `\r` restores source layout and removes rendering and images; another `\r` restores reading mode.
-- [ ] Resizing, changing files, opening splits, and repeated toggles preserve edits and cursor position.
+- [ ] Markdown soft-wraps at the normal window edge.
+- [ ] Code backgrounds remain readable while wrapping.
+- [ ] `\r` toggles Markview without changing layout or image handling.
+- [ ] Resizing, changing files, opening splits, and repeated toggles behave normally.
 - [ ] Tables align; wide-table limitations are understandable.
 - [ ] Long paragraphs remain single source lines; toggling never changes file contents.
 - [ ] Local images render in Kitty and stay placed while scrolling.
