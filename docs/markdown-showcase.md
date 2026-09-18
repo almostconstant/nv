@@ -7,6 +7,7 @@ not a promise that every renderer supports every extension.
 | Action | Key |
 | :--- | :--- |
 | Toggle Markview in this buffer | `\r` |
+| Toggle 80-column reading window | `\v` |
 | Open browser preview | `\p` |
 | Stop browser preview | `\P` |
 | Open link under cursor | `gx` |
@@ -281,7 +282,9 @@ Browser preview supports math. Snacks math conversion is disabled in nv.
 
 ## 12. Visual check list
 
-- [ ] Headings and inline styles remain readable.
+- [ ] Headings and inline styles remain readable, without heading backgrounds or gutter signs.
+- [ ] Bullets use `·` and checkboxes use `☐`/`☑`.
+- [ ] `\v` limits prose and code backgrounds to 80 text columns; repeating it restores the layout.
 - [ ] Tables align; wide-table limitations are understandable.
 - [ ] `\r` restores readable source without changing file contents.
 - [ ] Local images render in Kitty and stay placed while scrolling.

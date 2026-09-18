@@ -168,6 +168,12 @@ users should update or remove the package through Home Manager instead.
   `<leader>q` toggles the quickfix list.
 - Markdown headings, tables, links, and lists render through Markview; local
   `\r` toggles rendering in the current buffer. Native `gx` opens links.
+  Bullets use muted `·`, checkboxes use `☐`/`☑`, headings have no background,
+  and Markview adds no heading/code signs to the gutter.
+  Local `\v` toggles an 80-text-column reading window (narrower on small
+  terminals), preserving the original layout and file contents. Wrapping stays
+  enabled; code-block backgrounds fit this window instead of the full editor.
+  Outside reading view, code backgrounds still span their window.
   Try the [Markdown showcase](docs/markdown-showcase.md) for tables, images,
   links, relative paths, and Mermaid diagrams.
 - Snacks Image displays Markdown images inline in Kitty. Nix supplies
