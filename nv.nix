@@ -11,6 +11,7 @@ pkgs.writeShellApplication {
     neovim
     git
     curl
+    imagemagick
     gnutar
     tree-sitter
     stdenv.cc

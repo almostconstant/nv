@@ -10,6 +10,9 @@ vim.pack.add({
   { src = "https://github.com/mfussenegger/nvim-lint" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects" },
+  { src = "https://github.com/OXY2DEV/markview.nvim" },
+  { src = "https://github.com/folke/snacks.nvim" },
+  { src = "https://github.com/brianhuster/live-preview.nvim" },
 })
 
 vim.g.netrw_banner = 0

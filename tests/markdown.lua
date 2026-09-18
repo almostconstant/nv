@@ -1,0 +1,31 @@
+assert(vim.fn.exists(":Markview") == 2, "Load Markview")
+assert(vim.fn.exists(":LivePreview") == 2, "Load browser preview")
+assert(Snacks.config.image.enabled, "Enable Snacks images")
+assert(Snacks.image.config.doc.inline, "Display images inline in Kitty")
+assert(not Snacks.image.config.math.enabled, "Do not require a math renderer")
+local preview = require("livepreview.config").config
+assert(preview.address == "127.0.0.1", "Keep preview server local")
+assert(preview.dynamic_root, "Resolve preview assets relative to document")
+
+vim.cmd.enew({ bang = true })
+local eventignore = vim.o.eventignore
+vim.opt.eventignore:append("SpellFileMissing")
+vim.bo.filetype = ""
+-- Isolated config checks do not install Tree-sitter parsers.
+vim.cmd("noautocmd setlocal filetype=markdown")
+dofile(vim.fn.stdpath("config") .. "/after/ftplugin/markdown.lua")
+local mappings = {
+  r = "<Cmd>Markview toggle<CR>",
+  p = "<Cmd>LivePreview start<CR>",
+  P = "<Cmd>LivePreview close<CR>",
+}
+for key, rhs in pairs(mappings) do
+  local mapping = vim.fn.maparg(vim.g.maplocalleader .. key, "n", false, true)
+  assert(mapping.buffer == 1 and mapping.rhs == rhs, "Markdown mapping " .. key)
+end
+assert(vim.fn.maparg("gx", "n", false, true).buffer ~= 1, "Keep native gx")
+vim.bo.filetype = "text"
+for key in pairs(mappings) do
+  assert(vim.fn.maparg(vim.g.maplocalleader .. key, "n") == "", "Clean up Markdown mapping " .. key)
+end
+vim.o.eventignore = eventignore
