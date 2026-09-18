@@ -30,8 +30,8 @@ end
 assert(spec.get({ "markdown_inline", "checkboxes", "unchecked" }).text == "☐", "Unchecked square")
 local checked = spec.get({ "markdown_inline", "checkboxes", "checked" })
 assert(checked.text == "☑" and checked.hl == "NvMarkdownCheckboxChecked", "Quiet checked square")
-local checked_color = vim.o.background == "light" and 0x7287fd or 0xb4befe
-assert(vim.api.nvim_get_hl(0, { name = checked.hl, link = false }).fg == checked_color, "Catppuccin checkbox color")
+local checked_color = vim.o.background == "light" and 0x40a02b or 0x83ae85
+assert(vim.api.nvim_get_hl(0, { name = checked.hl, link = false }).fg == checked_color, "Quiet checkbox color")
 
 vim.cmd.enew({ bang = true })
 local eventignore = vim.o.eventignore

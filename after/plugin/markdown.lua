@@ -1,5 +1,5 @@
 local function set_colors()
-  local color = vim.o.background == "light" and "#7287fd" or "#b4befe"
+  local color = vim.o.background == "light" and "#40a02b" or "#83ae85"
   vim.api.nvim_set_hl(0, "NvMarkdownCheckboxChecked", { fg = color })
 end
 
