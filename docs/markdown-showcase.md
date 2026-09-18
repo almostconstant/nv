@@ -282,6 +282,7 @@ Browser preview supports math. Snacks math conversion is disabled in nv.
 ## 12. Visual check list
 
 - [ ] Headings and inline styles remain readable, without heading backgrounds or gutter signs.
+- [ ] Setext underlines and horizontal rules stay source-sized instead of spanning the window.
 - [ ] Bullets use `·` and checkboxes use `☐`/`☑`.
 - [ ] Markdown soft-wraps at the normal window edge.
 - [ ] Code backgrounds remain readable while wrapping.

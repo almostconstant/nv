@@ -221,9 +221,10 @@ without changing file contents.
 | Toggle wrapping | `\w` |
 | Toggle spelling | `\s` |
 
-Headings have no background or Markview gutter signs; bullets use `·` and
-checkboxes use `☐`/`☑`. Code backgrounds use Markview's wrapping-compatible
-`simple` style. `\r` toggles Markview only; Snacks document images remain active.
+Headings have no background or Markview gutter signs; Setext underlines and
+horizontal rules stay source-sized. Bullets use `·` and checkboxes use `☐`/`☑`.
+Code backgrounds use Markview's wrapping-compatible `simple` style. `\r`
+toggles Markview only; Snacks document images remain active.
 
 Snacks renders images inline in Kitty; Nix supplies ImageMagick. Run
 `:checkhealth snacks` if images do not appear. With tmux, Kitty graphics may
