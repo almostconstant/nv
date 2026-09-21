@@ -36,6 +36,17 @@ local function lsp(scope)
 end
 
 set("n", "<leader>ff", pick.builtin.files, { desc = "Find files" })
+set("n", "<leader>fF", function()
+  local realm = vim.env.MONARCH_REALM_ROOT and vim.fs.normalize(vim.env.MONARCH_REALM_ROOT)
+  local cwd = vim.uv.cwd()
+  if not realm or (cwd ~= realm and not vim.startswith(cwd, realm .. "/")) then
+    vim.notify("Deep file search requires a Monarch realm", vim.log.levels.WARN)
+    return
+  end
+  pick.builtin.cli({
+    command = { "rg", "--files", "--color=never", "--no-ignore-vcs", "--glob", "!**/node_modules/**", "--glob", "!**/.venv/**" },
+  }, { source = { name = "Realm files" } })
+end, { desc = "Find ignored realm files" })
 set("n", "<leader>fg", pick.builtin.grep_live, { desc = "Find text" })
 set("n", "<leader>fb", pick.builtin.buffers, { desc = "Find buffers" })
 set("n", "<leader>fh", pick.builtin.help, { desc = "Find help" })

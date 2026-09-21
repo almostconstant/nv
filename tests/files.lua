@@ -1,5 +1,6 @@
 -- Run through tests/config.sh with the full plugin configuration loaded.
 local files = require("mini.files")
+local pick = require("mini.pick")
 for _, background in ipairs({ "light", "dark" }) do
   vim.o.background = background
   vim.cmd.colorscheme("catppuccin")
@@ -32,6 +33,23 @@ for _, background in ipairs({ "light", "dark" }) do
     assert(vim.deep_equal(vim.api.nvim_get_hl(0, { name = group, link = false }), vim.api.nvim_get_hl(0, { name = target, link = false })), group .. " matches explorer styling")
   end
 end
+
+local deep = vim.fn.maparg("<Space>fF", "n", false, true).callback
+assert(type(deep) == "function", "Deep realm file mapping must exist")
+local cli, notify, realm = pick.builtin.cli, vim.notify, vim.env.MONARCH_REALM_ROOT
+local command, warning
+pick.builtin.cli = function(opts) command = opts.command end
+vim.notify = function(message) warning = message end
+vim.env.MONARCH_REALM_ROOT = nil
+deep()
+assert(warning == "Deep file search requires a Monarch realm", "Reject deep search outside a realm")
+vim.env.MONARCH_REALM_ROOT = vim.uv.cwd()
+deep()
+assert(vim.deep_equal(command, {
+  "rg", "--files", "--color=never", "--no-ignore-vcs", "--glob", "!**/node_modules/**", "--glob", "!**/.venv/**",
+}), "Deep search includes Git-ignored files but excludes dependency trees")
+pick.builtin.cli, vim.notify, vim.env.MONARCH_REALM_ROOT = cli, notify, realm
+
 local open = vim.fn.maparg("<Space>e", "n", false, true).callback
 assert(type(open) == "function", "Explorer mapping must use Mini Files")
 assert(not files.config.windows.preview, "Start with previews disabled")
