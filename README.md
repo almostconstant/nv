@@ -161,9 +161,9 @@ users should update or remove the package through Home Manager instead.
 - Mini Pick finds files (`<leader>ff`), text (`<leader>fg`), buffers (`<leader>fb`),
   help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
   (`<leader>fs` / `<leader>fS`), diagnostics (`<leader>fd`), and keymaps
-  (`<leader>fk`). Inside a Monarch realm, `<leader>fF` also finds Git-ignored files
-  while excluding `node_modules` and `.venv`. Picker windows match Mini Files' soft
-  background, muted borders, and lavender title/prompt. Built-in Python navigation mappings have readable
+  (`<leader>fk`). `<leader>fF` also finds Git-ignored files while excluding
+  `node_modules` and `.venv`. Picker windows match Mini Files' soft background,
+  muted borders, and lavender title/prompt. Built-in Python navigation mappings have readable
   function/class descriptions in keymap search and clues.
   `<leader>f.` resumes the previous picker and query;
   `<leader>q` toggles the quickfix list.
