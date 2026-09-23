@@ -12,7 +12,7 @@ local function check()
 		assert(vim.deep_equal(vim.api.nvim_get_hl(0, { name = group, link = false }), vim.api.nvim_get_hl(0, { name = target, link = false })), group .. " must match statusline styling")
 	end
 	assert(vim.o.cmdheight == 1, "Keep the command-line gap")
-	assert(vim.o.winbar == " %<%f %m", "Show relative file path at window top")
+	assert(vim.o.winbar == " %<%{substitute(expand('%:~:.'), '/', ' › ', 'g')} %m", "Show relative file breadcrumbs at window top")
 	assert(vim.o.tabline == "%!v:lua.require'nv.tabline'.render()" and vim.o.showtabline == 1, "Use tabs-only labels, hidden with one tab")
 	local line = MiniStatusline.config.content.active()
 	assert(line:find("Ln %l/%L  Col %c  %p%%", 1, true), "Show explicit cursor position")
@@ -27,6 +27,8 @@ end
 assert(require("treesitter-context").config.enable, "Enable sticky Tree-sitter context")
 assert(not rendered():find(require("mini.icons").get("filetype", "lua"), 1, true), "No filetype icon when unset")
 vim.cmd("noautocmd setlocal filetype=lua")
+vim.api.nvim_buf_set_name(0, vim.fn.getcwd() .. "/lua/nv/tabline.lua")
+assert(vim.api.nvim_eval_statusline(vim.o.winbar, { winid = 0, maxwidth = 240 }).str:find("lua › nv › tabline.lua", 1, true), "Render path separators as breadcrumbs")
 assert(rendered():find("[" .. require("mini.icons").get("filetype", "lua") .. " lua]", 1, true), "Bracket filetype icon and name together")
 
 for _, encoding in ipairs({ "", "utf-8", "latin1" }) do
