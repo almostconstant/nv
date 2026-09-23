@@ -9,6 +9,7 @@ vim.pack.add({
   { src = "https://github.com/lewis6991/gitsigns.nvim", version = "v2.1.0" },
   { src = "https://github.com/mfussenegger/nvim-lint" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter" },
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter-context" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects" },
   { src = "https://github.com/OXY2DEV/markview.nvim" },
   { src = "https://github.com/folke/snacks.nvim" },

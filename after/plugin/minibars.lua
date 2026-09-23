@@ -39,6 +39,7 @@ local function active_statusline()
 end
 
 statusline.setup({ content = { active = active_statusline }, use_icons = true })
+vim.o.winbar = " %<%f %m"
 vim.o.tabline = "%!v:lua.require'nv.tabline'.render()"
 
 local function soften_statusline()
