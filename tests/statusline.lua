@@ -8,7 +8,13 @@ local function check()
 		local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
 		assert(hl.fg and hl.bg and hl.fg ~= hl.bg, group .. " must be a colored box")
 	end
-	for group, target in pairs({ TabLine = "NvStatuslineInfo", TabLineSel = "NvStatuslinePosition", TabLineFill = "StatusLine" }) do
+	for group, target in pairs({
+		TabLine = "NvStatuslineInfo",
+		TabLineSel = "NvStatuslinePosition",
+		TabLineFill = "StatusLine",
+		WinBar = "StatusLine",
+		WinBarNC = "StatusLineNC",
+	}) do
 		assert(vim.deep_equal(vim.api.nvim_get_hl(0, { name = group, link = false }), vim.api.nvim_get_hl(0, { name = target, link = false })), group .. " must match statusline styling")
 	end
 	assert(vim.o.cmdheight == 1, "Keep the command-line gap")
