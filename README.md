@@ -127,7 +127,9 @@ users should update or remove the package through Home Manager instead.
   Indentation sits in a muted box, followed by a lavender cursor-position box. Indentation shows
   `␣` with effective space indentation width or `⇥` with tab display width, using
   current buffer settings. The command-line row stays
-  visible. The tabline shows Neovim tabpages, not individual buffers, and stays
+  visible. A top winbar shows the relative file path, while Tree-sitter pins
+  enclosing classes and functions below it during long scrolls (`:TSContext toggle`
+  toggles the pinned context). The tabline shows Neovim tabpages, not individual buffers, and stays
   hidden with only one tab. Clickable labels show the focused window's filetype
   icon, filename, and `+` when modified. It uses muted inactive tabs, a lavender
   active tab, and transparent empty space. Icons come from Mini Icons.
