@@ -26,6 +26,7 @@ pkgs.writeShellApplication {
     vscode-langservers-extracted
     typescript-language-server
     lua-language-server
+    marksman
     nixd
     nixfmt
     prettier

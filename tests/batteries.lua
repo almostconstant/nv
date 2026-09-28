@@ -4,6 +4,7 @@ assert(conform.formatters_by_ft.python[1] == "ruff_format", "Reuse packaged Ruff
 assert(conform.default_format_opts.lsp_format == "fallback", "Keep LSP formatting as fallback")
 assert(type(vim.fn.maparg("<Space>cf", "n", false, true).callback) == "function", "Keep format mapping")
 assert(vim.lsp.is_enabled("nixd"), "Enable Nix language server")
+assert(vim.lsp.is_enabled("marksman"), "Enable Markdown language server")
 assert(not vim.lsp.is_enabled("rust_analyzer"), "Do not add Rust LSP")
 assert(vim.o.undofile, "Enable persistent undo")
 

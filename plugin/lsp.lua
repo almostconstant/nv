@@ -55,6 +55,7 @@ vim.lsp.enable({
   "html",
   "jsonls",
   "lua_ls",
+  "marksman",
   "nixd",
   "ruff",
   "sqls",

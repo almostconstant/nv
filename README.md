@@ -191,9 +191,9 @@ users should update or remove the package through Home Manager instead.
   ShellCheck, Hadolint, SQLFluff, and TFLint lint shell scripts, Dockerfiles, SQL,
   and Terraform on save. Select SQLFluff's dialect per project in `.sqlfluff`
   (for example, `[sqlfluff]` followed by `dialect = snowflake`).
-- LSP support covers Bash, C/C++, CSS, Dockerfile, Go, HTML, JSON, Lua, Nix
-  (`nixd`), Python (Basedpyright plus Ruff linting), SQL, Terraform,
-  JavaScript/TypeScript, and YAML. Nix supplies each server; `nvim-lspconfig`
+- LSP support covers Bash, C/C++, CSS, Dockerfile, Go, HTML, JSON, Lua, Markdown
+  (Marksman), Nix (`nixd`), Python (Basedpyright plus Ruff linting), SQL,
+  Terraform, JavaScript/TypeScript, and YAML. Nix supplies each server; `nvim-lspconfig`
   supplies pinned server definitions. Rust LSP is not enabled.
 - `<leader>cf` formats the current buffer through Conform, without saving it.
   Formatting on save is not enabled. Nix supplies StyLua (Lua), nixfmt (Nix),
