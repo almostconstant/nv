@@ -49,9 +49,8 @@ version-control the generated lockfile; do not hand-edit it. Review updates befo
 accepting them and restart to consistently use updated plugin code.
 
 Nix owns Neovim and external executables; `vim.pack` owns Neovim plugins.
-`nv.nix` pins a Nixpkgs revision and content hash, currently providing Neovim
-0.12.5. Its optional `pkgs` argument supports integration with another Nix
-configuration, but must still supply Neovim 0.12.
+`nv.nix` pins the [Nixpkgs update for stable Neovim 0.13.0](https://github.com/NixOS/nixpkgs/pull/599971)
+by commit and content hash. Its optional `pkgs` argument must supply Neovim 0.13.x.
 `nvim-treesitter` owns Tree-sitter parser artifacts and matching queries. Nix
 supplies its required CLI, compiler, download, and archive tools; it does not
 install competing parser builds.
@@ -61,8 +60,20 @@ separate from `nvim`. The config directory is a symlink to the writable checkout
 not a read-only Nix-store copy. Nix builds the launcher independently of the Lua
 files; see the [setup instructions](../README.md#setup).
 
+## Native 0.13 key conflicts
+
+Mini Clue 0.18 treats Normal-mode `Q` as a macro key. Leave it to Neovim for
+multicursors; `Space Q` replays the last recorded macro and `@{register}` still
+runs a specific macro.
+
+Native `al` selects all lines in the buffer, and `il` selects the current line
+without surrounding whitespace. Keep both unmapped in Visual and operator-pending
+modes. Tree-sitter around/inside loop objects move to `aL` / `iL`; other existing
+Tree-sitter textobjects are unchanged. `tests/native.lua` exercises native objects
+and real loop selection with the bundled Lua parser and plugin queries.
+
 ## References
 
-- [Neovim 0.12 startup and runtime loading](https://github.com/neovim/neovim/blob/v0.12.0/runtime/doc/starting.txt)
-- [Native package management](https://github.com/neovim/neovim/blob/v0.12.0/runtime/doc/pack.txt)
-- [LSP configuration](https://github.com/neovim/neovim/blob/v0.12.0/runtime/doc/lsp.txt)
+- [Neovim 0.13 startup and runtime loading](https://github.com/neovim/neovim/blob/v0.13.0/runtime/doc/starting.txt)
+- [Native package management](https://github.com/neovim/neovim/blob/v0.13.0/runtime/doc/pack.txt)
+- [LSP configuration](https://github.com/neovim/neovim/blob/v0.13.0/runtime/doc/lsp.txt)

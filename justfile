@@ -19,7 +19,8 @@ test-launcher: build
     bash tests/smoke.sh
 
 # Run every check before release.
-test-full: test-config test-launcher
+test-full: check test-launcher
+    NV_TEST_FORMATTERS=1 bash tests/config.sh ./result/bin/nv
 
 # Build, check, link the config, and install into the Nix user profile.
 install:

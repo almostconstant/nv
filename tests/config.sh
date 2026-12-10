@@ -16,16 +16,15 @@ export XDG_CACHE_HOME="$tmp/cache"
 # Never query a developer's real realm during isolated configuration tests.
 unset MONARCH_REALM_ROOT
 
-NVIM_APPNAME=nv "$launcher" --headless -i NONE \
-  '+lua if vim.v.errmsg ~= "" then vim.cmd.cquit(1) end' \
-  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/statusline.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
-  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/files.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
-  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/tabline.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
-  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/batteries.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
-  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/editing.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
-  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/markdown.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
-  '+lua if vim.env.NV_TEST_FORMATTERS == "1" then local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/formatters.lua"); if not ok then print(err); vim.cmd.cquit(1) end end' \
-  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/realm.lua"); if not ok then print(err); vim.cmd.cquit(1) end; if vim.v.errmsg ~= "" then print(vim.v.errmsg); vim.cmd.cquit(1) end' \
+# An empty XDG tree has no Norwegian dictionary; a headless test cannot answer its download prompt.
+NVIM_APPNAME=nv "$launcher" --headless -i NONE --cmd 'set eventignore+=SpellFileMissing' \
+  '+lua if vim.v.errmsg ~= "" then print(vim.v.errmsg); vim.cmd.cquit(1) end' \
+  '+lua for _, name in ipairs({ "statusline", "files", "tabline", "batteries", "editing", "native", "runtime", "markdown", "formatters", "realm" }) do
+    if name ~= "formatters" or vim.env.NV_TEST_FORMATTERS == "1" then
+      local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/" .. name .. ".lua")
+      if not ok or vim.v.errmsg ~= "" then print(err or vim.v.errmsg); vim.cmd.cquit(1) end
+    end
+  end' \
   +qa
 
 echo "Full config check passed"

@@ -34,8 +34,6 @@ local checked_color = vim.o.background == "light" and 0x40a02b or 0x83ae85
 assert(vim.api.nvim_get_hl(0, { name = checked.hl, link = false }).fg == checked_color, "Quiet checkbox color")
 
 vim.cmd.enew({ bang = true })
-local eventignore = vim.o.eventignore
-vim.opt.eventignore:append("SpellFileMissing")
 vim.bo.filetype = ""
 -- Isolated config checks do not install Tree-sitter parsers.
 vim.cmd("noautocmd setlocal filetype=markdown")
@@ -77,4 +75,3 @@ vim.bo.filetype = "text"
 for _, key in ipairs({ "r", "p", "P", "x", "z" }) do
   assert(vim.fn.maparg(vim.g.maplocalleader .. key, "n") == "", "Clean up Markdown mapping " .. key)
 end
-vim.o.eventignore = eventignore

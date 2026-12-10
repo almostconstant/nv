@@ -19,10 +19,10 @@ local reference_group = vim.api.nvim_create_augroup("nv.lsp_references", { clear
 local function on_lsp_attach(ev)
   local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
   if client:supports_method("textDocument/documentHighlight") then
-    vim.api.nvim_clear_autocmds({ group = reference_group, buffer = ev.buf })
+    vim.api.nvim_clear_autocmds({ group = reference_group, buf = ev.buf })
     vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
       group = reference_group,
-      buffer = ev.buf,
+      buf = ev.buf,
       desc = "Highlight references under cursor",
       callback = function()
         vim.lsp.buf.document_highlight()
@@ -30,7 +30,7 @@ local function on_lsp_attach(ev)
     })
     vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
       group = reference_group,
-      buffer = ev.buf,
+      buf = ev.buf,
       desc = "Clear reference highlights",
       callback = function()
         vim.lsp.buf.clear_references()

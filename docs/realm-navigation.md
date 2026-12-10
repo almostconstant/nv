@@ -1,8 +1,4 @@
-# Realm navigation experiment
-
-This branch targets Neovim **0.13** for an isolated trial; the repository's 0.12
-packaging is unchanged. Do not install this experiment over a home configuration.
-The coordinator supplies isolated 0.13 and performs the full runtime trial.
+# Realm navigation
 
 Select a local realm explicitly in the editor host's environment before starting
 Neovim, for example `MONARCH_REALM_ROOT=/srv/realms/sample`. `monarch` must be on
@@ -33,7 +29,10 @@ Mini Files before running `:Realm tcd`, it uses the directory in the focused
 column, not the highlighted entry. Without an open explorer, or outside the
 selected realm, it reports an error without changing cwd. Native `:tcd`
 applies in the editing window; other windows with their own `:lcd` and all
-other tabs keep their directories.
+other tabs keep their directories. A buffer-local `:bcd` takes precedence over
+the adopted tab directory. Use `:verbose pwd` to see which scope is active,
+`:bcd!` to clear the buffer override, or `:tcd!` to unset the tab directory.
+Neither browsing nor `:Realm tcd` clears the buffer override.
 
 Alt-Enter (`<M-CR>`) exports marked provinces to a new native quickfix list using
 only readable **province-root `README.md`** files, labeled with full addresses.
@@ -50,7 +49,7 @@ For ordinary file buffers inside the selected realm, the existing winbar becomes
 Other files, unnamed buffers, and special buffers retain the normal path winbar.
 Scope matching uses path boundaries and resolved existing symlinks, not a string
 prefix that would include a similarly named sibling directory. The winbar retains
-its modified flag and styling; no keys or settings are migrated.
+its modified flag and styling; realm navigation adds no global keybindings.
 
 Metadata is loaded once after startup when a realm is selected, then refreshed by
 each `:Realm` command. Completion uses that cache. Each CLI read has a three-second
@@ -68,8 +67,5 @@ Files open/quit, Mini Pick filtering/Enter/mark/Alt-Enter, and its default quick
 export handler. The test runner unsets the real realm selection.
 No tracked fixtures contain real realm locations, identifiers, or notes.
 
-The headless checks do not replace the coordinator's 0.13 runtime trial: verify
-inactive-window breadcrumbs, native completion UI, picker cancel/mark/preview,
-quickfix navigation, and startup error presentation interactively. This experiment
-adds no automatic chdir, remote support, worktree picker, dependencies, global
-keybindings, or packaging changes. Metadata changes are not watched continuously.
+For interactive checks, verify inactive-window breadcrumbs, native completion,
+picker cancel/mark/preview, quickfix navigation, and startup error messages.

@@ -41,6 +41,16 @@ This checks formatter availability and formats Nix and JSON through Conform.
 The regular full-config check covers editing modules, Nix LSP enablement, and
 undo history reloaded from disk without requiring the extra tools on `PATH`.
 
+The default config suite must not require installed non-bundled Tree-sitter
+parsers. Use synthetic buffers with `noautocmd setlocal filetype=...` when
+loading a filetype only for mapping/option checks. `tests/native.lua` covers native
+all-lines/current-line objects and real loop selection using bundled Lua;
+`tests/runtime.lua` checks yank and LSP callbacks; `tests/realm.lua` covers tab
+cwd adoption beneath a buffer-local `:bcd`.
+
+Audit new native defaults against config mappings at every runtime upgrade; see
+the [0.13 conflicts](docs/configuration.md#native-013-key-conflicts).
+
 An alternate Neovim or launcher can be passed to either test script. Report
 platforms actually tested; a Linux pass is not macOS verification.
 
@@ -57,15 +67,16 @@ platforms actually tested; a Linux pass is not macOS verification.
 
 ## Target-version APIs
 
-Target Neovim 0.12 directly; do not add compatibility shims for older versions.
+Target stable Neovim 0.13.0 directly; do not add compatibility shims for older versions.
 Before copying older configuration examples, check installed
-`:help deprecated-0.12`, `:help deprecated-0.11`, and the relevant API help.
+`:help deprecated-0.13`, `:help deprecated-0.12`, `:help deprecated-0.11`, and the relevant API help.
 
-Common 0.12 migration traps:
+Common migration traps (including APIs deprecated before 0.13):
 
 | Older pattern | Use instead |
 | --- | --- |
-| `buffer` option in `vim.keymap.set()` / `vim.keymap.del()` | `buf` |
+| `buffer` option in keymaps and autocmd create/get/exec/clear APIs | `buf` |
+| `vim.hl.on_yank()` | `vim.hl.hl_op()` in `TextYankPost` |
 | `float` option in diagnostic jump configuration | `on_jump` callback for float behavior |
 | `vim.diff()` | `vim.text.diff()` |
 | `vim.lsp.semantic_tokens.start()` / `stop()` | `vim.lsp.semantic_tokens.enable(true/false)` |
@@ -89,7 +100,7 @@ Earlier changes also matter:
 - Pass hover and signature-help options to their `vim.lsp.buf` functions rather
   than installing old `vim.lsp.with()` response-handler overrides.
 
-References: [Neovim 0.12 deprecations](https://github.com/neovim/neovim/blob/v0.12.0/runtime/doc/deprecated.txt),
+References: [Neovim 0.13 deprecations](https://github.com/neovim/neovim/blob/v0.13.0/runtime/doc/deprecated.txt),
 [LSP configuration migration](https://github.com/neovim/nvim-lspconfig#readme).
 
 ## Autocmds and augroups
@@ -106,7 +117,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   group = group,
   desc = "Highlight yanked text",
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 ```

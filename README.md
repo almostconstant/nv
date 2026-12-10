@@ -1,17 +1,17 @@
 # nv
 
-A native-first Neovim configuration targeting Neovim 0.12 on Linux and macOS.
+A native-first Neovim configuration targeting stable Neovim 0.13.0 on Linux and macOS.
 Built-in functionality comes first; plugins add meaningful features and
 quality-of-life improvements.
 
 `nv` runs alongside an existing `nvim` configuration without changing it. The
 launcher uses `NVIM_APPNAME=nv` to isolate configuration, data, and state. Nix
-supplies Neovim and external tools; native `vim.pack` will manage plugins when added.
+supplies Neovim and external tools; native `vim.pack` manages plugins.
 
 ## Status
 
 Editing tools, Blink completion, formatting, and language-server support are available.
-Validated on Linux/aarch64 and macOS.
+The 0.13 migration is tested on x86_64 Linux. macOS runtime validation is pending.
 
 ## Setup
 
@@ -26,7 +26,7 @@ bash scripts/install.sh
 nv path/to/file
 ```
 
-The installer builds pinned Neovim 0.12.5, runs an isolated launcher check, links
+The installer builds pinned Neovim 0.13.0, runs an isolated launcher check, links
 `${XDG_CONFIG_HOME:-$HOME/.config}/nv` to this checkout, installs pinned
 Tree-sitter parsers, and adds the launcher to your Nix user profile. It prints
 each stage and enables verbose Nix build output;
@@ -80,6 +80,11 @@ launcher before replacing the existing `nv` profile entry:
 bash scripts/install.sh
 ```
 
+If the installer reports a plugin revision mismatch, open `./result/bin/nv` with
+this checkout linked, run `:packupdate ++lockfile`, review the diff, and `:write`
+to apply the pinned revisions. Quit and rerun the installer to update the parsers.
+Fresh installs already use the lockfile.
+
 The profile contains a specific store path, so `profile upgrade` cannot rebuild it
 from this checkout.
 
@@ -94,6 +99,8 @@ users should update or remove the package through Home Manager instead.
 
 ## Base defaults
 
+- `Q` toggles a native multicursor. `Ctrl-L` clears the cursors and `gQ`
+  restores them. Use `Space Q` to replay the last recorded macro instead.
 - Space is the global leader; backslash (`\`) is the local leader.
   Mini Clue shows available keys after pausing on these and common native
   prefixes such as `g`, `z`, and `<C-w>`. Hints match Mini Files' soft background,
@@ -185,8 +192,11 @@ users should update or remove the package through Home Manager instead.
   Native `za`, `zc`, `zo`, `zM`, and `zR` mappings control them.
   Without a Nerd Font, use `:set fillchars+=foldopen:▾,foldclose:▸`.
 - Tree-sitter text objects select functions (`af` / `if`), classes (`ac` / `ic`),
-  parameters (`aa` / `ia`), conditionals (`ai` / `ii`), loops (`al` / `il`),
-  and comments (`a/` / `i/`) where language queries support them.
+  parameters (`aa` / `ia`), conditionals (`ai` / `ii`), loops (`aL` / `iL`),
+  and comments (`a/` / `i/`) where language queries support them. Native `al` /
+  `il` select all buffer lines / the current line without surrounding whitespace;
+  loop objects use capital `L`.
+  See the [0.13 key conflicts](docs/configuration.md#native-013-key-conflicts).
 - Diagnostics display inline when a language server or other provider is active.
   ShellCheck, Hadolint, SQLFluff, and TFLint lint shell scripts, Dockerfiles, SQL,
   and Terraform on save. Select SQLFluff's dialect per project in `.sqlfluff`
@@ -253,7 +263,7 @@ settings and keys.
 
 ## Documentation
 
-- [Realm navigation experiment](docs/realm-navigation.md) — scoped winbar, directory browsing, and README quickfix export (isolated 0.13 trial).
+- [Realm navigation](docs/realm-navigation.md) — scoped winbar, directory browsing, and README quickfix export.
 - [Configuration organization](docs/configuration.md) — runtime directories,
   loading order, and dependency management.
 

@@ -24,10 +24,21 @@ clue.setup({
     clue.gen_clues.registers(),
     clue.gen_clues.windows(),
     clue.gen_clues.z(),
+    { mode = "n", keys = "gQ", desc = "Restore multicursors" },
+    { mode = "n", keys = "zq", desc = "Place multicursors at motion targets" },
     { mode = { "n", "x" }, keys = "s", desc = "+Surround" },
     { mode = { "n", "x" }, keys = "gS", desc = "Toggle split/join" },
   },
 })
+
+-- Mini Clue 0.18 still wraps Q as macro replay; 0.13 uses Q for multicursors.
+if vim.fn.maparg("Q", "n", false, true).desc == "Execute macro without 'mini.clue' triggers" then
+  vim.keymap.del("n", "Q")
+end
+vim.keymap.set("n", "<leader>Q", function()
+  local register = vim.fn.reg_recorded()
+  return register == "" and "" or "@" .. register
+end, { expr = true, remap = true, desc = "Replay last recorded macro" })
 
 local function soften_clues()
   for group, target in pairs({
