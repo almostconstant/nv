@@ -63,8 +63,7 @@ files; see the [setup instructions](../README.md#setup).
 ## Native 0.13 key conflicts
 
 Mini Clue 0.18 treats Normal-mode `Q` as a macro key. Leave it to Neovim for
-multicursors; `Space Q` replays the last recorded macro and `@{register}` still
-runs a specific macro.
+multicursors. Use `@{register}` to play a macro or `@@` to repeat the last one played.
 
 Native `al` selects all lines in the buffer, and `il` selects the current line
 without surrounding whitespace. Keep both unmapped in Visual and operator-pending

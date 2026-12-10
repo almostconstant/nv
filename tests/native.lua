@@ -15,9 +15,7 @@ assert(cursor_count() == 0, "CTRL-L clears multicursors")
 press("gQ")
 assert(cursor_count() == 1, "gQ restores multicursors through Mini Clue")
 press("<C-L>")
-press("qqi!<Esc>q")
-press("<Space>Q")
-assert(vim.api.nvim_get_current_line() == "!!", "Space Q replays the last recorded macro")
+assert(vim.fn.maparg("<Space>Q", "n") == "", "Leave Space Q unassigned")
 for _, mode in ipairs({ "x", "o" }) do
   for _, lhs in ipairs({ "al", "il" }) do
     assert(vim.fn.maparg(lhs, mode) == "", "Leave native object unmapped: " .. lhs)

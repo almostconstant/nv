@@ -100,7 +100,7 @@ users should update or remove the package through Home Manager instead.
 ## Base defaults
 
 - `Q` toggles a native multicursor. `Ctrl-L` clears the cursors and `gQ`
-  restores them. Use `Space Q` to replay the last recorded macro instead.
+  restores them.
 - Space is the global leader; backslash (`\`) is the local leader.
   Mini Clue shows available keys after pausing on these and common native
   prefixes such as `g`, `z`, and `<C-w>`. Hints match Mini Files' soft background,
