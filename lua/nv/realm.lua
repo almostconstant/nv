@@ -84,9 +84,11 @@ local function refresh(force)
 			if type(address) ~= "string" or not address:match("^[%w_%-/]+$")
 				or address:find("//", 1, true) or address:sub(1, 1) == "/" or address:sub(-1) == "/"
 				or province.path ~= "provinces/" .. address then fail("Invalid Monarch province address/path") end
+			if type(province.kind) ~= "string" or province.kind == "" then fail("Invalid Monarch province kind") end
 			local path = canonical(vim.fs.joinpath(loaded.root, province.path))
 			if not within(path, loaded.root) then fail("Province is outside the selected realm: " .. address) end
-			table.insert(loaded.provinces, { address = address, root = path })
+			province.root = path
+			table.insert(loaded.provinces, province)
 		end
 		return loaded
 	end)
@@ -110,11 +112,17 @@ local function provinces_picker(realm)
 	local pick = require("mini.pick")
 	local items = {}
 	for _, province in ipairs(realm.provinces) do
-		table.insert(items, { text = province.address, path = province.root })
+		table.insert(items, { text = province.address, path = province.root, province = province })
 	end
 	pick.start({ source = {
 		name = "Realm provinces",
 		items = items,
+		preview = function(buf, item)
+			local p = item.province
+			vim.api.nvim_buf_set_lines(buf, 0, -1, false, {
+				"Address: " .. p.address, "Realm: " .. realm.id, "Kind: " .. p.kind, "Path: " .. p.path,
+			})
+		end,
 		choose = function(item)
 			-- Open after Pick closes so Files targets the underlying window.
 			if item then vim.schedule(function() browse(item.path) end) end

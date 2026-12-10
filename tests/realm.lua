@@ -46,11 +46,12 @@ vim.system = function(argv, opts)
 	else
 		assert(argv[2] == "province" and argv[3] == "list")
 		data = { provinces = {
-			{ address = "tools/editor", path = "provinces/tools/editor" },
-			{ address = "no-readme", path = "provinces/no-readme" },
-			{ address = "unreadable", path = "provinces/unreadable" },
+			{ address = "tools/editor", kind = "workspace", path = "provinces/tools/editor" },
+			{ address = "no-readme", kind = "filesystem", path = "provinces/no-readme" },
+			{ address = "unreadable", kind = "filesystem", path = "provinces/unreadable" },
 		} }
 		if mode == "bad-path" then data.provinces[1].path = "../escape" end
+		if mode == "bad-kind" then data.provinces[1].kind = nil end
 	end
 	return { wait = function(_, timeout)
 		assert(timeout == 3000, "Bound CLI waits")
@@ -190,7 +191,15 @@ local ok, err = xpcall(function()
 	assert(vim.fn.getloclist(0, { id = 0 }).id == locid and vim.fn.getcwd() == cwd)
 	assert(vim.fn.filereadable(missing .. "/README.md") == 0 and vim.fn.bufnr(missing .. "/README.md") == -1, "No missing README is created or opened")
 	-- Exercise real filtering/Enter and mark/Alt-Enter, not just source callbacks.
-	pick.start = start
+	local preview_lines
+	pick.start = function(opts)
+		local preview = opts.source.preview
+		opts.source.preview = function(buf, item)
+			preview(buf, item)
+			preview_lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+		end
+		return start(opts)
+	end
 	local function run_picker(query, keys)
 		vim.schedule(function()
 			pick.set_picker_query(vim.split(query, ""))
@@ -203,6 +212,13 @@ local ok, err = xpcall(function()
 	run_picker("no-readme", "<CR>")
 	assert(vim.wait(1000, function() return files.get_explorer_state() ~= nil end), "Enter opens Mini Files after picker closes")
 	check_browser(missing)
+	assert(preview_lines == nil, "Start with preview off")
+	before = #calls
+	run_picker("tools/editor", "<Tab><Tab><Esc>")
+	assert(vim.deep_equal(preview_lines, {
+		"Address: tools/editor", "Realm: sample", "Kind: workspace", "Path: provinces/tools/editor",
+	}), "Tab previews Monarch metadata, not the README or a directory listing")
+	assert(#calls == before + 2, "Preview needs no extra Monarch calls")
 	run_picker("", "<C-x><C-n><C-x><M-CR>")
 	entries = vim.fn.getqflist()
 	assert(#entries == 1 and vim.api.nvim_buf_get_name(entries[1].bufnr) == child .. "/README.md", "Real marked export filters missing README")
@@ -216,7 +232,7 @@ local ok, err = xpcall(function()
 	vim.cmd.cclose()
 	vim.api.nvim_set_current_win(target)
 	assert(vim.fn.getcwd() == cwd and vim.fn.getloclist(0, { id = 0 }).id == locid)
-	for _, broken in ipairs({ "missing-cli", "failed", "bad-json", "bad-path" }) do
+	for _, broken in ipairs({ "missing-cli", "failed", "bad-json", "bad-path", "bad-kind" }) do
 		mode = broken
 		before = #errors
 		vim.cmd("Realm root")
