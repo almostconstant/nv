@@ -20,3 +20,7 @@ set("x", "<leader>y", [["+y]], { desc = "Yank selection to system clipboard" })
 set("n", "<leader>yy", [["+yy]], { desc = "Yank line to system clipboard" })
 
 set("n", "<leader>q", toggle_quickfix, { desc = "Toggle quickfix list" })
+
+local terminal = require("nv.terminal")
+set("n", "<leader>ts", terminal.scratch, { desc = "New scratch shell here" })
+set("n", "<leader>tt", terminal.companion, { desc = "Focus or open companion shell" })
