@@ -7,6 +7,6 @@ legacy branch is not a stable release for the maintained line.
 
 At each plugin or Neovim upgrade, recheck every commit-only pin for a stable
 release. For `nvim-treesitter`, look for a release that supports the parser
-installer API used in `scripts/install.sh`. When a compatible release is
+installer API used in `scripts/install-parsers.lua`. When a compatible release is
 available, select its tag in `init.lua`, regenerate the lockfile with `vim.pack`,
 and run the [plugin checks](CONTRIBUTING.md#checks) before adopting it.

@@ -26,7 +26,7 @@ fi
 
 printf '[4/5] Installing Tree-sitter parsers...\n' >&2
 "$package/bin/nv" --headless -i NONE \
-  '+lua local ts = require("nvim-treesitter"); local parsers = require("nv.treesitter").parsers; ts.install(parsers):wait(300000); ts.update(parsers):wait(300000)' \
+  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/scripts/install-parsers.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
   +qa
 
 printf '[5/5] Installing into Nix profile...\n' >&2
