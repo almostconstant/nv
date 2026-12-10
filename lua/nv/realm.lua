@@ -32,21 +32,31 @@ local function read_json(args, root)
 	return value.data
 end
 
-local function update_buffer(buf)
-	labels[buf] = nil
-	if not state or vim.bo[buf].buftype ~= "" then return end
+local function buffer_path(buf)
+	if vim.bo[buf].buftype ~= "" then return end
 	local name = vim.api.nvim_buf_get_name(buf)
 	if name == "" then return end
 	-- Resolve existing parents too, so new files through symlinks keep their real scope.
-	local path = vim.uv.fs_realpath(name)
+	return vim.uv.fs_realpath(name)
 		or vim.fs.joinpath(canonical(vim.fs.dirname(name)), vim.fs.basename(name))
-	if not within(path, state.root) then return end
-	local scope, base = state.id, state.root
+end
+
+local function province_for(path)
+	local best
 	for _, province in ipairs(state.provinces) do
-		if within(path, province.root) and #province.root > #base then
-			scope, base = state.id .. " › " .. province.address, province.root
-		end
+		if within(path, province.root) and (not best or #province.root > #best.root) then best = province end
 	end
+	return best
+end
+
+local function update_buffer(buf)
+	labels[buf] = nil
+	if not state then return end
+	local path = buffer_path(buf)
+	if not path or not within(path, state.root) then return end
+	local province = province_for(path)
+	local scope, base = state.id, state.root
+	if province then scope, base = scope .. " › " .. province.address, province.root end
 	labels[buf] = scope .. " › " .. path:sub(#base + 2):gsub("/", " › ")
 end
 
@@ -128,17 +138,35 @@ end
 
 local function command(opts)
 	local args = opts.fargs
-	if not ((args[1] == "root" or args[1] == "provinces") and #args == 1)
-		and not (args[1] == "province" and #args == 2) then
-		fail("Use :Realm root, :Realm province ADDRESS, or :Realm provinces")
+	if not ((args[1] == "root" or args[1] == "provinces" or args[1] == "tcd") and #args == 1)
+		and not (args[1] == "province" and #args <= 2) then
+		fail("Use :Realm root, :Realm province [ADDRESS], :Realm provinces, or :Realm tcd")
 	end
 	local realm = refresh(true)
 	if args[1] == "root" then return browse(realm.root) end
 	if args[1] == "provinces" then return provinces_picker(realm) end
-	for _, province in ipairs(realm.provinces) do
-		if province.address == args[2] then return browse(province.root) end
+	if args[2] then
+		for _, province in ipairs(realm.provinces) do
+			if province.address == args[2] then return browse(province.root) end
+		end
+		fail("Unknown province address: " .. args[2])
 	end
-	fail("Unknown province address: " .. args[2])
+
+	local explorer = require("mini.files").get_explorer_state()
+	local dir = explorer and vim.uv.fs_realpath(explorer.branch[explorer.depth_focus])
+	if explorer and not dir then fail("Browsed directory no longer exists") end
+	if args[1] == "tcd" then
+		if not explorer then fail("Open Mini Files to choose a directory first") end
+		if not within(dir, realm.root) then fail("Browsed directory is outside the selected realm") end
+		-- Apply native :tcd in the editing window, not the disposable explorer float.
+		return vim.api.nvim_win_call(explorer.target_window, function()
+			vim.cmd.tcd({ args = { dir }, magic = { file = false } })
+		end)
+	end
+	local path = dir or buffer_path(0)
+	local province = path and province_for(path)
+	if not province then fail("Current location is not in a province of the selected realm") end
+	return browse(province.root)
 end
 
 function M.setup()
@@ -147,9 +175,9 @@ function M.setup()
 		if not ok then report(err) end
 	end, {
 		nargs = "+",
-		desc = "Browse selected realm or province roots",
+		desc = "Browse realm directories or set the tab working directory",
 		complete = function(lead, line)
-			local candidates = { "root", "province", "provinces" }
+			local candidates = { "root", "province", "provinces", "tcd" }
 			if line:match("^%s*Realm%s+province%s+") then
 				local ok, realm = pcall(refresh, false)
 				if not ok then report(realm); return {} end

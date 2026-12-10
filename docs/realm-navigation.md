@@ -15,6 +15,8 @@ passed to each process. Nested addresses such as `tools/editor` remain intact.
 | Command | Action |
 | --- | --- |
 | `:Realm root` | Open Mini Files rooted at the selected realm directory. |
+| `:Realm province` | Browse the province containing the directory focused in Mini Files, or the current file when Mini Files is closed. |
+| `:Realm tcd` | Make the focused Mini Files directory the working directory for this Neovim tab. |
 | `:Realm province tools/editor` | Open Mini Files rooted at that province directory; native command-line completion offers addresses. |
 | `:Realm provinces` | Open Mini Pick with searchable province addresses and directory previews; Enter browses the selected root in Mini Files. |
 
@@ -23,6 +25,15 @@ replacing the underlying buffer. Its default `q` returns to that buffer. Browsin
 works without a `README.md` or `MAP.md` and leaves quickfix and location lists alone.
 Escape cancels the picker; normal Mini Pick filtering, preview, and marking
 (`<C-x>` to mark several provinces) remain available.
+
+To work at a province root, run `:Realm province`, then `:Realm tcd`, then `q`.
+`:pwd` in the editing window shows where `Space ff` and `Space fg` will search;
+`:tcd -` returns to the previous working directory. If you navigate deeper in
+Mini Files before running `:Realm tcd`, it uses the directory in the focused
+column, not the highlighted entry. Without an open explorer, or outside the
+selected realm, it reports an error without changing cwd. Native `:tcd`
+applies in the editing window; other windows with their own `:lcd` and all
+other tabs keep their directories.
 
 Alt-Enter (`<M-CR>`) exports marked provinces to a new native quickfix list using
 only readable **province-root `README.md`** files, labeled with full addresses.
