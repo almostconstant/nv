@@ -10,7 +10,15 @@ The `monarch` command must be on that machine’s `PATH`:
 MONARCH_REALM_ROOT=/path/to/your/realm nv
 ```
 
-## Find a province and work there
+## Work in the current file’s province
+
+From a file such as `afk/README.md`, run `:Realm tcd` to make its province root
+this tab’s working directory. A file deeper in the same province selects the
+same root. No file navigator is needed. Try `:!pwd`, `Space e`, or a new
+`:terminal`: each starts in the effective cwd. Other tabs and running shells
+stay where they are. Use `:verbose pwd` to check the scope or `:tcd -` to go back.
+
+## Choose a directory in Mini Files
 
 1. Press `Space fp` (`:Realm provinces`) and type part of a province address.
    `Tab` toggles a preview of its address, realm, kind, and path. `Enter` opens
@@ -30,5 +38,5 @@ where they’ll search, or `:tcd -` to return to the previous directory.
 - `:Realm province tools/editor` opens that full province address directly.
 - In `Space fp`, mark provinces with `Ctrl-X`, then press `Alt-Enter` to put their readable province-root `README.md` files in quickfix. `:cnext` reads the next one; `:colder` restores the previous list.
 
-If `\c` says metadata is loading, wait for the ready notification and press it again.
+If `:Realm tcd` or `\c` says metadata is loading, wait for the ready notification and retry.
 Warnings and errors also go to `nv-realm.log` in the directory shown by `:echo stdpath('log')`.
