@@ -1,9 +1,9 @@
 { pkgs ? import (builtins.fetchTarball {
-    url = "https://github.com/NixOS/nixpkgs/archive/c7def046b9a883d46974757852106483d741586f.tar.gz";
-    sha256 = "0vplppav4izj2462i00a3vd0nbvaj6dbp4m582ndfhhnf8688579";
+    url = "https://github.com/NixOS/nixpkgs/archive/653484a3d796a821f8462a3a1d415ac89183c52c.tar.gz";
+    sha256 = "1hzwcz67i3psysbvr7zakynsshc2zpxzbark5qg9zykhr8c31a0b";
   }) {} }:
 
-assert pkgs.lib.versions.majorMinor pkgs.neovim.version == "0.12";
+assert builtins.match "0[.]13[.][0-9]+" pkgs.neovim.version != null;
 
 pkgs.writeShellApplication {
   name = "nv";

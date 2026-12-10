@@ -12,7 +12,8 @@ export XDG_STATE_HOME="$tmp/state"
 export XDG_CACHE_HOME="$tmp/cache"
 export XDG_CONFIG_DIRS="$tmp/config-dirs"
 export XDG_DATA_DIRS="$tmp/data-dirs"
-# Exercise only launcher argument and environment handling; Neovim owns config validation.
-NVIM_APPNAME=nvim "$launcher" --headless -u NONE -i NONE "$tmp/file with spaces.txt" +qa
+NVIM_APPNAME=nvim "$launcher" --headless -u NONE -i NONE "$tmp/file with spaces.txt" \
+  '+lua local v = vim.version(); if v.major ~= 0 or v.minor ~= 13 or v.prerelease or vim.env.NVIM_APPNAME ~= "nv" then print("Expected the stable nv 0.13 launcher"); vim.cmd.cquit(1) end' \
+  +qa
 
 echo "nv smoke check passed"
