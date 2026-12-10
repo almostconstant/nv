@@ -54,12 +54,25 @@ Scope matching uses path boundaries and resolved existing symlinks, not a string
 prefix that would include a similarly named sibling directory. The winbar retains
 its modified flag and styling.
 
-Metadata is loaded once after startup when a realm is selected, then refreshed by
-each `:Realm` command. Completion uses that cache. Each CLI read has a three-second
-timeout and runs without a shell; it can briefly block on startup/commands, never
-on redraw. Buffer events cache breadcrumbs. After metadata changes or changing
-`vim.env.MONARCH_REALM_ROOT`, run a `:Realm` command to refresh. Failed refreshes
-clear stale scope labels; normal editing remains available.
+Startup and the browse commands load metadata asynchronously. Each CLI read has a
+three-second timeout and runs without a shell. Only the latest request for the
+selected root can publish results. Switching to another window or buffer while
+waiting does not open a picker or explorer over it. Completion reads only the
+current realm’s cache; redraw never calls Monarch. A failed refresh clears stale
+scope labels. Run a browse command to retry or refresh changed metadata.
+
+`\c` uses the last validated context, rechecks the selected root and the focused
+directory on disk, and sets the tab directory **before returning**. It does not
+need another Monarch call. If no valid context is cached yet, it fetches one and
+asks you to retry; it never changes cwd later on your behalf.
+
+A successful browse names the realm or full province address. Changing the tab
+directory reports its path, including the worktree directory if you chose one;
+this is not a Git branch switch. Success messages are not written to disk.
+Warnings and errors both notify and append a diagnostic to
+`stdpath('log')/nv-realm.log` on the editor host. For example, a timeout names
+the command that timed out. The log omits paths, addresses, CLI output and the
+environment. Missing READMEs produce a warning, not a navigation failure.
 
 ## Checks and boundaries
 
