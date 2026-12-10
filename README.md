@@ -154,8 +154,9 @@ users should update or remove the package through Home Manager instead.
   directory or opens a file and closes the explorer. Insert-mode completion is
   unchanged. `gx` opens the selected file or directory in the OS default app,
   on the machine running Neovim (Linux needs an opener such as `xdg-open`).
-  Use `h`/`l` to navigate, `L` to open a file and close the explorer,
-  `q` to close, and `g?` for help. Edit entries to rename,
+  Use `h`/`l` to navigate and `Backspace` to return to the starting directory.
+  Within the selected realm, `\c` makes the focused directory this tab’s cwd.
+  Use `L` to open a file and close the explorer, `q` to close, and `g?` for help. Edit entries to rename,
   create, or remove files; `=` previews pending operations for confirmation.
   Removed files go to Mini Files' trash under Neovim's data directory instead
   of being permanently deleted. Mini Files is also the default for local

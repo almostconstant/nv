@@ -12,7 +12,7 @@ to each process. Addresses such as `tools/editor` remain intact.
 | --- | --- |
 | `:Realm root` | Open Mini Files rooted at the selected realm directory. |
 | `:Realm province` | Browse the province containing the directory focused in Mini Files, or the current file when Mini Files is closed. |
-| `:Realm tcd` | Make the focused Mini Files directory the working directory for this Neovim tab. |
+| `\c` in Mini Files or `:Realm tcd` | Make the focused Mini Files directory the working directory for this Neovim tab. |
 | `:Realm province tools/editor` | Open Mini Files rooted at that province directory; native command-line completion offers addresses. |
 | `Space fp` or `:Realm provinces` | List full province addresses. `Tab` toggles the highlighted province’s metadata; `Enter` browses its root in Mini Files. |
 
@@ -23,7 +23,9 @@ The picker starts with preview off. The preview shows Address, Realm, Kind, and
 Path (relative to the realm root), using the existing Monarch responses without
 reading a README. Escape cancels; `<C-x>` marks provinces.
 
-To work at a province root, run `:Realm province`, then `:Realm tcd`, then `q`.
+After choosing a province, browse to the directory you want, press `\c` to use
+it for this tab, then `q` to close Mini Files. `Backspace` returns the explorer
+to the directory where it opened without changing the tab’s working directory.
 `:pwd` in the editing window shows where `Space ff` and `Space fg` will search;
 `:tcd -` returns to the previous working directory. If you navigate deeper in
 Mini Files before running `:Realm tcd`, it uses the directory in the focused

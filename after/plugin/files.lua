@@ -36,6 +36,7 @@ vim.api.nvim_create_autocmd("User", {
   desc = "Add explorer toggles and completion-style navigation",
   callback = function(event)
     local buf = event.data.buf_id
+    vim.keymap.set("n", "<LocalLeader>c", "<Cmd>Realm tcd<CR>", { buf = buf, desc = "Use focused directory as tab cwd" })
     vim.keymap.set("n", "<C-n>", "j", { buf = buf, desc = "Next entry" })
     vim.keymap.set("n", "<C-p>", "k", { buf = buf, desc = "Previous entry" })
     vim.keymap.set("n", "<C-y>", function()
