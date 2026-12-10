@@ -164,13 +164,11 @@ users should update or remove the package through Home Manager instead.
   directory opens (`:edit .` or `nv .`). Netrw remains loaded for remote URLs,
   such as `:edit scp://user@host//absolute/path/file`, and its `:Explore` command
   remains available.
-- In a Rex pane, `Space ts` opens and focuses a fresh scratch shell beside the
-  editor, using its effective working directory (`:pwd`) as the starting path.
-  Shell startup files can change that path. `Space tt` opens a companion shell
-  for this Neovim tab, or focuses it without changing its cwd.
-  Use Rex pane navigation to return to the editor; `exit` closes the shell.
-  After it closes, `Space tt` starts a new companion. Closing the editor tab
-  forgets the pairing but leaves the shell running.
+- In Rex, `Space ts` runs `:Realm terminal scratch` (a fresh shell) and
+  `Space tt` runs `:Realm terminal companion` (one reusable shell per editor tab).
+  New shells start in the tab’s cwd if set, otherwise in the effective cwd.
+  Returning to the editor leaves the shell running. To reset a companion, type
+  `exit` in it, then press `Space tt` in the editor. See [realm navigation](docs/realm-navigation.md).
 - Git signs mark added, changed, deleted, and untracked lines. `]h` and `[h`
   move to the next and previous hunk; `<leader>gp` previews the current hunk,
   `<leader>gd` diffs the current file, and `<leader>gq` lists repository hunks

@@ -243,10 +243,16 @@ end
 
 local function command(opts)
 	local args = opts.fargs
+	if args[1] == "terminal" then
+		if #args ~= 2 or (args[2] ~= "scratch" and args[2] ~= "companion") then
+			fail("Use :Realm terminal scratch or :Realm terminal companion")
+		end
+		return require("nv.terminal")[args[2]]()
+	end
 	if args[1] == "tcd" and (#args == 1 or (#args == 2 and args[2] == "root")) then return tab_cwd(args[2]) end
 	if not ((args[1] == "root" or args[1] == "provinces") and #args == 1)
 		and not (args[1] == "province" and #args <= 2) then
-		fail("Use :Realm root, :Realm province [ADDRESS], :Realm provinces, or :Realm tcd [root]")
+		fail("Use :Realm root, :Realm province [ADDRESS], :Realm provinces, :Realm tcd [root], or :Realm terminal {scratch|companion}")
 	end
 	local location
 	if args[1] == "province" and not args[2] then
@@ -273,13 +279,14 @@ function M.setup()
 		if not ok then report(err) end
 	end, {
 		nargs = "+",
-		desc = "Browse realm directories or set the tab working directory",
+		desc = "Browse realm directories, set the tab cwd, or open a shell",
 		complete = function(lead, line)
-			local candidates = { "root", "province", "provinces", "tcd" }
+			local candidates = { "root", "province", "provinces", "tcd", "terminal" }
 			if line:match("^%s*Realm%s+province%s+") then
 				if not state or selected ~= vim.env.MONARCH_REALM_ROOT then return {} end
 				candidates = vim.tbl_map(function(p) return p.address end, state.provinces)
 			elseif line:match("^%s*Realm%s+tcd%s+%S*$") then candidates = { "root" }
+			elseif line:match("^%s*Realm%s+terminal%s+%S*$") then candidates = { "scratch", "companion" }
 			elseif not line:match("^%s*Realm%s+[^%s]*$") then return {} end
 			return vim.tbl_filter(function(item) return vim.startswith(item, lead) end, candidates)
 		end,

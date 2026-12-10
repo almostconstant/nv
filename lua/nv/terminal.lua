@@ -5,7 +5,7 @@ local pending = {}
 
 local function open(companion)
   local tab = vim.api.nvim_get_current_tabpage()
-  local cwd = vim.fn.getcwd()
+  local cwd = vim.fn.haslocaldir(-1, 0) == 1 and vim.fn.getcwd(-1, 0) or vim.fn.getcwd()
   for _, backend in ipairs(backends) do
     local source = backend.current_pane()
     if source then
