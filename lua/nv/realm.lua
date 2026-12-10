@@ -200,24 +200,27 @@ local function focused_dir(explorer)
 	return dir
 end
 
-local function tab_cwd()
+local function tab_cwd(target)
 	if selected ~= vim.env.MONARCH_REALM_ROOT or not state or state.root ~= vim.uv.fs_realpath(selected) then
-		refresh(function() info("Realm metadata ready; retry :Realm tcd") end)
+		refresh(function() info("Realm metadata ready; retry :Realm tcd" .. (target and " " .. target or "")) end)
 		return info("Loading realm metadata; tab directory unchanged")
 	end
 	cancel_refresh()
 	local files = package.loaded["mini.files"]
 	local explorer = vim.bo.filetype == "minifiles" and files and files.get_explorer_state()
-	local dir, win
-	if explorer then
-		dir, win = focused_dir(explorer), explorer.target_window
+	local win = explorer and explorer.target_window or vim.api.nvim_get_current_win()
+	local dir
+	if target == "root" then
+		dir = state.root
+	elseif explorer then
+		dir = focused_dir(explorer)
 		if not within(dir, state.root) then fail("Browsed directory is outside the selected realm") end
 	else
 		local path = buffer_path(0)
 		if not path then fail("Open a file in a province of the selected realm") end
 		local province = province_for(path)
 		if not province then fail("Current file is not in a province of the selected realm") end
-		dir, win = province.root, vim.api.nvim_get_current_win()
+		dir = province.root
 		if vim.uv.fs_realpath(vim.fs.joinpath(state.root, province.path)) ~= dir or vim.fn.isdirectory(dir) ~= 1 then
 			fail("Province directory changed or no longer exists")
 		end
@@ -240,11 +243,11 @@ end
 
 local function command(opts)
 	local args = opts.fargs
-	if not ((args[1] == "root" or args[1] == "provinces" or args[1] == "tcd") and #args == 1)
+	if args[1] == "tcd" and (#args == 1 or (#args == 2 and args[2] == "root")) then return tab_cwd(args[2]) end
+	if not ((args[1] == "root" or args[1] == "provinces") and #args == 1)
 		and not (args[1] == "province" and #args <= 2) then
-		fail("Use :Realm root, :Realm province [ADDRESS], :Realm provinces, or :Realm tcd")
+		fail("Use :Realm root, :Realm province [ADDRESS], :Realm provinces, or :Realm tcd [root]")
 	end
-	if args[1] == "tcd" then return tab_cwd() end
 	local location
 	if args[1] == "province" and not args[2] then
 		location = focused_dir(require("mini.files").get_explorer_state()) or buffer_path(0)
@@ -276,6 +279,7 @@ function M.setup()
 			if line:match("^%s*Realm%s+province%s+") then
 				if not state or selected ~= vim.env.MONARCH_REALM_ROOT then return {} end
 				candidates = vim.tbl_map(function(p) return p.address end, state.provinces)
+			elseif line:match("^%s*Realm%s+tcd%s+%S*$") then candidates = { "root" }
 			elseif not line:match("^%s*Realm%s+[^%s]*$") then return {} end
 			return vim.tbl_filter(function(item) return vim.startswith(item, lead) end, candidates)
 		end,

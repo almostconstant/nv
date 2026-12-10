@@ -36,7 +36,7 @@ where they’ll search, or `:tcd -` to return to the previous directory.
 
 ## Shortcuts
 
-- `:Realm root` opens the realm directory.
+- `:Realm tcd root` sets this tab’s working directory to the selected realm root without opening a navigator. `:Realm root` just browses it.
 - `:Realm province` opens the province containing the current file, or the focused directory if Mini Files is open.
 - `:Realm province tools/editor` opens that full province address directly.
 - In `Space fp`, mark provinces with `Ctrl-X`, then press `Alt-Enter` to put their readable province-root `README.md` files in quickfix. `:cnext` reads the next one; `:colder` restores the previous list.
