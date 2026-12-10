@@ -22,6 +22,13 @@ file(child .. "/MAP.md")
 file(outside .. "/MAP.md")
 file(child .. "/README.md")
 file(child .. "/src/main.lua")
+vim.fn.mkdir(root .. "/.git", "p") -- The realm's repo must not win over the province.
+local clone = child .. "/monarch/repo"
+local worktree = child .. "/worktrees/main"
+vim.fn.mkdir(clone .. "/.git", "p")
+vim.fn.mkdir(worktree, "p")
+vim.fn.writefile({ "gitdir: " .. child .. "/.repo.git/worktrees/main" }, worktree .. "/.git")
+for _, checkout in ipairs({ clone, worktree }) do file(checkout .. "/src/main.lua") end
 file(missing .. "/MAP.md")
 file(missing .. "/worktrees/main/README.md")
 file(unreadable .. "/README.md")
@@ -105,6 +112,11 @@ local ok, err = xpcall(function()
 	package.loaded["mini.files"], package.preload["mini.files"] = files, preload
 	assert(errors[#errors] == "Realm: Tab working directory: " .. child and #calls == before)
 	assert(vim.fn.systemlist("pwd -P")[1] == child, "External commands use the province cwd without an explorer")
+	for _, checkout in ipairs({ clone, worktree }) do
+		vim.cmd.edit({ args = { checkout .. "/src/main.lua" }, magic = { file = false } })
+		vim.cmd("Realm tcd")
+		assert(vim.fn.getcwd() == checkout, "Use the checkout containing the file, not its parent repo or shared gitdir")
+	end
 	vim.cmd.edit({ args = { child .. "/src/main.lua" }, magic = { file = false } })
 	vim.cmd.tcd({ args = { outside }, magic = { file = false } })
 	vim.api.nvim_buf_set_lines(0, -1, -1, false, { "-- unsaved" })
