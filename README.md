@@ -146,9 +146,10 @@ users should update or remove the package through Home Manager instead.
 - Visual indentation keeps its selection; `<leader>y` yanks it and
   `<leader>yy` yanks the current line to the system clipboard without changing
   normal yank behavior.
-- `<leader>e` opens Mini Files beside the current file (working directory for
-  unnamed buffers), with a soft background, muted borders, and lavender focused
-  title. Hidden files start visible (`g.` toggles); preview starts
+- After setting a tab cwd (for example with `:Realm tcd`), `<leader>e` opens Mini
+  Files in the effective working directory. Otherwise it opens beside the current
+  file, or in the working directory for unnamed buffers. The explorer uses a soft
+  background, muted borders, and a lavender focused title. Hidden files start visible (`g.` toggles); preview starts
   off (`gp` toggles). Toggle choices persist while Neovim runs. In explorer
   normal mode, `<C-n>`/`<C-p>` select next/previous entry and `<C-y>` enters a
   directory or opens a file and closes the explorer. Insert-mode completion is

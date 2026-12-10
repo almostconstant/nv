@@ -21,6 +21,14 @@ file(root .. "/MAP.md")
 file(child .. "/MAP.md")
 file(outside .. "/MAP.md")
 file(child .. "/README.md")
+file(child .. "/src/main.lua")
+vim.fn.mkdir(root .. "/.git", "p") -- The realm's repo must not win over the province.
+local clone = child .. "/monarch/repo"
+local worktree = child .. "/worktrees/main"
+vim.fn.mkdir(clone .. "/.git", "p")
+vim.fn.mkdir(worktree, "p")
+vim.fn.writefile({ "gitdir: " .. child .. "/.repo.git/worktrees/main" }, worktree .. "/.git")
+for _, checkout in ipairs({ clone, worktree }) do file(checkout .. "/src/main.lua") end
 file(missing .. "/MAP.md")
 file(missing .. "/worktrees/main/README.md")
 file(unreadable .. "/README.md")
@@ -95,9 +103,44 @@ local ok, err = xpcall(function()
 	check_browser(child)
 	run("Realm province")
 	check_browser(child)
+	vim.cmd("tab split")
+	vim.cmd.edit({ args = { child .. "/README.md" }, magic = { file = false } })
+	local preload = package.preload["mini.files"]
+	package.loaded["mini.files"], package.preload["mini.files"] = nil, function() error("Mini Files is not installed") end
+	before = #calls
 	vim.cmd("Realm tcd")
-	assert(errors[#errors]:find("Mini Files", 1, true) and vim.fn.getcwd() == cwd, "No explorer: never guess cwd")
+	package.loaded["mini.files"], package.preload["mini.files"] = files, preload
+	assert(errors[#errors] == "Realm: Tab working directory: " .. child and #calls == before)
+	assert(vim.fn.systemlist("pwd -P")[1] == child, "External commands use the province cwd without an explorer")
+	for _, checkout in ipairs({ clone, worktree }) do
+		vim.cmd.edit({ args = { checkout .. "/src/main.lua" }, magic = { file = false } })
+		vim.cmd("Realm tcd")
+		assert(vim.fn.getcwd() == checkout, "Use the checkout containing the file, not its parent repo or shared gitdir")
+	end
+	vim.cmd.edit({ args = { child .. "/src/main.lua" }, magic = { file = false } })
+	vim.cmd.tcd({ args = { outside }, magic = { file = false } })
+	vim.api.nvim_buf_set_lines(0, -1, -1, false, { "-- unsaved" })
+	vim.cmd("Realm tcd")
+	assert(vim.fn.getcwd() == child and vim.bo.modified, "A nested file selects the province root without saving")
+	press("<Space>e")
+	assert(files.get_explorer_state().anchor == child, "Navigator starts in the adopted cwd, not the nested file's parent")
+	press("q")
+	vim.cmd.edit({ bang = true }) -- Discard the test edit.
+	vim.cmd("terminal pwd -P")
+	local function terminal_output() return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false)) end
+	assert(vim.wait(1000, function() return terminal_output():find(child, 1, true) end), "Terminal cwd: " .. terminal_output())
+	vim.cmd.tabclose()
+	assert(vim.fn.getcwd() == cwd and vim.api.nvim_get_current_buf() == original, "Other tab stays put")
 	assert(vim.deep_equal(vim.fn.getcompletion("Realm tc", "cmdline"), { "tcd" }))
+	assert(vim.deep_equal(vim.fn.getcompletion("Realm tcd r", "cmdline"), { "root" }))
+	vim.cmd.tabnew()
+	vim.cmd("Realm tcd root")
+	assert(vim.fn.getcwd() == root and not files.get_explorer_state(), "Explicit root needs neither a file nor an explorer")
+	vim.cmd("tcd -")
+	assert(vim.fn.getcwd() == cwd, "Native history restores the previous cwd")
+	vim.cmd("Realm tcd root extra")
+	assert(level == vim.log.levels.ERROR and vim.fn.getcwd() == cwd, "Reject extra arguments")
+	vim.cmd.tabclose()
 
 	local checkout = missing .. "/worktrees/main"
 	files.open(checkout, false)
@@ -167,6 +210,8 @@ local ok, err = xpcall(function()
 	press("q")
 	vim.cmd.edit({ args = { root .. "/escape/missing/new.lua" }, magic = { file = false } })
 	assert(realm.path() == vim.fn.expand("%:~:."):gsub("/", " › "), "Symlink escape has normal path")
+	vim.cmd("Realm tcd")
+	assert(errors[#errors]:find("not in a province", 1, true) and vim.fn.getcwd() == cwd, "File outside the realm cannot set cwd")
 	assert(vim.uv.fs_symlink(child, tmp .. "/alias"))
 	vim.cmd.edit({ args = { tmp .. "/alias/missing/new.lua" }, magic = { file = false } })
 	assert(realm.path() == "sample › tools/editor › missing › new.lua", "Resolve symlinks above missing parents")
@@ -179,6 +224,8 @@ local ok, err = xpcall(function()
 	vim.bo.buftype = "nofile"
 	vim.api.nvim_buf_set_name(0, child .. "/scratch")
 	assert(not realm.path():find("tools/editor", 1, true), "Special buffer has normal winbar")
+	vim.cmd("Realm tcd")
+	assert(errors[#errors]:find("Open a file", 1, true) and vim.fn.getcwd() == cwd, "Do not infer a province from a special buffer name")
 	vim.cmd.edit({ args = { root .. "/MAP.md" }, magic = { file = false } })
 	original = vim.api.nvim_get_current_buf()
 	vim.fn.delete(missing .. "/MAP.md")
