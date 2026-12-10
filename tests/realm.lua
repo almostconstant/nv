@@ -169,7 +169,7 @@ local ok, err = xpcall(function()
 	assert(errors[#errors]:find("Unknown province", 1, true))
 	local source
 	pick.start = function(opts) source = opts.source end
-	vim.cmd("Realm provinces")
+	press("<Space>fp")
 	assert(source.items[1].text == "tools/editor" and source.items[1].path == child)
 	local oldlist = vim.fn.getqflist({ all = 0 })
 	source.choose_marked({ source.items[2], source.items[3] })

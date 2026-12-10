@@ -14,7 +14,7 @@ passed to each process. Nested addresses such as `tools/editor` remain intact.
 | `:Realm province` | Browse the province containing the directory focused in Mini Files, or the current file when Mini Files is closed. |
 | `:Realm tcd` | Make the focused Mini Files directory the working directory for this Neovim tab. |
 | `:Realm province tools/editor` | Open Mini Files rooted at that province directory; native command-line completion offers addresses. |
-| `:Realm provinces` | Open Mini Pick with searchable province addresses and directory previews; Enter browses the selected root in Mini Files. |
+| `Space fp` or `:Realm provinces` | Open Mini Pick with searchable province addresses and directory previews; Enter browses the selected root in Mini Files. |
 
 Browsing uses the existing Mini Files configuration without changing cwd or
 replacing the underlying buffer. Its default `q` returns to that buffer. Browsing
@@ -49,7 +49,7 @@ For ordinary file buffers inside the selected realm, the existing winbar becomes
 Other files, unnamed buffers, and special buffers retain the normal path winbar.
 Scope matching uses path boundaries and resolved existing symlinks, not a string
 prefix that would include a similarly named sibling directory. The winbar retains
-its modified flag and styling; realm navigation adds no global keybindings.
+its modified flag and styling.
 
 Metadata is loaded once after startup when a realm is selected, then refreshed by
 each `:Realm` command. Completion uses that cache. Each CLI read has a three-second

@@ -168,7 +168,7 @@ users should update or remove the package through Home Manager instead.
   in quickfix. Mini Git provides `:Git` for repository-aware Git commands such
   as `:Git status`, `:Git log --oneline`, and `:Git commit`.
 - Mini Pick finds files (`<leader>ff`), text (`<leader>fg`), buffers (`<leader>fb`),
-  help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
+  provinces (`<leader>fp`), help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
   (`<leader>fs` / `<leader>fS`), diagnostics (`<leader>fd`), and keymaps
   (`<leader>fk`). `<leader>fF` also finds Git-ignored files while excluding
   `node_modules` and `.venv`. Picker windows match Mini Files' soft background,
