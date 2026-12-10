@@ -14,17 +14,25 @@ passed to each process. Nested addresses such as `tools/editor` remain intact.
 
 | Command | Action |
 | --- | --- |
-| `:Realm root` | Edit the selected realm's `MAP.md`. |
-| `:Realm province tools/editor` | Edit that province's `MAP.md`; native command-line completion offers addresses. |
-| `:Realm provinces` | Open Mini Pick with province addresses and real map paths. |
+| `:Realm root` | Open Mini Files rooted at the selected realm directory. |
+| `:Realm province tools/editor` | Open Mini Files rooted at that province directory; native command-line completion offers addresses. |
+| `:Realm provinces` | Open Mini Pick with searchable province addresses and directory previews; Enter browses the selected root in Mini Files. |
 
-The picker retains Mini Pick's normal filtering, preview, marking (`<C-x>`), and
-choose-marked (`<M-CR>`) behavior. Choose-marked creates a new quickfix list;
-`:colder` returns to the previous list. A normal jump does not touch quickfix or
-location lists or change the working directory. Escape cancels the picker.
-Missing/unreadable maps are reported before choosing or exporting marked items;
-no placeholder map buffers are created. Unknown addresses, CLI failures, invalid
-JSON, and an unavailable/unselected realm produce visible errors.
+Browsing uses the existing Mini Files configuration without changing cwd or
+replacing the underlying buffer. Its default `q` returns to that buffer. Browsing
+works without a `README.md` or `MAP.md` and leaves quickfix and location lists alone.
+Escape cancels the picker; normal Mini Pick filtering, preview, and marking
+(`<C-x>` to mark several provinces) remain available.
+
+Alt-Enter (`<M-CR>`) exports marked provinces to a new native quickfix list using
+only readable **province-root `README.md`** files, labeled with full addresses.
+It never exports `MAP.md` or a project/worktree README and never creates missing
+READMEs. Missing/unreadable READMEs are omitted with a notification naming their
+addresses; readable entries in a mixed selection are still exported. If none are
+readable, the existing quickfix list and history remain untouched. Otherwise,
+`:colder` returns to the previous list. Exports preserve cwd and location lists.
+Unknown addresses, CLI failures, invalid JSON, and an unavailable/unselected realm
+produce visible errors.
 
 For ordinary file buffers inside the selected realm, the existing winbar becomes
 `sample › tools/editor › relative › file.lua` (realm-only files omit the province).
@@ -44,8 +52,9 @@ clear stale scope labels; normal editing remains available.
 
 `bash scripts/check.sh` checks syntax. `bash tests/config.sh /path/to/isolated/nvim`
 runs the full configuration and focused `tests/realm.lua` checks using temporary
-synthetic files, mocked Monarch JSON/process failures, and the installed Mini Pick
-default choose/marked handlers. The test runner unsets the real realm selection.
+synthetic files, mocked Monarch JSON/process failures and unreadability, real Mini
+Files open/quit, Mini Pick filtering/Enter/mark/Alt-Enter, and its default quickfix
+export handler. The test runner unsets the real realm selection.
 No tracked fixtures contain real realm locations, identifiers, or notes.
 
 The headless checks do not replace the coordinator's 0.13 runtime trial: verify

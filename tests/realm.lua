@@ -1,10 +1,13 @@
 -- Synthetic files and CLI responses only; run through tests/config.sh.
 local realm = require("nv.realm")
 local pick = require("mini.pick")
+local files = require("mini.files")
 local tmp = vim.fn.tempname() .. " realm % space"
 local root = tmp .. "/sample"
 local child = root .. "/provinces/tools/editor"
 local outside = tmp .. "/sample-other"
+local missing = root .. "/provinces/no-readme"
+local unreadable = root .. "/provinces/unreadable"
 local system, notify, start = vim.system, vim.notify, pick.start
 local env = vim.env.MONARCH_REALM_ROOT
 local calls, errors, mode = {}, {}, "ok"
@@ -16,6 +19,19 @@ end
 file(root .. "/MAP.md")
 file(child .. "/MAP.md")
 file(outside .. "/MAP.md")
+file(child .. "/README.md")
+file(missing .. "/MAP.md")
+file(missing .. "/worktrees/main/README.md")
+file(unreadable .. "/README.md")
+local filereadable = vim.fn.filereadable
+-- Deterministic even when the test user can bypass filesystem permissions.
+vim.fn.filereadable = function(path)
+	if path == unreadable .. "/README.md" then return 0 end
+	return filereadable(path)
+end
+local function press(keys)
+	vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "xt", false)
+end
 
 vim.notify = function(message) table.insert(errors, message) end
 vim.system = function(argv, opts)
@@ -29,7 +45,11 @@ vim.system = function(argv, opts)
 		data = { realm = { root = root, id = "sample" } }
 	else
 		assert(argv[2] == "province" and argv[3] == "list")
-		data = { provinces = { { address = "tools/editor", path = "provinces/tools/editor" } } }
+		data = { provinces = {
+			{ address = "tools/editor", path = "provinces/tools/editor" },
+			{ address = "no-readme", path = "provinces/no-readme" },
+			{ address = "unreadable", path = "provinces/unreadable" },
+		} }
 		if mode == "bad-path" then data.provinces[1].path = "../escape" end
 	end
 	return { wait = function(_, timeout)
@@ -49,11 +69,20 @@ local ok, err = xpcall(function()
 	local qfid = vim.fn.getqflist({ id = 0 }).id
 	vim.fn.setloclist(0, {}, " ", { title = "keep local", items = { { filename = outside .. "/MAP.md", lnum = 1 } } })
 	local locid = vim.fn.getloclist(0, { id = 0 }).id
+	vim.cmd.edit({ args = { child .. "/MAP.md" }, magic = { file = false } })
+	local target, original = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+	local function check_browser(path)
+		assert(files.get_explorer_state().anchor == path, "Browse requested root")
+		assert(vim.api.nvim_win_get_buf(target) == original, "Underlying buffer is untouched")
+		assert(vim.fn.getcwd() == cwd, "Browser preserves cwd")
+		press("q")
+		assert(files.get_explorer_state() == nil, "Default q closes browser")
+		assert(vim.api.nvim_get_current_win() == target and vim.api.nvim_get_current_buf() == original, "q returns to original buffer")
+	end
 	vim.cmd("Realm root")
-	assert(vim.api.nvim_buf_get_name(0) == root .. "/MAP.md", vim.inspect({ name = vim.api.nvim_buf_get_name(0), errors = errors }))
-	assert(realm.path() == "sample › MAP.md")
+	check_browser(root)
 	vim.cmd("Realm province tools/editor")
-	assert(vim.api.nvim_buf_get_name(0) == child .. "/MAP.md")
+	check_browser(child)
 	assert(realm.path() == "sample › tools/editor › MAP.md", "Full nested address")
 	assert(vim.fn.getqflist({ id = 0 }).id == qfid and vim.fn.getcwd() == cwd, "Jumps preserve quickfix and cwd")
 	assert(vim.fn.getloclist(0, { id = 0 }).id == locid, "Jumps preserve location list")
@@ -82,30 +111,62 @@ local ok, err = xpcall(function()
 	vim.api.nvim_buf_set_name(0, child .. "/scratch")
 	assert(not realm.path():find("tools/editor", 1, true), "Special buffer has normal winbar")
 	vim.cmd.edit({ args = { root .. "/MAP.md" }, magic = { file = false } })
-	local count, current = #vim.api.nvim_list_bufs(), vim.api.nvim_get_current_buf()
-	vim.fn.delete(child .. "/MAP.md")
-	vim.cmd("Realm province tools/editor")
-	assert(errors[#errors]:find("Missing or unreadable MAP.md", 1, true))
-	assert(#vim.api.nvim_list_bufs() == count and vim.api.nvim_get_current_buf() == current, "Missing map creates no phantom buffer")
+	original = vim.api.nvim_get_current_buf()
+	vim.fn.delete(missing .. "/MAP.md")
+	vim.cmd("Realm province no-readme")
+	check_browser(missing)
+	assert(vim.fn.filereadable(missing .. "/README.md") == 0, "Browsing needs no README or MAP")
 	vim.cmd("Realm province unknown")
 	assert(errors[#errors]:find("Unknown province", 1, true))
 	local source
 	pick.start = function(opts) source = opts.source end
 	vim.cmd("Realm provinces")
-	assert(source.items[1].text == "tools/editor" and source.items[1].path == child .. "/MAP.md")
-	source.choose(source.items[1])
+	assert(source.items[1].text == "tools/editor" and source.items[1].path == child)
+	local oldlist = vim.fn.getqflist({ all = 0 })
+	source.choose_marked({ source.items[2], source.items[3] })
+	assert(errors[#errors]:find("no-readme", 1, true) and errors[#errors]:find("unreadable", 1, true), "Omissions name addresses")
+	assert(vim.deep_equal(vim.fn.getqflist({ all = 0 }), oldlist), "No readable README preserves list and history")
+	source.choose_marked({})
+	assert(vim.deep_equal(vim.fn.getqflist({ all = 0 }), oldlist), "Empty export preserves list")
 	source.choose_marked(source.items)
-	assert(vim.fn.getqflist({ id = 0 }).id == qfid, "Missing picker maps leave previous list intact")
-	-- Discard the deleted file's old ftplugin state before recreating the fixture.
-	vim.api.nvim_buf_delete(vim.fn.bufnr(child .. "/MAP.md"), { force = true })
-	file(child .. "/MAP.md")
-	source.choose(source.items[1])
-	assert(vim.api.nvim_buf_get_name(0) == child .. "/MAP.md", "Picker uses default file choice")
-	source.choose_marked(source.items)
-	assert(vim.fn.getqflist({ id = 0 }).id ~= qfid, "Default marked choice creates a new quickfix list")
+	local exported_id = vim.fn.getqflist({ id = 0 }).id
+	assert(exported_id ~= qfid, "Default marked choice creates a new quickfix list")
+	local entries = vim.fn.getqflist()
+	assert(#entries == 1 and vim.api.nvim_buf_get_name(entries[1].bufnr) == child .. "/README.md", "Export only readable province-root README, never MAP or project README")
+	assert(entries[1].text == "tools/editor" and entries[1].lnum == 1, "Keep full address in native quickfix")
 	vim.cmd.colder()
-	assert(vim.fn.getqflist({ id = 0 }).id == qfid, "Previous quickfix list is retained")
-	assert(vim.fn.getcwd() == cwd)
+	assert(vim.deep_equal(vim.fn.getqflist({ all = 0 }), oldlist), "Previous quickfix list is retained")
+	vim.cmd.cclose()
+	vim.api.nvim_set_current_win(target)
+	assert(vim.fn.getloclist(0, { id = 0 }).id == locid and vim.fn.getcwd() == cwd)
+	assert(vim.fn.filereadable(missing .. "/README.md") == 0 and vim.fn.bufnr(missing .. "/README.md") == -1, "No missing README is created or opened")
+	-- Exercise real filtering/Enter and mark/Alt-Enter, not just source callbacks.
+	pick.start = start
+	local function run_picker(query, keys)
+		vim.schedule(function()
+			pick.set_picker_query(vim.split(query, ""))
+			vim.defer_fn(function()
+				vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "t", false)
+			end, 50)
+		end)
+		vim.cmd("Realm provinces")
+	end
+	run_picker("no-readme", "<CR>")
+	assert(vim.wait(1000, function() return files.get_explorer_state() ~= nil end), "Enter opens Mini Files after picker closes")
+	check_browser(missing)
+	run_picker("", "<C-x><C-n><C-x><M-CR>")
+	entries = vim.fn.getqflist()
+	assert(#entries == 1 and vim.api.nvim_buf_get_name(entries[1].bufnr) == child .. "/README.md", "Real marked export filters missing README")
+	local exported = vim.fn.getqflist({ all = 0 })
+	run_picker("no-readme", "<C-x><M-CR>")
+	assert(vim.deep_equal(vim.fn.getqflist({ all = 0 }), exported), "Real all-missing export preserves list and history")
+	vim.cmd.colder()
+	assert(vim.fn.getqflist({ id = 0 }).id == exported_id, "Default handler appends without replacing earlier export")
+	vim.cmd.colder()
+	assert(vim.fn.getqflist({ id = 0 }).id == qfid, "Real marked export keeps old list history")
+	vim.cmd.cclose()
+	vim.api.nvim_set_current_win(target)
+	assert(vim.fn.getcwd() == cwd and vim.fn.getloclist(0, { id = 0 }).id == locid)
 	for _, broken in ipairs({ "missing-cli", "failed", "bad-json", "bad-path" }) do
 		mode = broken
 		before = #errors
@@ -116,7 +177,7 @@ local ok, err = xpcall(function()
 	vim.env.MONARCH_REALM_ROOT = nil
 	assert(realm.path() == vim.fn.expand("%:~:."):gsub("/", " › "))
 end, debug.traceback)
-vim.system, vim.notify, pick.start = system, notify, start
+vim.system, vim.notify, pick.start, vim.fn.filereadable = system, notify, start, filereadable
 vim.env.MONARCH_REALM_ROOT = env
 vim.fn.delete(tmp, "rf")
 assert(ok, err)

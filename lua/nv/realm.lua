@@ -92,34 +92,36 @@ function M.path()
 		or vim.fn.expand("%:~:."):gsub("/", " › ")
 end
 
-local function map_exists(path)
-	local stat = vim.uv.fs_stat(path)
-	if not stat or stat.type ~= "file" or vim.fn.filereadable(path) ~= 1 then
-		report("Missing or unreadable MAP.md: " .. path)
-		return false
-	end
-	return true
-end
-
-local function jump(path)
-	if map_exists(path) then vim.cmd.edit({ args = { path }, magic = { file = false } }) end
+local function browse(path)
+	require("mini.files").open(path, false)
 end
 
 local function provinces_picker(realm)
 	local pick = require("mini.pick")
 	local items = {}
 	for _, province in ipairs(realm.provinces) do
-		table.insert(items, { text = province.address, path = vim.fs.joinpath(province.root, "MAP.md") })
+		table.insert(items, { text = province.address, path = province.root })
 	end
 	pick.start({ source = {
 		name = "Realm provinces",
 		items = items,
 		choose = function(item)
-			if item and map_exists(item.path) then return pick.default_choose(item) end
+			-- Open after Pick closes so Files targets the underlying window.
+			if item then vim.schedule(function() browse(item.path) end) end
 		end,
 		choose_marked = function(marked)
-			for _, item in ipairs(marked) do if not map_exists(item.path) then return end end
-			return pick.default_choose_marked(marked)
+			local readable, omitted = {}, {}
+			for _, item in ipairs(marked) do
+				local path = vim.fs.joinpath(item.path, "README.md")
+				local stat = vim.uv.fs_stat(path)
+				if stat and stat.type == "file" and vim.fn.filereadable(path) == 1 then
+					table.insert(readable, { text = item.text, path = path })
+				else
+					table.insert(omitted, item.text)
+				end
+			end
+			if #omitted > 0 then report("Missing or unreadable province README.md: " .. table.concat(omitted, ", ")) end
+			if #readable > 0 then return pick.default_choose_marked(readable) end
 		end,
 	} })
 end
@@ -131,10 +133,10 @@ local function command(opts)
 		fail("Use :Realm root, :Realm province ADDRESS, or :Realm provinces")
 	end
 	local realm = refresh(true)
-	if args[1] == "root" then return jump(vim.fs.joinpath(realm.root, "MAP.md")) end
+	if args[1] == "root" then return browse(realm.root) end
 	if args[1] == "provinces" then return provinces_picker(realm) end
 	for _, province in ipairs(realm.provinces) do
-		if province.address == args[2] then return jump(vim.fs.joinpath(province.root, "MAP.md")) end
+		if province.address == args[2] then return browse(province.root) end
 	end
 	fail("Unknown province address: " .. args[2])
 end
@@ -145,7 +147,7 @@ function M.setup()
 		if not ok then report(err) end
 	end, {
 		nargs = "+",
-		desc = "Open selected realm or province maps",
+		desc = "Browse selected realm or province roots",
 		complete = function(lead, line)
 			local candidates = { "root", "province", "provinces" }
 			if line:match("^%s*Realm%s+province%s+") then
