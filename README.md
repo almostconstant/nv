@@ -253,6 +253,7 @@ settings and keys.
 
 ## Documentation
 
+- [Realm navigation experiment](docs/realm-navigation.md) — scoped winbar and map commands (isolated 0.13 trial).
 - [Configuration organization](docs/configuration.md) — runtime directories,
   loading order, and dependency management.
 
