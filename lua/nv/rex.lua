@@ -30,6 +30,11 @@ local function valid(r, target, kind)
 	return r.refs[(scope and scope.id or "") .. target.id] == target
 end
 
+-- Shared local ownership check for pickers and named bindings.
+function M._valid(r, target, kind)
+	return getmetatable(r) == Server and (kind == nil or valid(r, target, kind))
+end
+
 local function string_arg(s)
 	if type(s) ~= "string" or s:find("%z") then return false end
 	-- Rex accepts UTF-8. Reject broken sequences before JSON can replace bytes.
