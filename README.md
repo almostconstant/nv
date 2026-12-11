@@ -52,7 +52,7 @@ just test-full     # Run every check before release
 just install       # Run the installer
 ```
 
-Just is optional; each recipe delegates to the same commands and scripts.
+You can also run the scripts directly. The packaged `nv` includes `just` for `:Just`.
 Use `check` for routine configuration edits. `test-config` and `test-full`
 download plugins into temporary directories, so they are slower and require
 network access.
@@ -170,6 +170,15 @@ users should update or remove the package through Home Manager instead.
   Returning to a companion leaves its cwd and process alone. To start over, type
   `exit` in it, then press `Space tt`. Closing the editor tab unpairs the shell
   without killing it.
+- `:Task cargo test` runs an explicit command in a fresh Rex or local Kitty pane
+  beside the editor. It keeps focus in the editor and leaves output and exit
+  status in the pane. It uses the same cwd as a new shell, not the companion.
+  Arguments are literal: escape a space as `\ `; pipes and globs aren't shell syntax here.
+- `:Just check` runs a recipe from the justfile found by `just` in that cwd or
+  its parents. `:Just` runs the default recipe. To choose another file once,
+  use `:Just -f ../tools/justfile check` (or `--justfile`). Tab completes file
+  paths after the flag and recipes from the selected file. Kitty requires an
+  already-authorized local remote-control socket; neither command needs a realm.
 - Git signs mark added, changed, deleted, and untracked lines. `]h` and `[h`
   move to the next and previous hunk; `<leader>gp` previews the current hunk,
   `<leader>gd` diffs the current file, and `<leader>gq` lists repository hunks

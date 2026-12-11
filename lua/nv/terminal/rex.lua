@@ -25,6 +25,11 @@ function M.split(source, cwd)
   return pane
 end
 
+function M.task_argv(source, cwd)
+  return { "rex", "--autostart=false", "split", "-s", source, "-b", source, "--cwd", cwd,
+    "--focus=false", "--keep-open", "--shell=none", "--env", "PATH", "--" }
+end
+
 function M.exists(source, pane)
   local ids = rex("block", "ls", "-s", source, "--quiet", "--short=false")
   return vim.list_contains(vim.split(ids, "\n", { plain = true }), pane)

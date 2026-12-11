@@ -10,6 +10,7 @@ pkgs.writeShellApplication {
   runtimeInputs = with pkgs; [
     neovim
     git
+    just
     curl
     imagemagick
     gnutar

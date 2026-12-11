@@ -46,7 +46,8 @@ parsers. Use synthetic buffers with `noautocmd setlocal filetype=...` when
 loading a filetype only for mapping/option checks. `tests/native.lua` covers native
 all-lines/current-line objects and real loop selection using bundled Lua;
 `tests/runtime.lua` checks yank and LSP callbacks; `tests/realm.lua` covers tab
-cwd adoption beneath a buffer-local `:bcd`.
+cwd adoption beneath a buffer-local `:bcd`. `tests/tasks.lua` uses real `just`
+(included in the packaged launcher) and substitutes only the Rex/Kitty launch.
 
 Audit new native defaults against config mappings at every runtime upgrade; see
 the [0.13 conflicts](docs/configuration.md#native-013-key-conflicts).
