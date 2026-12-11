@@ -7,8 +7,12 @@ launcher=${1:-nvim}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-mkdir -p "$tmp/config" "$tmp/data" "$tmp/state" "$tmp/cache"
-ln -s "$repo" "$tmp/config/nv"
+mkdir -p "$tmp/config/nv" "$tmp/data" "$tmp/state" "$tmp/cache"
+# vim.pack can rewrite the lockfile even when plugin installation fails.
+cp "$repo/nvim-pack-lock.json" "$tmp/config/nv/"
+for entry in init.lua plugin lua after tests; do
+  ln -s "$repo/$entry" "$tmp/config/nv/$entry"
+done
 export XDG_CONFIG_HOME="$tmp/config"
 export XDG_DATA_HOME="$tmp/data"
 export XDG_STATE_HOME="$tmp/state"
