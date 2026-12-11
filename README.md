@@ -164,11 +164,12 @@ users should update or remove the package through Home Manager instead.
   directory opens (`:edit .` or `nv .`). Netrw remains loaded for remote URLs,
   such as `:edit scp://user@host//absolute/path/file`, and its `:Explore` command
   remains available.
-- In Rex, `Space ts` runs `:Realm terminal scratch` (a fresh shell) and
-  `Space tt` runs `:Realm terminal companion` (one reusable shell per editor tab).
+- In Rex, `Space ts` runs `:Shell scratch` (a fresh shell) and `Space tt` runs
+  `:Shell companion` (one reusable shell per editor tab). Neither needs a realm.
   New shells start in the tab’s cwd if set, otherwise in the effective cwd.
-  Returning to the editor leaves the shell running. To reset a companion, type
-  `exit` in it, then press `Space tt` in the editor. See [realm navigation](docs/realm-navigation.md).
+  Returning to a companion leaves its cwd and process alone. To start over, type
+  `exit` in it, then press `Space tt`. Closing the editor tab unpairs the shell
+  without killing it.
 - Git signs mark added, changed, deleted, and untracked lines. `]h` and `[h`
   move to the next and previous hunk; `<leader>gp` previews the current hunk,
   `<leader>gd` diffs the current file, and `<leader>gq` lists repository hunks

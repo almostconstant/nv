@@ -1,8 +1,10 @@
-assert(vim.fn.maparg("<Space>ts", "n"):lower() == "<cmd>realm terminal scratch<cr>")
-assert(vim.fn.maparg("<Space>tt", "n"):lower() == "<cmd>realm terminal companion<cr>")
-assert(vim.deep_equal(vim.fn.getcompletion("Realm terminal c", "cmdline"), { "companion" }))
-local function scratch() vim.cmd("Realm terminal scratch") end
-local function companion() vim.cmd("Realm terminal companion") end
+assert(vim.fn.maparg("<Space>ts", "n"):lower() == "<cmd>shell scratch<cr>")
+assert(vim.fn.maparg("<Space>tt", "n"):lower() == "<cmd>shell companion<cr>")
+assert(vim.deep_equal(vim.fn.getcompletion("Shell c", "cmdline"), { "companion" }))
+assert(vim.deep_equal(vim.fn.getcompletion("Shell s", "cmdline"), { "scratch" }))
+assert(not vim.tbl_contains(vim.fn.getcompletion("Realm ", "cmdline"), "terminal"))
+local function scratch() vim.cmd("Shell scratch") end
+local function companion() vim.cmd("Shell companion") end
 local function press(keys)
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "xt", false)
 end
@@ -64,8 +66,11 @@ panes[3] = "block:unrelated"
 companion()
 wait(function() return vim.t.nv_companion.pane ~= original end)
 assert(calls[#calls][3] == "split" and calls[#calls][9] == "/" and #panes == 5)
-vim.cmd("Realm terminal reset")
-assert(#panes == 5 and notices[#notices]:find("Use :Realm terminal scratch", 1, true))
+for _, cmd in ipairs({ "Shell", "Shell reset", "Shell scratch extra" }) do
+  local before = #calls
+  vim.cmd(cmd)
+  assert(#calls == before and notices[#notices] == "Use :Shell scratch or :Shell companion")
+end
 vim.cmd.tabclose()
 vim.system, vim.notify, vim.env.REX_BLOCK = old_system, old_notify, old_block
 vim.fn.delete(dir, "d")

@@ -21,5 +21,5 @@ set("n", "<leader>yy", [["+yy]], { desc = "Yank line to system clipboard" })
 
 set("n", "<leader>q", toggle_quickfix, { desc = "Toggle quickfix list" })
 
-set("n", "<leader>ts", "<Cmd>Realm terminal scratch<CR>", { desc = "New scratch shell here" })
-set("n", "<leader>tt", "<Cmd>Realm terminal companion<CR>", { desc = "Focus or open companion shell" })
+set("n", "<leader>ts", "<Cmd>Shell scratch<CR>", { desc = "New scratch shell here" })
+set("n", "<leader>tt", "<Cmd>Shell companion<CR>", { desc = "Focus or open companion shell" })

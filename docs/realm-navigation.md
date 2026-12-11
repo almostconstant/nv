@@ -34,19 +34,6 @@ native `:tcd {path}`, or `:tcd %:p:h` for the file’s folder. `:tcd -` goes bac
 `Space ff` finds files and `Space fg` searches text. Use `:verbose pwd` to see
 where they’ll search, or `:tcd -` to return to the previous directory.
 
-## Open a shell in Rex
-
-- `:Realm terminal scratch` (`Space ts`) opens a fresh shell beside the editor.
-  Type `exit` to close it. Switching focus back to the editor does not close it.
-- `:Realm terminal companion` (`Space tt`) opens one shell for this editor tab.
-  Run it again to return to the same shell, even after another `:Realm tcd`. It
-  won’t change the shell’s directory or interrupt a running command.
-
-Both start in the tab’s chosen cwd (the effective cwd if no tab cwd is set).
-To start the companion over, exit it and run the command again; the replacement
-uses the tab’s cwd at that moment. Closing the editor tab forgets the pairing
-without killing the shell.
-
 ## Shortcuts
 
 - `:Realm tcd root` sets this tab’s working directory to the selected realm root without opening a navigator. `:Realm root` just browses it.
