@@ -1,0 +1,14 @@
+[Unit]
+Description=Headless nv in the Monarch realm environment
+
+[Service]
+Type=exec
+Environment=PATH=%h/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin
+RuntimeDirectory=%N
+RuntimeDirectoryMode=0700
+ExecStart=:/bin/bash -ec 'source "$HOME/.config/monarch/session.local.sh"; cd -- "${MONARCH_REALM_ROOT:?}"; exec "$MONARCH_REALM_ROOT/.monarch/bin/monarch-dev-shell" "$HOME/.nix-profile/bin/nv" --headless --listen "%t/%N/editor.sock"'
+ExecStartPost=:/bin/bash -ec 'until [[ -S "%t/%N/editor.sock" ]]; do kill -0 "$MAINPID"; sleep 0.2; done'
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target
