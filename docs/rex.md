@@ -1,9 +1,7 @@
 # Rex from Lua
 
 Requires Neovim 0.13+ and the local `rex` CLI (tested with Rex 1.0.1, API
-revision 31). App inspection and dispatch use Python 3 on the editor host.
-Launching a bare command name requires Python 3 on the terminal host.
-Both use only the standard library. Loading `nv.rex` starts nothing. Make calls inside a
+revision 31). Loading `nv.rex` starts nothing. Make calls inside a
 `vim.async` task. They suspend the task while Neovim continues editing.
 
 ```lua
@@ -54,7 +52,7 @@ Other handles' refs give `invalid_argument`. A vanished session, a block
 or window outside its selected session, or a replaced server gives
 `stale_target`. Resolve again explicitly to follow a transfer.
 
-Each request checks `server.status.instance_id` on the same Rex
+Each request checks `server.status.instance_id` on the same `rex do`
 control connection that sends the operation. Session mutations carry the
 original `session_id` and explicit anchor, window or block ID where applicable.
 Rex checks membership when applying the request. An app action carries
@@ -102,9 +100,9 @@ integer byte limit. A block without terminal text gives `unsupported`.
   `{in_session = session}` for a new window or `{beside = block, side = side}`
   for a split to the left, right, above or below. Supply a nonempty
   `program.argv` list of literal UTF-8 strings without NUL. The executable
-  name must be nonempty. Login mode is disabled. For a bare name,
-  Python calls `execvp` to preserve the original `argv[0]` during PATH lookup.
-  Paths containing a slash run directly. Optional `label` names the
+  name must be nonempty. Rex starts it directly with login mode disabled.
+  Rex may resolve a bare name such as `git` to an absolute path in `argv[0]`.
+  All subsequent arguments pass through literally. Optional `label` names the
   block and `cwd_hint` suggests a starting directory. `keep_open` and
   `focus` default to false. Set `keep_open` to retain the block for a later
   wait. The first window becomes active even without requesting focus.
@@ -126,14 +124,17 @@ integer byte limit. A block without terminal text gives `unsupported`.
   Pass a Lua object of arguments. Use strings, booleans, numbers,
   objects and nonempty lists. Empty tables represent objects, including
   `{}` for no arguments. JSON nulls are rejected. Rex checks the
-  schema before dispatch. Action schemas and results retain nested JSON
-  nulls as `vim.NIL`, empty arrays as lists and empty objects as dictionaries.
-  The control helper accepts replies up to 16 MiB. An unadvertised action gives `unsupported`,
+  schema before dispatch. An unadvertised action gives `unsupported`,
   invalid arguments give `invalid_argument`, and an explicit refusal gives
   `refused`. Relative actions use that app's current focus. The server's
   ten-second reply deadline starts at the front of the queue. An app
   already known to be lost gets no dispatch. Loss during dispatch gives
   `unavailable` with an uncertain outcome.
+
+Rex Lua converts action schemas and results to Lua tables. It can drop
+JSON nulls, shift array positions and turn empty arrays into objects.
+For example, `[1, null, 3]` can become `[1, 3]`. Avoid relying on these
+distinctions when interpreting an acknowledgement.
 
 ## Watching changes
 

@@ -54,12 +54,6 @@ function M.connect()
 	if not status then return nil, err end
 	if type(status.instance_id) ~= "string" then return fail("connect", "protocol") end
 	r.instance = status.instance_id
-	for _, listener in ipairs(status.listeners or {}) do
-		if not r.endpoint and listener.primary and listener.transport == "unix"
-			and listener.endpoint:match("^unix:///[^?#]+$") then
-			r.endpoint = listener.endpoint
-		end
-	end
 	return r
 end
 
@@ -299,13 +293,7 @@ function Server:spawn(place, program)
 	for _, arg in ipairs(program.argv) do
 		if not string_arg(arg) then return fail("spawn", "invalid_argument") end
 	end
-	-- Rex replaces a bare argv[0] with its PATH lookup. execvp preserves it.
-	local argv = program.argv
-	if not argv[1]:find("/") then
-		local exec = "import os,signal,sys; signal.signal(signal.SIGPIPE, signal.SIG_DFL); os.execvp(sys.argv[1], sys.argv[1:])"
-		argv = vim.list_extend({ "python3", "-I", "-S", "-c", exec }, argv)
-	end
-	local options = { shell = "none", login = false, command = argv, cwd = program.cwd_hint,
+	local options = { shell = "none", login = false, command = program.argv, cwd = program.cwd_hint,
 		exit = { on_completion = not program.keep_open } }
 	local p = { focus = program.focus or false,
 		layout = { block = { flavor = terminal .. ".shell", label = program.label, options = options } } }
@@ -349,29 +337,25 @@ function Server:actions(app)
 	return actions
 end
 
--- Empty argument tables are objects at every nesting level.
+-- Nulls disappear in Rex Lua, which could change the meaning of an action.
 local function action_value(value, seen)
-	if type(value) == "string" then return string_arg(value) and value or nil end
-	if type(value) == "number" or type(value) == "boolean" then return value end
-	if type(value) ~= "table" or seen[value] then return nil end
-	if not next(value) then return vim.empty_dict() end
+	if type(value) == "string" then return string_arg(value) end
+	if type(value) ~= "table" then return type(value) == "number" or type(value) == "boolean" end
+	if seen[value] then return false end
 	seen[value] = true
-	local list, result = vim.islist(value), {}
+	local list = vim.islist(value)
 	for key, child in pairs(value) do
-		if not list and not string_arg(key) then return nil end
-		result[key] = action_value(child, seen)
-		if result[key] == nil then return nil end
+		if not (list or string_arg(key)) or not action_value(child, seen) then return false end
 	end
 	seen[value] = nil
-	return result
+	return true
 end
 
 function Server:act(app, name, args)
 	if not string_arg(name) or name == "" or type(args) ~= "table" or (next(args) and vim.islist(args)) then
 		return fail("act", "invalid_argument")
 	end
-	args = action_value(args, {})
-	if not args then return fail("act", "invalid_argument", app) end
+	if not action_value(args, {}) then return fail("act", "invalid_argument", app) end
 	local actions, err = self:actions(app)
 	if not actions then err.op = "act"; return nil, err end
 	if not vim.iter(actions):any(function(a) return name == a.name end) then
@@ -379,7 +363,7 @@ function Server:act(app, name, args)
 	end
 	-- Rex validates the advertised schema before forwarding to this client.
 	local data, why = call(self, "act", app, "client.perform", {
-		client_id = app.id, action = name, args = args,
+		client_id = app.id, action = name, args = next(args) and args or vim.empty_dict(),
 	})
 	if not data then return nil, why end
 	if data.performed_by ~= app.id then return fail("act", "protocol", app, true) end
