@@ -280,7 +280,7 @@ settings and keys.
 
 ## Documentation
 
-- [Named remote editors](docs/remote.md) — start or resume a VM-owned editor with `:Remote`, or inspect a failed connection with `:RemoteLog`.
+- [Named remote editors](docs/remote.md) — start or resume a VM-owned editor in the background with `:Remote`, cancel pending setup with `:RemoteCancel`, or diagnose a failure with `:RemoteLog`.
 - [Realm navigation](docs/realm-navigation.md) — scoped winbar, directory browsing, and README quickfix export.
 - [Configuration organization](docs/configuration.md) — runtime directories,
   loading order, and dependency management.
