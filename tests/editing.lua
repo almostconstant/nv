@@ -2,7 +2,10 @@ vim.cmd.enew({ bang = true })
 assert(vim.fn.maparg("<Space>y", "x") == [["+y]], "Yank selection to clipboard without extra plus key")
 assert(vim.fn.maparg("<Space>yy", "n") == [["+yy]], "Yank line to clipboard without extra plus key")
 assert(vim.fn.maparg("<Space>+y", "x") == "" and vim.fn.maparg("<Space>+yy", "n") == "", "Remove old clipboard mappings")
-assert(not vim.api.nvim_get_commands({}).Shell, "Do not register :Shell")
+local commands = vim.api.nvim_get_commands({})
+for _, name in ipairs({ "Shell", "Task", "Just" }) do
+  assert(not commands[name], "Do not register :" .. name)
+end
 assert(vim.fn.maparg("<Space>ts", "n") == "" and vim.fn.maparg("<Space>tt", "n") == "", "Leave former shell keys unassigned")
 local notify = require("mini.notify")
 assert(notify.config.window.winblend == 0, "Match explorer background without additional blending")
