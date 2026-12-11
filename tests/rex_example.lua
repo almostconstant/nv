@@ -92,6 +92,7 @@ return function(r, session, until_true, close)
 	assert(vim.api.nvim_get_current_buf() == buf and vim.bo[buf].buftype == "nofile")
 	assert(vim.wo.winbar:find("truncated = true", 1, true) and not vim.bo[buf].modifiable)
 	assert(vim.deep_equal(vim.api.nvim_buf_get_lines(buf, 0, -1, false), { "reply: cherry", "keep" }))
+	refused() -- The fresh scratch buffer has no completed selection.
 	vim.cmd.normal({ args = { "gg07lv5l\27" }, bang = true })
 	assert(input() == first and requests == 1)
 	assert(example.paste("review"):wait(5000))

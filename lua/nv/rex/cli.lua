@@ -32,16 +32,39 @@ local function code(err)
 end
 local status, err = rex.call("server.status")
 if err then emit({error=code(err)}) return end
+if type(status) ~= "table" or type(status.instance_id) ~= "string" then emit({error="protocol"}) return end
 if not a.instance then emit({value=status}) return end
 if status.instance_id ~= a.instance then emit({error="stale_target"}) return end
 ]]
 
-local request = guard .. [[
+local attached = guard .. [[
 local p = a.params
 if p.session_id then
 	local _, why = rex.call("session.attach", {session_id=p.session_id})
 	if why then emit({error=code(why)}) return end
 end
+]]
+
+local deliver = attached .. [[
+local info, err = rex.call("session.describe_block", {session_id=p.session_id, block_id=p.block_id})
+if err then emit({error=code(err)}) return end
+if type(info) ~= "table" or type(info.block) ~= "table" or info.block.block_id ~= p.block_id then
+	emit({error="protocol"}) return
+end
+if info.block.creator_name ~= "com.superlogical.terminal" then emit({error="not_supported"}) return end
+local value, why = rex.call(a.method, p)
+if why then emit({error=code(why), sent=true}) return end
+if p.event and p.event.type == "key" then
+	if rex.json.encode(value) ~= "{}" then emit({error="protocol", sent=true}) return end
+	p.event.payload.action = "release"
+	value, why = rex.call(a.method, p)
+	if why then emit({error=code(why), sent=true, pressed=true}) return end
+	if rex.json.encode(value) ~= "{}" then emit({error="protocol", sent=true, pressed=true}) return end
+end
+emit({value=value})
+]]
+
+local request = attached .. [[
 local value, why = rex.call(a.method, p)
 if why then
 	local reason = code(why)
@@ -57,6 +80,7 @@ end
 ]]
 
 local codes = {
+	protocol = "protocol",
 	bad_request = "invalid_argument", not_supported = "unsupported", method_not_found = "unsupported",
 	session_not_found = "stale_target", not_found = "stale_target", stale_target = "stale_target",
 	conflict = "conflict", client_unavailable = "unavailable", disconnected = "disconnected",
@@ -77,24 +101,38 @@ local function command(r, script, input, session)
 end
 
 function M.call(r, op, target, method, params)
-	local argv, opts = command(r, request, { method = method, params = params or vim.empty_dict() })
+	local sending = method == "block.event" or method == "com.superlogical.terminal.write"
+	local argv, opts = command(r, sending and deliver or request, { method = method, params = params or vim.empty_dict() })
 	if not argv then return M.fail(op, "invalid_argument", target) end
 	local ok, result = vim.async.pawait(3, vim.system, argv, opts)
 	vim.async.await(vim.schedule)
 	if not ok then return M.fail(op, "unavailable", target) end
-	local effect = method == "session.new_window" or method == "session.new_split"
+	local effect = sending or method == "session.new_window" or method == "session.new_split"
 		or method == "session.focus_block" or method == "session.focus_window" or method == "client.perform"
 	if result.code ~= 0 or result.signal ~= 0 then
 		return M.fail(op, r.instance and "disconnected" or "unavailable", target, effect)
 	end
 	local parsed, reply = pcall(vim.json.decode, result.stdout)
 	if not parsed or type(reply) ~= "table" then return M.fail(op, "protocol", target, effect) end
-	if reply.error then
+	if reply.error ~= nil then
+		if type(reply.error) ~= "string" or reply.value ~= nil
+			or (reply.sent ~= nil and reply.sent ~= true)
+			or (reply.pressed ~= nil and (op ~= "send_key" or reply.pressed ~= true or not reply.sent)) then
+			return M.fail(op, "protocol", target, effect)
+		end
 		local kind = codes[reply.error] or "failed"
-		local uncertain = kind == "timeout" or kind == "disconnected" or kind == "unavailable" or kind == "failed"
+		if reply.pressed then
+			local _, err = M.fail(op, kind, target, true)
+			err.message = "Rex acknowledged the key press but did not confirm release. " .. err.message
+			return nil, err
+		end
+		local uncertain = kind == "protocol" or kind == "timeout" or kind == "disconnected"
+			or kind == "unavailable" or kind == "failed"
 		return M.fail(op, kind, target, effect and reply.sent and uncertain)
 	end
-	if type(reply.value) ~= "table" then return M.fail(op, "protocol", target, effect) end
+	if type(reply.value) ~= "table" or reply.sent ~= nil or reply.pressed ~= nil then
+		return M.fail(op, "protocol", target, effect)
+	end
 	return reply.value
 end
 

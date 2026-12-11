@@ -4,9 +4,16 @@ local endpoint = "unix://" .. socket
 assert(home:match("^/tmp/nv%-rex%.%w+$") and endpoint == vim.env.REX_SERVER)
 vim.opt.rtp:prepend(root)
 local rex = require("nv.rex")
-local source = debug.getinfo(rex.connect, "S").source:sub(2)
-assert(vim.uv.fs_realpath(source) == root .. "/lua/nv/rex.lua")
-print(vim.version().major .. "." .. vim.version().minor .. "." .. vim.version().patch, source)
+print(vim.version().major .. "." .. vim.version().minor .. "." .. vim.version().patch)
+for name, fn in pairs({
+	["nv.rex"] = rex.connect, ["nv.rex.cli"] = require("nv.rex.cli").call,
+	["nv.rex.pick"] = require("nv.rex.pick").block, ["nv.rex.targets"] = require("nv.rex.targets").set,
+	["nv.region"] = require("nv.region").selection,
+}) do
+	local source = vim.uv.fs_realpath(debug.getinfo(fn, "S").source:sub(2))
+	assert(source == root .. "/lua/" .. name:gsub("%.", "/") .. ".lua", source)
+	print(source)
+end
 
 local server
 local run = vim.async.run
@@ -267,34 +274,49 @@ local function watches(r, s)
 	print("watch startup cancellation, scope, serialization and close passed")
 end
 
-local function transfer(r, from, to, window, block)
-	-- Pause the real CLI between attachment and rex.call, after all preflight
-	-- checks. The independent observer transfers the window and takes snapshots.
-	local system = vim.system
+-- Pause the real CLI at a specific point on its existing connection.
+local function pause(pattern, method, ...)
+	vim.fn.delete(home .. "/paused")
+	vim.fn.delete(home .. "/continue")
+	local system, calls = vim.system, 0
 	local gate = [[
 assert(io.open(os.getenv("HOME") .. "/paused", "w")):close()
-while not io.open(os.getenv("HOME") .. "/continue", "r") do rex.sleep(0.01) end
+local deadline = os.time() + 10
+while not io.open(os.getenv("HOME") .. "/continue", "r") do
+	assert(os.time() < deadline)
+	rex.sleep(0.01)
+end
 ]]
 	vim.system = function(cmd, opts, cb)
 		for i, arg in ipairs(cmd) do
 			if arg == "-e" then
+				calls = calls + 1
 				local n
-				cmd[i + 1], n = cmd[i + 1]:gsub("local value, why = rex.call", gate .. "%0")
+				cmd[i + 1], n = cmd[i + 1]:gsub(pattern, gate .. "%0")
 				assert(n == 1)
 			end
 		end
 		return system(cmd, opts, cb)
 	end
-	local attempt = run(r.spawn, r, { beside = block, side = "left" }, {
+	local attempt = run(method, ...)
+	until_true(function() return vim.uv.fs_stat(home .. "/paused") ~= nil end)
+	return function()
+		vim.fn.writefile({}, home .. "/continue")
+		local value, err = attempt:wait(4000)
+		vim.system = system
+		assert(calls == 1)
+		return value, err
+	end
+end
+
+local function transfer(r, from, to, window, block)
+	local finish = pause("local value, why = rex.call", r.spawn, r, { beside = block, side = "left" }, {
 		argv = { "/bin/cat" }, keep_open = true, focus = true,
 	})
-	vim.system = system
-	until_true(function() return vim.uv.fs_stat(home .. "/paused") ~= nil end)
 	api("session.transfer_window", { session_id = from.id, to_session_id = to.id, window_id = window.id })
 	local a, b = view(from), view(to)
 	local left, right = blocks(from), blocks(to)
-	vim.fn.writefile({}, home .. "/continue")
-	assert(not check("stale_target", attempt:wait(4000)).outcome_unknown)
+	assert(not check("stale_target", finish()).outcome_unknown)
 	check("stale_target", run(r.focus, r, window):wait())
 	check("stale_target", run(r.focus, r, block):wait())
 	check("stale_target", run(r.inspect, r, block, {}):wait())
@@ -325,7 +347,7 @@ local function lose_reply(r, s)
 	print("lost spawn reply passed")
 end
 
-local function restart(r, s)
+local function restart(r, s, block)
 	local disconnected
 	get(run(r.watch, r, s, { "block_closed" }, function() end, function(reason) disconnected = reason end):wait())
 	stop()
@@ -336,11 +358,15 @@ local function restart(r, s)
 	assert(replacement.instance ~= r.instance)
 	local restored = get(run(replacement.resolve, replacement, "session", s.id):wait())
 	assert(restored.id == s.id)
+	assert(get(run(replacement.resolve, replacement, "block", block.id, restored):wait()).id == block.id)
 	local before = view(restored)
+	for _, method in ipairs({ r.send, r.paste, r.send_key }) do
+		assert(not check("stale_target", run(method, r, block, "enter"):wait()).outcome_unknown)
+	end
 	local err = check("stale_target", run(r.spawn, r, { in_session = s }, { argv = { "/bin/cat" } }):wait())
 	assert(not err.outcome_unknown and vim.deep_equal(before, view(restored)))
 	check("stale_target", run(r.sessions, r):wait())
-	print("replacement rejected with restored ID", restored.id)
+	print("replacement rejected with restored IDs", restored.id, block.id)
 end
 
 local function test()
@@ -356,11 +382,14 @@ local function test()
 	local other = get(run(r.resolve, r, "session", "Other"):wait())
 	assert(#get(run(r.blocks, r, s):wait()) == 0 and #get(run(r.apps, r, s):wait()) == 0)
 	assert(#get(run(r.view, r, s):wait()).windows == 0)
+	dofile("tests/rex_pick.lua")(r, s, other, api)
+	dofile("tests/rex_example.lua")(r, s, until_true, close)
 	local test_block = api("session.new_block", { session_id = s.id, flavor = "com.superlogical.onboarding.onboarding" })
 	local nonterminal = get(run(r.resolve, r, "block", test_block.block_id, s):wait())
 	check("unsupported", run(r.wait, r, nonterminal, { timeout_ms = 2000 }):wait())
 	check("unsupported", run(r.capture, r, nonterminal, { max_bytes = 12 }):wait())
 	assert(get(run(r.inspect, r, nonterminal, { "cwd" }):wait()).unavailable.cwd == "unsupported")
+	dofile("tests/rex_input.lua")(r, s, other, nonterminal, api, view, until_true, check, get, close, pause)
 	close(nonterminal)
 	local anchor, _, window = example(r, s, other)
 	watches(r, s)
@@ -376,7 +405,7 @@ local function test()
 	check("stale_target", run(r.apps, r, s):wait())
 	check("stale_target", run(r.resolve, r, "block", "anchor", s):wait())
 	lose_reply(r, other)
-	restart(r, other)
+	restart(r, other, moved)
 	r = get(run(rex.connect):wait())
 	s = get(run(r.resolve, r, "session", "Other"):wait())
 	dofile("tests/rex_actions.lua")(r, s, socket, r.instance)

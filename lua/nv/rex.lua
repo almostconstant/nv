@@ -179,6 +179,50 @@ local function block_args(b, args)
 end
 
 local terminal = "com.superlogical.terminal"
+local function input(r, op, block, text, event)
+	if not valid(r, block, "block") or not string_arg(text) or text == "" then
+		return fail(op, "invalid_argument")
+	end
+	local params = block_args(block)
+	if event then
+		params.event = event
+	else
+		params.args = { data = text }
+	end
+	local value, err = call(r, op, block, event and "block.event" or terminal .. ".write", params)
+	if not value then return nil, err end
+	if event then
+		if next(value) or vim.islist(value) then return fail(op, "protocol", block, true) end
+	elseif value.bytes_written ~= #text then
+		return fail(op, "protocol", block, true)
+	end
+	return true
+end
+
+function Server:send(block, text)
+	return input(self, "send", block, text)
+end
+
+function Server:paste(block, text)
+	return input(self, "paste", block, text, { type = "paste", payload = { text = text } })
+end
+
+function Server:send_key(block, key, opts)
+	if opts == nil then opts = {} end
+	if type(key) ~= "string" or not key:find("%S") or type(opts) ~= "table"
+		or (opts.mods ~= nil and not string_arg(opts.mods)) then
+		return fail("send_key", "invalid_argument")
+	end
+	local cp = opts.unshifted_codepoint
+	if cp == nil then cp = 0 end
+	if type(cp) ~= "number" or cp % 1 ~= 0 or cp < 0 or cp > 0x10ffff or (cp >= 0xd800 and cp <= 0xdfff) then
+		return fail("send_key", "invalid_argument")
+	end
+	return input(self, "send_key", block, key, { type = "key", payload = {
+		key = key, mods = opts.mods or "", unshifted_codepoint = cp, action = "press",
+	} })
+end
+
 local function child_exit(code)
 	if type(code) ~= "number" then return nil end
 	if code < 0 then return { no_exit_code = true } end

@@ -1,8 +1,12 @@
 # Rex from Lua
 
 Requires Neovim 0.13+ and the local `rex` CLI (tested with Rex 1.0.1, API
-revision 31). Loading `nv.rex` starts nothing. Make calls inside a
-`vim.async` task. They suspend the task while Neovim continues editing.
+revision 31). Loading these modules starts nothing. Run Rex I/O and picking
+inside a caller-owned `vim.async` task. They suspend the task while Neovim
+continues editing. Named targets and region reads are synchronous.
+
+See the [runnable round trip](rex-example.md) to choose a terminal, paste
+a selection, review a snapshot and explicitly send part of it back.
 
 ```lua
 local rex = require("nv.rex")
@@ -59,6 +63,46 @@ Rex checks membership when applying the request. An app action carries
 the selected `client_id`. No operation follows a transfer, changes
 permissions, or switches clients.
 
+### Picking a terminal
+
+`require("nv.rex.pick").block(r [, opts])` returns the original block ref
+on explicit choice. Only this call needs Mini Pick. It lists attached
+terminal blocks with a window across sessions, including the editor's
+own block if eligible. The list and preview show session and block labels
+and full IDs. A label never opens a file. Split, tab and marked choices
+are disabled.
+
+Supply a session ref in `opts.session` to narrow discovery. A synchronous
+`opts.filter(item)` sees each eligible entry from `r:blocks` with an extra
+`session` field containing its `r:sessions` entry. Return a truthy value
+to keep it. A thrown error gives `failed`. Discovery errors propagate,
+including `stale_target` for a vanished session. A later Rex call checks
+the selected ref again.
+
+Missing Mini Pick gives `unavailable` before discovery. No matches give
+`not_found`. Another picker active at launch gives `conflict`. Dismissal,
+interruption and programmatic stop without a choice give `cancelled`.
+Closing the task suppresses pending launches and results and closes only
+its own picker. Resuming the picker cannot complete the call. Neither
+picking nor resuming binds a name, changes Rex focus or exchanges text.
+
+### Remembering exact targets
+
+Use `local targets = require("nv.rex.targets")`. Names are nonblank,
+case-sensitive strings kept verbatim for this Neovim process. There is
+no active name or automatic removal of stale refs.
+
+- `targets.set(name, r, block)` checks ownership locally for any block,
+  creates or replaces the binding and returns the pair.
+- `targets.get(name)` returns the pair.
+- `targets.list()` returns a new sorted list of names.
+- `targets.delete(name)` removes one binding and returns true.
+
+Each pair is a fresh `{server = r, block = block}` with the original
+identities. Get it once before yielding. Replacement or deletion leaves
+earlier pairs intact. Missing names give `not_found`. Failed calls leave
+bindings unchanged. None of these calls contacts Rex.
+
 ## Reading state
 
 `r:view(session)` returns `{session, revision, active_window?, windows}`.
@@ -93,6 +137,63 @@ target or connection fails the whole read.
 a plain-text prefix of screen and scrollback, or just the current screen in
 alternate mode. The prefix ends on a UTF-8 boundary within the positive
 integer byte limit. A block without terminal text gives `unsupported`.
+
+## Reading a region
+
+Use `local region = require("nv.region")` in the current buffer **before**
+yielding. These reads preserve editor state and require neither Rex nor
+Mini Pick.
+
+- Call `region.motion(kind)` inside `operatorfunc` for a completed `g@`.
+  Pass `char`, `line` or `block`. Both operator marks `'[` and `']` are
+  inclusive even with `selection=exclusive`.
+- `region.selection()` uses the last completed Visual mode, the saved
+  marks `'<` and `'>`, and the current value of `selection`.
+
+Both return the rows from Neovim's `getregion()` joined with LF, preserving
+whitespace and empty rows without adding a terminator. A single empty
+line gives `""`. Missing or invalid marks, unknown kinds and embedded NUL
+give `invalid_argument`.
+
+Saved endpoints can lose the intent of a blockwise `$`. With lines `ab`,
+`abcdef`, `ab` and `selection=inclusive`, start at the first column of
+the first line. Both `<C-v>jj$` and `<C-v>jjll` save the same marks.
+The middle row reads as `abc` in both cases. A Visual yank of the first
+rectangle would have included all of `abcdef`.
+
+## Sending terminal input
+
+These calls require a terminal block from the same handle. A nonterminal
+gives `unsupported`. They never append Enter or a newline. A return value
+of true confirms Rex's acknowledgement only. The receiver may still be
+processing the input or ignore it entirely.
+
+| Call | What Rex acknowledges |
+| --- | --- |
+| `r:send(block, text)` | A terminal `write` of exactly `#text` literal bytes, including controls. A missing or mismatched count gives `protocol`. |
+| `r:paste(block, text)` | One native `block.event` paste. Terminal modes control the encoding. With bracketed paste off Rex 1.0.1 can turn LF into Return. |
+| `r:send_key(block, key [, opts])` | A direct `block.event` press followed by the matching release, bypassing client bindings. |
+
+Text must be nonempty UTF-8 without NUL. Use a nonblank Rex physical
+key name, an optional Rex modifier string `opts.mods` (default `""`) and
+an optional Unicode scalar `opts.unshifted_codepoint` (default 0).
+Key and modifier strings must also be UTF-8 without NUL. Unknown option
+fields are ignored. Rex validation failures give `invalid_argument`.
+Rex can acknowledge unfamiliar names. Supply the layout's codepoint
+for printable keys, especially in enhanced keyboard mode. Use send or
+paste for literal text.
+
+```lua
+r:send_key(block, "enter")
+r:send_key(block, "key_c", { mods = "ctrl", unshifted_codepoint = 99 })
+```
+
+The pair is non-atomic. Only after press acknowledgement does the helper
+send release on the same connection with the original session and block
+IDs. A reported release failure confirms the press in `err.message` and
+sets `err.outcome_unknown = true`. If the helper's final reply is lost,
+Neovim cannot confirm either phase. Input is never retried, even for a
+short write. Check the receiver before considering another attempt.
 
 ## Acting on a target
 
@@ -177,7 +278,8 @@ ref. Shared failures include `invalid_argument`, `stale_target`,
 The library does not notify or log diagnostics, arguments or captured
 text. Treat labels, action results and captures as private caller data.
 
-Only spawn, focus and act can return `err.outcome_unknown = true`. A lost
+Spawn, focus, act and terminal input can return
+`err.outcome_unknown = true` when an effect cannot be ruled out. A lost
 reply or app timeout can mean the effect happened or will happen later.
 Reread state where useful. Never infer that an unchanged view makes a
 retry safe. The library never retries or rolls back. Closing a Neovim
@@ -186,8 +288,12 @@ It gives no assurance that Rex cancelled an accepted request.
 
 ## Linux integration check
 
-With Neovim 0.13.0, Rex 1.0.1 and Python 3.10+ on PATH, run
-`bash tests/rex.sh` from the checkout. The suite uses a temporary local
-socket, state and config, and verifies both the loaded module path and
-the observer's server identity before mutations. Two fixture clients
-exercise app responses without a desktop or mobile app.
+With Neovim 0.13.0, Rex 1.0.1, Git and Python 3.10+ on PATH, run
+`bash tests/rex.sh` from the checkout. The test extracts Mini Pick at the
+lockfile revision from nv's local mini.nvim clone. Set `NV_REX_MINI` to a
+different clone containing that commit if needed.
+
+The suite uses a temporary local socket, state and config. It verifies
+module paths and the observer's server identity before mutations. Raw
+PTY receivers record the input bytes. Two fixture clients exercise app
+responses without a desktop or mobile app.
