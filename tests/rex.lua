@@ -85,7 +85,7 @@ local function example(r, s, other)
 	local argv = { "python3", "-c", [[
 import sys, json, os
 print("\033]7;file://other.invalid/private/path\007aéz", flush=True)
-with open("tmp.json", "w") as f: json.dump(sys.argv[1:], f)
+with open("tmp.json", "w") as f: json.dump(sys.orig_argv, f)
 os.replace("tmp.json", "literal.json")
 input()
 sys.exit(7)
@@ -99,7 +99,7 @@ sys.exit(7)
 	assert(#observed == 2 and vim.iter(observed):any(function(b) return b.block_id == task.id end))
 	assert(after.active_window_id == before.active_window_id and after.windows[1].focused_block_id == anchor.id)
 	assert(vim.deep_equal(second, view(other)))
-	assert(vim.deep_equal(vim.json.decode(vim.fn.readfile(home .. "/literal.json")[1]), literal))
+	assert(vim.deep_equal(vim.json.decode(vim.fn.readfile(home .. "/literal.json")[1]), argv))
 	local win = ok(r.view, s).windows[1]
 	assert(win.focused_block == anchor and win.layers[1].layout.after.block == task)
 	assert(ok(r.resolve, "window", win.ref.id, s) == win.ref)
@@ -158,10 +158,12 @@ sys.exit(7)
 	assert(ok(r.inspect, task, { "last_exit" }).values.last_exit.exit_code == 7)
 	assert(ok(r.focus, task) and view(s).windows[1].focused_block_id == task.id)
 	assert(ok(r.focus, win.ref))
+	vim.fn.writefile({ "touch '" .. home .. "/login'" }, home .. "/.profile")
 	local signalled = ok(r.spawn, { in_session = s }, {
-		argv = { "/bin/sh", "-c", "kill -TERM $$" }, keep_open = true,
+		argv = { "/bin/sh", "-c", [[test "$0" = /bin/sh || exit 1; kill -TERM $$]] }, keep_open = true,
 	})
 	assert(ok(r.wait, signalled, { timeout_ms = 2000 }).no_exit_code)
+	assert(not vim.uv.fs_stat(home .. "/login"))
 	close(signalled)
 	print("spawn, lookup, reads, focus and wait passed")
 	return anchor, task, win.ref

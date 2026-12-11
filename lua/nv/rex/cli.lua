@@ -60,20 +60,25 @@ local codes = {
 	bad_request = "invalid_argument", not_supported = "unsupported", method_not_found = "unsupported",
 	session_not_found = "stale_target", not_found = "stale_target", stale_target = "stale_target",
 	conflict = "conflict", client_unavailable = "unavailable", disconnected = "disconnected",
-	refused = "refused", timeout = "timeout",
+	refused = "refused", timeout = "timeout", protocol = "protocol",
 }
 
+local control = vim.fs.abspath(vim.fs.dirname(debug.getinfo(1, "S").source:sub(2)) .. "/control.py")
+
 local function command(r, script, input, session)
+	local app = input.method == "client.perform" or input.method == "client.inspect"
+	if app then input.endpoint = r.endpoint or "" end
+	input.instance = r.instance
+	local ok, json = pcall(vim.json.encode, input)
+	if not ok then return end
+	-- Rex Lua drops JSON nulls and turns empty arrays into objects.
+	if app then return { "python3", "-I", control }, { stdin = json } end
 	local argv = { "rex", "--autostart=false" }
 	if r.endpoint then vim.list_extend(argv, { "-S", r.endpoint }) end
-	-- A full client queue can take 16 * 30s before our reply deadline starts.
-	if input.method == "client.perform" then table.insert(argv, "--timeout=10m") end
 	vim.list_extend(argv, { "do", "--fail-fast", "-e", script, "--args", "-" })
 	if session then vim.list_extend(argv, { "-s", session.id }) end
-	input.instance = r.instance
 	local env = { REX_SERVER = "", REX_BLOCK = "", REX_CLIENT = "", REX_SESSION = "" }
-	local ok, json = pcall(vim.json.encode, input)
-	if ok then return argv, { stdin = json, env = env } end
+	return argv, { stdin = json, env = env }
 end
 
 function M.call(r, op, target, method, params)
@@ -91,7 +96,8 @@ function M.call(r, op, target, method, params)
 	if not parsed or type(reply) ~= "table" then return M.fail(op, "protocol", target, effect) end
 	if reply.error then
 		local kind = codes[reply.error] or "failed"
-		local uncertain = kind == "timeout" or kind == "disconnected" or kind == "unavailable" or kind == "failed"
+		local uncertain = kind == "timeout" or kind == "disconnected" or kind == "unavailable"
+			or kind == "failed" or kind == "protocol"
 		return M.fail(op, kind, target, effect and reply.sent and uncertain)
 	end
 	if type(reply.value) ~= "table" then return M.fail(op, "protocol", target, effect) end

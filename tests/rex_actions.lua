@@ -13,7 +13,7 @@ end
 
 return function(r, session, socket_path, instance_id)
 	local log = ""
-	local app = vim.system({ "python3", fixture, socket_path, instance_id, session.id }, {
+	local app = vim.system({ "python3", "-B", fixture, socket_path, instance_id, session.id }, {
 		stdout = function(_, data) log = log .. (data or "") end,
 	})
 	local function output(marker)
@@ -41,15 +41,25 @@ return function(r, session, socket_path, instance_id)
 		failure("invalid_argument", false, act("ok", "wrong"):wait(3000))
 		failure("invalid_argument", false, act("ok", vim.NIL):wait(3000))
 		failure("invalid_argument", false, act("ok", function() end):wait(3000))
+		-- Simulate replacement between discovery and dispatch with the client ID still live.
+		r.actions = function()
+			r.instance = "replaced"
+			return actions
+		end
+		failure("stale_target", false, act("ok", 1):wait(3000))
+		r.actions, r.instance = nil, instance_id
 		failure("refused", false, act("refuse", 1):wait(3000))
 
 		-- The second call spends over 10s in total but only 1s at the front of the queue.
 		pending = act("timeout", 1)
 		output("chosen test.timeout\n")
 		local start = vim.uv.hrtime()
-		queued = act("ok", 1000)
+		queued = run(r.act, r, client, "test.ok", { n = 1000, nested = { {}, false } })
 		failure("timeout", true, pending:wait(15000))
 		local ack = success(queued:wait(5000))
+		assert(vim.deep_equal(ack.result.items, { 1, vim.NIL, 3 }) and ack.result.absent == vim.NIL)
+		assert(vim.islist(ack.result.empty) and not next(ack.result.empty))
+		assert(not vim.islist(ack.result.obj) and not next(ack.result.obj))
 		assert(ack.app.id == chosen and ack.result.ok and vim.uv.hrtime() - start > 10e9)
 
 		failure("unavailable", true, act("drop", 1):wait(3000))
