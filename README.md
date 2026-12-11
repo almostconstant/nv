@@ -267,6 +267,7 @@ settings and keys.
 
 - [Named remote editors](docs/remote.md) — start or resume a VM-owned editor in the background with `:Remote`, cancel pending setup with `:RemoteCancel`, or diagnose a failure with `:RemoteLog`.
 - [Realm navigation](docs/realm-navigation.md) — scoped winbar, directory browsing, and README quickfix export.
+- [Rex Lua API](docs/rex.md) — select exact targets, inspect state, launch terminals and subscribe to changes.
 - [Configuration organization](docs/configuration.md) — runtime directories,
   loading order, and dependency management.
 
