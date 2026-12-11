@@ -10,12 +10,14 @@ The `monarch` command must be on that machine’s `PATH`:
 MONARCH_REALM_ROOT=/path/to/your/realm nv
 ```
 
-## Work in the current file’s checkout or province
+## Work in the current file’s checkout, province, or realm
 
 Run `:Realm tcd` from a file in a province. Inside a Git checkout it uses the
 nearest worktree root in that province: `nv/worktrees/main/lua/nv/realm.lua`
 selects `nv/worktrees/main/`. Outside a checkout it uses the province root:
-`afk/README.md` selects `afk/`. No file navigator is needed.
+`afk/README.md` selects `afk/`. A regular file directly under the selected realm
+root, such as top-level `AGENTS.md` or `MAP.md`, selects the realm root instead.
+No file navigator is needed; buffers and unsaved edits are preserved.
 
 Try `:!pwd`, `Space e`, or a new `:terminal`. They use the effective cwd; other
 tabs and running shells stay where they are. For a different directory, use

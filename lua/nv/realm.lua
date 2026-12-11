@@ -219,19 +219,24 @@ local function tab_cwd(target)
 		local path = buffer_path(0)
 		if not path then fail("Open a file in a province of the selected realm") end
 		local province = province_for(path)
-		if not province then fail("Current file is not in a province of the selected realm") end
-		dir = province.root
-		if vim.uv.fs_realpath(vim.fs.joinpath(state.root, province.path)) ~= dir or vim.fn.isdirectory(dir) ~= 1 then
-			fail("Province directory changed or no longer exists")
-		end
-		-- A linked worktree has a .git file; use its parent, not the shared Git directory.
-		for parent in vim.fs.parents(path) do
-			if not within(parent, province.root) or parent == province.root then break end
-			local marker = vim.uv.fs_lstat(parent .. "/.git")
-			if marker and (marker.type == "directory" or marker.type == "file") then
-				if vim.uv.fs_realpath(parent) ~= parent then fail("Checkout directory changed or no longer exists") end
-				dir = parent
-				break
+		if not province then
+			local stat = vim.fs.dirname(path) == state.root and vim.uv.fs_stat(path)
+			if not stat or stat.type ~= "file" then fail("Current file is not in a province of the selected realm") end
+			dir = state.root
+		else
+			dir = province.root
+			if vim.uv.fs_realpath(vim.fs.joinpath(state.root, province.path)) ~= dir or vim.fn.isdirectory(dir) ~= 1 then
+				fail("Province directory changed or no longer exists")
+			end
+			-- A linked worktree has a .git file; use its parent, not the shared Git directory.
+			for parent in vim.fs.parents(path) do
+				if not within(parent, province.root) or parent == province.root then break end
+				local marker = vim.uv.fs_lstat(parent .. "/.git")
+				if marker and (marker.type == "directory" or marker.type == "file") then
+					if vim.uv.fs_realpath(parent) ~= parent then fail("Checkout directory changed or no longer exists") end
+					dir = parent
+					break
+				end
 			end
 		end
 	end
