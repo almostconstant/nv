@@ -122,6 +122,7 @@ return function(r, s, other, nonterminal, api, view, until_true, check, get, clo
 		assert(not err.message:find("press") and not vim.inspect(err):find("private"))
 		vim.system = system
 	end
+	inject("if type%(info%)", "info.block.creator_name = nil", "protocol", false)
 	-- Force a real validation error, then corrupt a press acknowledgement before release.
 	inject(dispatch, 'p.event.type = "invalid"', "invalid_argument", false)
 	inject('if p.event and', 'value = {unexpected=true}', "protocol", true)

@@ -46,6 +46,15 @@ local function string_arg(s)
 	return vim.fn.list2str(chars, true) == s
 end
 
+-- The Rex Lua helper can encode empty lists as {}.
+local function is_list(value)
+	return type(value) == "table" and (next(value) == nil or vim.islist(value))
+end
+
+local function nonempty(s)
+	return type(s) == "string" and s ~= ""
+end
+
 local function positive(n)
 	return type(n) == "number" and n > 0 and n % 1 == 0
 end
@@ -65,9 +74,12 @@ end
 function Server:sessions()
 	local data, err = call(self, "sessions", nil, "session.list")
 	if not data then return nil, err end
-	if type(data.sessions) ~= "table" then return fail("sessions", "protocol") end
+	if not is_list(data.sessions) then return fail("sessions", "protocol") end
 	local items = {}
 	for _, s in ipairs(data.sessions) do
+		if type(s) ~= "table" or not nonempty(s.session_id) or (s.label ~= nil and type(s.label) ~= "string") then
+			return fail("sessions", "protocol")
+		end
 		table.insert(items, { ref = ref(self, "session", s.session_id), label = s.label })
 	end
 	return items
@@ -132,9 +144,13 @@ function Server:blocks(session)
 	if not valid(self, session, "session") then return fail("blocks", "invalid_argument") end
 	local data, err = call(self, "blocks", session, "session.list_blocks", { session_id = session.id })
 	if not data then return nil, err end
-	if type(data.blocks) ~= "table" then return fail("blocks", "protocol", session) end
+	if not is_list(data.blocks) then return fail("blocks", "protocol", session) end
 	local items = {}
 	for _, b in ipairs(data.blocks) do
+		if type(b) ~= "table" or not nonempty(b.block_id) or not nonempty(b.creator_name)
+			or (b.window_id ~= nil and not nonempty(b.window_id)) or (b.label ~= nil and type(b.label) ~= "string") then
+			return fail("blocks", "protocol", session)
+		end
 		table.insert(items, { ref = ref(self, "block", b.block_id, session), label = b.label,
 			creator = b.creator_name, flavor = b.flavor, window = ref(self, "window", b.window_id, session) })
 	end

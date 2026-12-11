@@ -21,6 +21,23 @@ return function(r, s, other, api)
 	print("Mini Pick", source)
 	pick.setup()
 	rejected("not_found")
+	local original = vim.system
+	for _, reply in ipairs({
+		{ sessions = { {} } },
+		{ blocks = { { window_id = "window:1", creator_name = "com.superlogical.terminal" } } },
+		{ blocks = { { block_id = "block:1" } } },
+		{ blocks = { false } },
+	}) do
+		vim.system = function(cmd, opts, cb)
+			if reply.blocks and vim.json.decode(opts.stdin).method == "session.list" then
+				return original(cmd, opts, cb)
+			end
+			vim.schedule(function() cb({ code = 0, signal = 0, stdout = vim.json.encode({ value = reply }) }) end)
+		end
+		rejected("protocol", { session = s })
+		assert(not pick.is_picker_active())
+	end
+	vim.system = original
 	local file = vim.env.HOME .. "/private"
 	vim.fn.writefile({ "file contents" }, file)
 	local function spawn(session)

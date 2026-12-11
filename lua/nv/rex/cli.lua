@@ -48,7 +48,8 @@ end
 local deliver = attached .. [[
 local info, err = rex.call("session.describe_block", {session_id=p.session_id, block_id=p.block_id})
 if err then emit({error=code(err)}) return end
-if type(info) ~= "table" or type(info.block) ~= "table" or info.block.block_id ~= p.block_id then
+if type(info) ~= "table" or type(info.block) ~= "table" or info.block.block_id ~= p.block_id
+	or type(info.block.creator_name) ~= "string" or info.block.creator_name == "" then
 	emit({error="protocol"}) return
 end
 if info.block.creator_name ~= "com.superlogical.terminal" then emit({error="not_supported"}) return end
