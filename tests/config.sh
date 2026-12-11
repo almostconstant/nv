@@ -23,7 +23,7 @@ unset MONARCH_REALM_ROOT
 # An empty XDG tree has no Norwegian dictionary; a headless test cannot answer its download prompt.
 NVIM_APPNAME=nv "$launcher" --headless -i NONE --cmd 'set eventignore+=SpellFileMissing' \
   '+lua if vim.v.errmsg ~= "" then print(vim.v.errmsg); vim.cmd.cquit(1) end' \
-  '+lua for _, name in ipairs({ "statusline", "files", "tabline", "batteries", "editing", "native", "runtime", "markdown", "formatters", "tasks", "realm", "terminal", "remote" }) do
+  '+lua for _, name in ipairs({ "statusline", "files", "tabline", "batteries", "editing", "native", "runtime", "markdown", "formatters", "tasks", "realm", "remote" }) do
     if name ~= "formatters" or vim.env.NV_TEST_FORMATTERS == "1" then
       local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/" .. name .. ".lua")
       if not ok or vim.v.errmsg ~= "" then print(err or vim.v.errmsg); vim.cmd.cquit(1) end

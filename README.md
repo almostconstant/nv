@@ -164,15 +164,9 @@ users should update or remove the package through Home Manager instead.
   directory opens (`:edit .` or `nv .`). Netrw remains loaded for remote URLs,
   such as `:edit scp://user@host//absolute/path/file`, and its `:Explore` command
   remains available.
-- In Rex, `Space ts` runs `:Shell scratch` (a fresh shell) and `Space tt` runs
-  `:Shell companion` (one reusable shell per editor tab). Neither needs a realm.
-  New shells start in the tab’s cwd if set, otherwise in the effective cwd.
-  Returning to a companion leaves its cwd and process alone. To start over, type
-  `exit` in it, then press `Space tt`. Closing the editor tab unpairs the shell
-  without killing it.
 - `:Task cargo test` runs an explicit command in a fresh Rex or local Kitty pane
   beside the editor. It keeps focus in the editor and leaves output and exit
-  status in the pane. It uses the same cwd as a new shell, not the companion.
+  status in the pane. It uses the tab’s cwd if set, otherwise the effective cwd.
   Arguments are literal: escape a space as `\ `; pipes and globs aren't shell syntax here.
 - `:Just check` runs a recipe from the justfile found by `just` in that cwd or
   its parents. `:Just` runs the default recipe. To choose another file once,
