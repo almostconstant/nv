@@ -106,8 +106,12 @@ users should update or remove the package through Home Manager instead.
   prefixes such as `g`, `z`, and `<C-w>`. Hints match Mini Files' soft background,
   muted borders, and lavender accents; standard floating windows share that
   background too.
-- Mini Notify displays notifications and LSP progress with the same soft panel
-  styling, retaining severity colors. `<leader>fn` opens notification history.
+- Experimental UI2 handles the command line and built-in messages. Use
+  `:messages` for its pager. Mini Notify still handles notifications and LSP
+  progress; `<leader>fn` opens its separate history.
+- In a terminal with Kitty graphics, try `:Image docs/assets/markdown-shapes.png`
+  from the checkout. This uses Neovim's experimental PNG display API for local
+  files up to 4 MiB. Run `:Image` without a path or leave the buffer to clear it.
 - Persistent undo keeps edit history across restarts in nv's isolated state
   directory. Native `u`, `<C-r>`, `:earlier`, and `:later` navigate history.
 - Mini Surround adds (`sa`), deletes (`sd`), and replaces (`sr`) surroundings;
