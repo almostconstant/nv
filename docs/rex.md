@@ -46,8 +46,8 @@ Calls return a value or `nil, err`. A successful list can be empty. See
   `err.candidates` containing the matching list entries.
 - `r:inherited_block()` resolves the editor process's `REX_BLOCK` in its
   observed session. A missing or dead hint gives `no_inherited_block`.
-  After `:Remote`, a UI can display a different block or server. This hint
-  cannot identify the pane someone is using.
+  This hint identifies the original block, not necessarily the pane
+  displaying the editor now.
 
 Refs expose `kind` and full `id`. Window and block refs also expose a
 `session` ref. Keep them read-only and use Lua `==` within one handle.

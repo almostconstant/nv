@@ -43,10 +43,6 @@ cwd adoption beneath a buffer-local `:bcd`.
 Audit new native defaults against config mappings at every runtime upgrade; see
 the [0.13 conflicts](docs/configuration.md#native-013-key-conflicts).
 
-For offline named remote editor checks, run `bash tests/remote.sh /path/to/nvim`
-with Neovim 0.13. It loads only the remote plugin in temporary XDG directories
-and uses a local fake SSH executable; it does not download plugins or contact a VM.
-
 An alternate Neovim or launcher can be passed to the test scripts. Report
 platforms actually tested; a Linux pass is not macOS verification.
 

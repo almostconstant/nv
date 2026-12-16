@@ -7,6 +7,12 @@
 - Native floating windows now share Catppuccin borders and titles with Mini.
   Switching colorschemes no longer leaves Catppuccin styling on floats and bars.
 
+### Removed
+
+- Removed `:Remote`, `:RemoteCancel`, `:RemoteLog`, and the example systemd
+  unit. nv no longer reads `nv-remotes.json`. Existing services and presets
+  are left in place.
+
 ## 2026-12-16
 
 ### Added

@@ -1,4 +1,4 @@
--- Remote editors start headless and acquire their first UI later.
+-- Keep headless output intact until a UI attaches.
 vim.api.nvim_create_autocmd("UIEnter", {
   once = true,
   callback = function()
