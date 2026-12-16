@@ -10,6 +10,7 @@ end
 
 set({ "n", "x" }, "<Space>", "<Nop>", { desc = "Disable Space default", silent = true })
 set("n", "<Esc>", "<Cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+set("n", "-", "<Plug>(nvim-dir-up)", { desc = "Open parent directory" })
 
 set("n", "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 set("n", "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })

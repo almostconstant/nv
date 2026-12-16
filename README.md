@@ -155,8 +155,10 @@ users should update or remove the package through Home Manager instead.
   Use `L` to open a file and close the explorer, `q` to close, and `g?` for help. Edit entries to rename,
   create, or remove files; `=` previews pending operations for confirmation.
   Removed files go to Mini Files' trash under Neovim's data directory instead
-  of being permanently deleted. Mini Files is also the default for local
-  directory opens (`:edit .` or `nv .`). Netrw remains loaded for remote URLs,
+  of being permanently deleted.
+- `-` opens the parent directory in Neovim's native directory buffer.
+  `:edit .` and `nv .` open the working directory there. Use `<leader>e`
+  for Mini Files instead. Netrw remains loaded for remote URLs,
   such as `:edit scp://user@host//absolute/path/file`, and its `:Explore` command
   remains available.
 - Mini Diff marks changes against the Git index. `]h` and `[h` navigate hunks.
