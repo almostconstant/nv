@@ -5,15 +5,26 @@
 
 assert builtins.match "0[.]13[.][0-9]+" pkgs.neovim.version != null;
 
+let
+  ts = pkgs.vimPlugins.nvim-treesitter;
+  languages = [
+    "bash" "c" "css" "dockerfile" "go" "html" "javascript" "json" "lua"
+    "markdown" "markdown_inline" "nix" "perl" "python" "rust" "sql"
+    "terraform" "toml" "tsx" "typescript" "yaml"
+  ];
+  treesitter = pkgs.symlinkJoin {
+    name = "nv-treesitter";
+    # Include inherited queries such as ecma, jsx, html_tags and hcl.
+    paths = pkgs.lib.unique (pkgs.lib.concatMap (lang:
+      [ ts.parsers.${lang} ts.queries.${lang} ] ++ (ts.queries.${lang}.dependencies or [])
+    ) languages);
+  };
+in
 pkgs.writeShellApplication {
   name = "nv";
   runtimeInputs = with pkgs; [
     neovim
     git
-    curl
-    gnutar
-    tree-sitter
-    stdenv.cc
     bash-language-server
     basedpyright
     clang-tools
@@ -32,6 +43,6 @@ pkgs.writeShellApplication {
   ];
   text = ''
     export NVIM_APPNAME=nv
-    exec nvim "$@"
+    exec nvim --cmd "set runtimepath^=${treesitter}" "$@"
   '';
 }

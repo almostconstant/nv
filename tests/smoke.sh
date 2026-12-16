@@ -16,4 +16,5 @@ NVIM_APPNAME=nvim "$launcher" --headless -u NONE -i NONE "$tmp/file with spaces.
   '+lua local v = vim.version(); if v.major ~= 0 or v.minor ~= 13 or v.prerelease or vim.env.NVIM_APPNAME ~= "nv" then print("Expected the stable nv 0.13 launcher"); vim.cmd.cquit(1) end' \
   +qa
 
+"$launcher" -u NONE -i NONE -l "$repo/tests/parsers.lua" "$repo"
 echo "nv smoke check passed"

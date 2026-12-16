@@ -24,9 +24,9 @@ if [[ ! -L "$config" ]]; then
   ln -s "$repo" "$config"
 fi
 
-printf '[4/5] Installing Tree-sitter parsers...\n' >&2
+printf '[4/5] Checking pinned plugins...\n' >&2
 "$package/bin/nv" --headless -i NONE \
-  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/scripts/install-parsers.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
+  '+lua local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/scripts/check-plugins.lua"); if not ok then print(err); vim.cmd.cquit(1) end' \
   +qa
 
 printf '[5/5] Installing into Nix profile...\n' >&2

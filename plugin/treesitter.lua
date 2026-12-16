@@ -1,7 +1,8 @@
-local treesitter = require("nv.treesitter")
-require("nvim-treesitter").setup({
-  install_dir = vim.fn.stdpath("data") .. "/site",
-})
+vim.treesitter.language.register("bash", "sh")
+vim.treesitter.language.register("javascript", "javascriptreact")
+vim.treesitter.language.register("json", "jsonc")
+vim.treesitter.language.register("terraform", "terraform-vars")
+vim.treesitter.language.register("tsx", "typescriptreact")
 
 local group = vim.api.nvim_create_augroup("nv.treesitter", { clear = true })
 
@@ -23,7 +24,12 @@ end
 
 vim.api.nvim_create_autocmd("FileType", {
   group = group,
-  pattern = treesitter.filetypes,
+  pattern = {
+    "c", "css", "dockerfile", "go", "html", "javascript", "javascriptreact",
+    "json", "jsonc", "lua", "markdown", "nix", "perl", "python", "rust",
+    "sh", "sql", "terraform", "toml", "terraform-vars", "typescript",
+    "typescriptreact", "yaml",
+  },
   desc = "Enable Tree-sitter highlighting",
   callback = enable_treesitter,
 })

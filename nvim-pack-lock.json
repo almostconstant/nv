@@ -14,10 +14,6 @@
       "rev": "4648fd8ba5c678d7e2db75ae44ffac269bb589d8",
       "src": "https://github.com/neovim/nvim-lspconfig",
       "version": "'v2.13.0'"
-    },
-    "nvim-treesitter": {
-      "rev": "a7250f678e38943f12cd72c6d962ad564626c0aa",
-      "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     }
   }
 }
