@@ -1,5 +1,22 @@
 -- Run through tests/config.sh with the full plugin configuration loaded.
 local function check()
+	local surface = vim.o.background == "light" and 0xe6e9ef or 0x313244
+	for _, group in ipairs({ "NormalFloat", "FloatBorder", "FloatTitle", "NvFloatAttention" }) do
+		assert(vim.api.nvim_get_hl(0, { name = group, link = false }).bg == surface, group .. " uses float background")
+	end
+	local row = vim.api.nvim_get_hl(0, { name = "NvFloatCursorLine" })
+	assert(row.bg and row.bg ~= surface, "Keep cursor row distinct")
+	for target, groups in pairs({
+		NormalFloat = { "MiniFilesNormal", "MiniFilesTitle", "MiniPickNormal", "MiniClueDescSingle" },
+		FloatBorder = { "MiniFilesBorder", "MiniPickBorder", "MiniClueBorder", "MiniClueSeparator" },
+		FloatTitle = { "MiniFilesTitleFocused", "MiniPickBorderText", "MiniPickPrompt", "MiniClueTitle", "MiniClueDescGroup", "MiniClueNextKey" },
+		NvFloatAttention = { "MiniFilesBorderModified", "MiniPickBorderBusy", "MiniClueNextKeyWithPostkeys" },
+		NvFloatCursorLine = { "MiniFilesCursorLine", "MiniPickMatchCurrent", "MiniPickPreviewLine" },
+	}) do
+		for _, group in ipairs(groups) do
+			assert(vim.api.nvim_get_hl(0, { name = group }).link == target, group .. " must link to " .. target)
+		end
+	end
 	for _, group in ipairs({ "StatusLine", "StatusLineNC" }) do
 		local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
 		assert(hl.fg and not hl.bg and not hl.reverse, group .. " must have text but no background")
@@ -27,6 +44,10 @@ assert(vim.api.nvim_eval_statusline(vim.o.winbar, { winid = 0, maxwidth = 240 })
 check()
 for _, background in ipairs({ "light", "dark" }) do
 	vim.o.background = background
+	check()
+	vim.cmd.colorscheme("default")
+	assert(vim.api.nvim_get_hl(0, { name = "StatusLine", link = false }).bg, "Restore default statusline background")
+	assert(vim.api.nvim_get_hl(0, { name = "MiniPickPrompt" }).link ~= "FloatTitle", "Restore Mini's default prompt")
 	vim.cmd.colorscheme("catppuccin")
 	check()
 end

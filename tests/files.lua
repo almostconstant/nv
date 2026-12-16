@@ -1,35 +1,6 @@
 -- Run through tests/config.sh with the full plugin configuration loaded.
 local files = require("mini.files")
 local pick = require("mini.pick")
-for _, background in ipairs({ "light", "dark" }) do
-  vim.o.background = background
-  vim.cmd.colorscheme("catppuccin")
-  local expected = background == "light" and 0xe6e9ef or 0x313244
-  for _, group in ipairs({ "MiniFilesNormal", "MiniFilesBorder", "MiniFilesBorderModified", "MiniFilesTitle", "MiniFilesTitleFocused" }) do
-    assert(vim.api.nvim_get_hl(0, { name = group, link = false }).bg == expected, group .. " keeps soft background after theme reload")
-  end
-  assert(vim.api.nvim_get_hl(0, { name = "MiniFilesCursorLine", link = false }).bg ~= expected, "Keep cursor row distinct")
-  for group, target in pairs({
-    NormalFloat = "MiniFilesNormal",
-    MiniClueBorder = "MiniFilesBorder",
-    MiniClueDescGroup = "MiniFilesTitleFocused",
-    MiniClueDescSingle = "MiniFilesNormal",
-    MiniClueNextKey = "MiniFilesTitleFocused",
-    MiniClueNextKeyWithPostkeys = "MiniFilesBorderModified",
-    MiniClueSeparator = "MiniFilesBorder",
-    MiniClueTitle = "MiniFilesTitleFocused",
-    MiniPickNormal = "MiniFilesNormal",
-    MiniPickBorder = "MiniFilesBorder",
-    MiniPickBorderBusy = "MiniFilesBorderModified",
-    MiniPickBorderText = "MiniFilesTitleFocused",
-    MiniPickPrompt = "MiniFilesTitleFocused",
-    MiniPickMatchCurrent = "MiniFilesCursorLine",
-    MiniPickPreviewLine = "MiniFilesCursorLine",
-  }) do
-    assert(vim.deep_equal(vim.api.nvim_get_hl(0, { name = group, link = false }), vim.api.nvim_get_hl(0, { name = target, link = false })), group .. " matches explorer styling")
-  end
-end
-
 local deep = vim.fn.maparg("<Space>fF", "n", false, true).callback
 assert(type(deep) == "function", "Deep file mapping must exist")
 local cli, command = pick.builtin.cli
