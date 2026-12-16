@@ -1,5 +1,6 @@
 -- Exercise our callbacks without starting external language servers.
 local get_client = vim.lsp.get_client_by_id
+local enable_completion = vim.lsp.completion.enable
 local highlight, clear = vim.lsp.buf.document_highlight, vim.lsp.buf.clear_references
 local hl_op = vim.hl.hl_op
 local first, second = vim.api.nvim_create_buf(false, true), vim.api.nvim_create_buf(false, true)
@@ -10,10 +11,15 @@ end
 local ok, err = xpcall(function()
   vim.lsp.get_client_by_id = function(id)
     assert(id == 12345)
-    return { supports_method = function(_, method)
+    return { id = id, supports_method = function(_, method)
+      if method == "textDocument/completion" then return true end
       assert(method == "textDocument/documentHighlight")
       return true
     end }
+  end
+  vim.lsp.completion.enable = function(enable, id, buf, opts)
+    assert(enable and id == 12345 and opts.autotrigger)
+    hits.completion = buf
   end
   vim.lsp.buf.document_highlight = function() hits.highlight = hits.highlight + 1 end
   vim.lsp.buf.clear_references = function() hits.clear = hits.clear + 1 end
@@ -22,6 +28,7 @@ local ok, err = xpcall(function()
     vim.api.nvim_exec_autocmds("LspAttach", { group = "nv.lsp_attach", buf = buf, data = { client_id = 12345 } })
   end
   attach(first)
+  assert(hits.completion == first, "Enable completion in the attached buffer")
   local count = #refs(first)
   assert(count == 4, "Install hold/move handlers for both modes")
   attach(first)
@@ -38,6 +45,7 @@ local ok, err = xpcall(function()
   assert(hits.yank == 1, "TextYankPost calls tagged vim.hl.hl_op")
 end, debug.traceback)
 vim.lsp.get_client_by_id = get_client
+vim.lsp.completion.enable = enable_completion
 vim.lsp.buf.document_highlight, vim.lsp.buf.clear_references = highlight, clear
 vim.hl.hl_op = hl_op
 vim.api.nvim_buf_delete(first, { force = true })

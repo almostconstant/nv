@@ -11,7 +11,6 @@ pkgs.writeShellApplication {
     neovim
     git
     curl
-    imagemagick
     gnutar
     tree-sitter
     stdenv.cc
@@ -20,7 +19,6 @@ pkgs.writeShellApplication {
     clang-tools
     dockerfile-language-server
     gopls
-    hadolint
     terraform-ls
     yaml-language-server
     vscode-langservers-extracted
@@ -28,17 +26,9 @@ pkgs.writeShellApplication {
     lua-language-server
     marksman
     nixd
-    nixfmt
-    prettier
-    shfmt
-    stylua
-    taplo
     ripgrep
     ruff
-    shellcheck
-    sqlfluff
     sqls
-    tflint
   ];
   text = ''
     export NVIM_APPNAME=nv

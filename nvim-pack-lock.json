@@ -1,38 +1,14 @@
 {
   "plugins": {
-    "blink.cmp": {
-      "rev": "78336bc89ee5365633bcf754d93df01678b5c08f",
-      "src": "https://github.com/Saghen/blink.cmp",
-      "version": "'v1.10.2'"
-    },
-    "conform.nvim": {
-      "rev": "3543d000dafbc41cc7761d860cfdb24e82154f75",
-      "src": "https://github.com/stevearc/conform.nvim",
-      "version": "'v9.1.0'"
-    },
-    "gitsigns.nvim": {
-      "rev": "a462f416e2ce4744531c6256252dee99a7d34a83",
-      "src": "https://github.com/lewis6991/gitsigns.nvim",
-      "version": "'v2.1.0'"
-    },
     "live-preview.nvim": {
       "rev": "a6307fa340ed7c0d96f5c567afc8c991aad94ce0",
       "src": "https://github.com/brianhuster/live-preview.nvim",
       "version": "'v0.9.7'"
     },
-    "markview.nvim": {
-      "rev": "49d2cf7ced872db74083a144ded1f94fe224d09a",
-      "src": "https://github.com/OXY2DEV/markview.nvim",
-      "version": "'v29.0.0'"
-    },
     "mini.nvim": {
       "rev": "1345d191bb3da9c7b0e977f4387c5761f9bff68d",
       "src": "https://github.com/echasnovski/mini.nvim",
       "version": "'v0.18.0'"
-    },
-    "nvim-lint": {
-      "rev": "6bf29b9dbdad60b38b489b23309c22ba6d4c915a",
-      "src": "https://github.com/mfussenegger/nvim-lint"
     },
     "nvim-lspconfig": {
       "rev": "4648fd8ba5c678d7e2db75ae44ffac269bb589d8",
@@ -42,20 +18,6 @@
     "nvim-treesitter": {
       "rev": "a7250f678e38943f12cd72c6d962ad564626c0aa",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
-    },
-    "nvim-treesitter-context": {
-      "rev": "ed1cf48d5af252248c55f50b9427e8ce883a2c6b",
-      "src": "https://github.com/nvim-treesitter/nvim-treesitter-context",
-      "version": "'v1.0.0'"
-    },
-    "nvim-treesitter-textobjects": {
-      "rev": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",
-      "src": "https://github.com/nvim-treesitter/nvim-treesitter-textobjects"
-    },
-    "snacks.nvim": {
-      "rev": "e620d0144be6c3fba16026e94a98d4a56d56f1d1",
-      "src": "https://github.com/folke/snacks.nvim",
-      "version": "'v2.32.0'"
     }
   }
 }

@@ -30,7 +30,6 @@ local function rendered()
 	return vim.api.nvim_eval_statusline(MiniStatusline.config.content.active(), { maxwidth = 240 }).str
 end
 
-assert(require("treesitter-context").config.enable, "Enable sticky Tree-sitter context")
 assert(not rendered():find(require("mini.icons").get("filetype", "lua"), 1, true), "No filetype icon when unset")
 vim.cmd("noautocmd setlocal filetype=lua")
 vim.api.nvim_buf_set_name(0, vim.fn.getcwd() .. "/lua/nv/tabline.lua")

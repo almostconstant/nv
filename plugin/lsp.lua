@@ -1,6 +1,4 @@
-vim.lsp.config("*", {
-  capabilities = require("blink.cmp").get_lsp_capabilities(),
-})
+vim.keymap.set("n", "<leader>cf", vim.lsp.buf.format, { desc = "Format buffer with LSP" })
 
 vim.lsp.config("lua_ls", {
   settings = {
@@ -18,6 +16,9 @@ local reference_group = vim.api.nvim_create_augroup("nv.lsp_references", { clear
 ---@param ev vim.api.keyset.create_autocmd.callback_args
 local function on_lsp_attach(ev)
   local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
+  if client:supports_method("textDocument/completion") then
+    vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+  end
   if client:supports_method("textDocument/documentHighlight") then
     vim.api.nvim_clear_autocmds({ group = reference_group, buf = ev.buf })
     vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {

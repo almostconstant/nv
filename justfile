@@ -20,7 +20,7 @@ test-launcher: build
 
 # Run every check before release.
 test-full: check test-launcher
-    NV_TEST_FORMATTERS=1 bash tests/config.sh ./result/bin/nv
+    bash tests/config.sh ./result/bin/nv
 
 # Build, check, link the config, and install into the Nix user profile.
 install:
