@@ -158,9 +158,7 @@ users should update or remove the package through Home Manager instead.
   of being permanently deleted.
 - `-` opens the parent directory in Neovim's native directory buffer.
   `:edit .` and `nv .` open the working directory there. Use `<leader>e`
-  for Mini Files instead. Netrw remains loaded for remote URLs,
-  such as `:edit scp://user@host//absolute/path/file`, and its `:Explore` command
-  remains available.
+  for Mini Files instead. Netrw is disabled, including `:Explore` and `scp://` editing.
 - Mini Diff marks changes against the Git index. `]h` and `[h` navigate hunks.
   `<leader>gp` toggles the buffer's inline diff overlay, including unsaved edits.
   `<leader>gd` shows the saved file's unstaged diff. `<leader>gq` lists hunks

@@ -6,6 +6,4 @@ vim.pack.add({
   { src = "https://github.com/echasnovski/mini.nvim", version = "v0.18.0" },
 })
 
-vim.g.netrw_banner = 0
-vim.g.netrw_browse_split = 0
-vim.g.netrw_liststyle = 3
+vim.g.loaded_netrwPlugin = 1

@@ -43,12 +43,8 @@ pick.builtin.cli = cli
 local open = vim.fn.maparg("<Space>e", "n", false, true).callback
 assert(type(open) == "function", "Explorer mapping must use Mini Files")
 assert(not files.config.windows.preview, "Start with previews disabled")
-local remote_handlers = vim.api.nvim_get_autocmds({ group = "Network", event = "BufReadCmd" })
-assert(vim.iter(remote_handlers):any(function(handler)
-  return handler.pattern == "scp://*"
-end), "Keep netrw remote reads registered")
 assert(not files.config.options.permanent_delete, "Use recoverable trash")
-assert(vim.fn.exists(":Explore") == 2, "Keep native explorer command")
+assert(vim.fn.exists(":Explore") == 0, "Keep netrw disabled")
 
 vim.cmd.enew({ bang = true })
 open()
