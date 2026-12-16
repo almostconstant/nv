@@ -107,8 +107,7 @@ users should update or remove the package through Home Manager instead.
   muted borders, and lavender accents; standard floating windows share that
   background too.
 - Experimental UI2 handles the command line and built-in messages. Use
-  `:messages` for its pager. Mini Notify still handles notifications and LSP
-  progress; `<leader>fn` opens its separate history.
+  `:messages` for message and notification history.
 - In a terminal with Kitty graphics, try `:Image docs/assets/markdown-shapes.png`
   from the checkout. This uses Neovim's experimental PNG display API for local
   files up to 4 MiB. Run `:Image` without a path or leave the buffer to clear it.
@@ -130,15 +129,8 @@ users should update or remove the package through Home Manager instead.
   columns by default; bundled filetype rules keep formats such as Python,
   Markdown, and YAML on their recommended space-based settings.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
-- A transparent statusline uses soft mode-colored text and shows Git state,
-  diagnostics, relative filename, filetype, line/total lines, column, percentage,
-  and search count. `REC @q` appears beside the mode while recording a macro.
-  The right side shows encoding (falling back to Neovim's encoding when unset),
-  then the bracketed filetype icon and name, both on a transparent background.
-  Indentation sits in a muted box, followed by a lavender cursor-position box. Indentation shows
-  `␣` with effective space indentation width or `⇥` with tab display width, using
-  current buffer settings. The command-line row stays
-  visible. A top winbar shows the relative file path.
+- Neovim's native statusline has a transparent background. The command-line row
+  stays visible. A top winbar shows the relative file path.
   The tabline shows Neovim tabpages, not individual buffers, and stays
   hidden with only one tab. Clickable labels show the focused window's filetype
   icon, filename, and `+` when modified. It uses muted inactive tabs, a lavender

@@ -7,16 +7,6 @@ for _, name in ipairs({ "Shell", "Task", "Just" }) do
   assert(not commands[name], "Do not register :" .. name)
 end
 assert(vim.fn.maparg("<Space>ts", "n") == "" and vim.fn.maparg("<Space>tt", "n") == "", "Leave former shell keys unassigned")
-local notify = require("mini.notify")
-assert(notify.config.window.winblend == 0, "Match explorer background without additional blending")
-assert(vim.fn.maparg("<Space>fn", "n", false, true).callback == notify.show_history, "Expose notification history")
-vim.notify("nv notification check", vim.log.levels.WARN)
-assert(vim.wait(1000, function()
-  return vim.iter(notify.get_all()):any(function(item)
-    return item.msg == "nv notification check" and item.hl_group == "DiagnosticWarn"
-  end)
-end), "Route notifications through Mini Notify and retain warning styling")
-notify.clear()
 assert(MiniAlign and MiniSurround and MiniMove and MiniSplitjoin and MiniClue, "Load editing modules")
 assert(vim.fn.maparg("gA", "x") ~= "", "Map alignment preview")
 assert(vim.iter(MiniClue.config.triggers):any(function(trigger) return trigger.keys == "<LocalLeader>" end), "Clue local leader")
