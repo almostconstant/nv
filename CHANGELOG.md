@@ -1,0 +1,36 @@
+# Changelog
+
+## Unreleased
+
+## 2026-12-16
+
+### Added
+
+- Press `-` to browse the current file's parent directory. `:edit .` and
+  `nv .` open the working directory in Neovim's native directory browser.
+  `<leader>e` still opens Mini Files.
+- Use `:Image path/to/file.png` to display a local PNG up to 4 MiB in a
+  terminal with Kitty graphics support. Run `:Image` without a path to clear it.
+
+### Changed
+
+- Reduced the plugin list from 12 to 2: `mini.nvim` and `nvim-lspconfig`.
+  Nix now supplies all 21 Tree-sitter parsers and their queries. Rebuild the
+  launcher to update them instead of running `:TSUpdate`.
+- Switched to Neovim's experimental UI2 for messages and the command line,
+  and to the native statusline. Use `:messages` instead of `<leader>fn`.
+- Replaced Blink with native LSP completion. Use `<C-x><C-o>` for manual
+  completion and `<C-x><C-f>` for filenames.
+- Replaced Gitsigns with Mini Diff and Mini Git. `<leader>gp` toggles an inline
+  overlay. `<leader>gq` lists hunks in enabled buffers, not the whole repository.
+- `<leader>cf` now requires an attached language server that supports formatting.
+
+### Removed
+
+- Standalone formatting through Conform and linting on save through nvim-lint.
+  Language-server diagnostics remain available.
+- Sticky Tree-sitter context and named syntax text objects. Use Visual `an`
+  and `in` to select syntax nodes.
+- Markdown rendering, inline images, Zen mode, and browser preview. Markdown
+  source still supports wrapping, spelling, and checkbox toggling.
+- Netrw's `:Explore` and `scp://` editing. `:Remote` is unchanged.

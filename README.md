@@ -215,6 +215,7 @@ Try the [Markdown showcase](docs/markdown-showcase.md) to check wrapping, links,
 
 ## Documentation
 
+- [Changelog](CHANGELOG.md) — user-visible changes by deployment date.
 - [Named remote editors](docs/remote.md) — start or resume a VM-owned editor in the background with `:Remote`, cancel pending setup with `:RemoteCancel`, or diagnose a failure with `:RemoteLog`.
 - [Realm navigation](docs/realm-navigation.md) — scoped winbar, directory browsing, and README quickfix export.
 - [Rex Lua API](docs/rex.md) — select exact targets, inspect state, launch terminals and subscribe to changes.

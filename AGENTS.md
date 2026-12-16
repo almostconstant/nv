@@ -9,3 +9,9 @@ At each plugin or Neovim upgrade, recheck every commit-only pin for a stable
 release. When a compatible release is available, select its tag in `init.lua`,
 regenerate the lockfile with `vim.pack`,
 and run the [plugin checks](CONTRIBUTING.md#checks) before adopting it.
+
+# Changelog
+
+Record user-visible changes under [Unreleased](CHANGELOG.md#unreleased).
+After deployment, move the shipped entries under the deployment date
+(`YYYY-MM-DD`), newest first. Keep the Unreleased heading.
