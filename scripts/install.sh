@@ -31,11 +31,12 @@ printf '[4/5] Checking pinned plugins...\n' >&2
 
 printf '[5/5] Installing into Nix profile...\n' >&2
 # Nix 2.28 has install; newer versions call it add.
-if nix --extra-experimental-features nix-command profile add --help >/dev/null 2>&1; then
+# Reading the existing profile can require flakes even when nv is a store path.
+if nix --extra-experimental-features 'nix-command flakes' profile add --help >/dev/null 2>&1; then
   action=add
 else
   action=install
 fi
-nix --extra-experimental-features nix-command profile remove --regex '^nv(-[0-9]+)?$'
-nix --extra-experimental-features nix-command profile "$action" "$package"
+nix --extra-experimental-features 'nix-command flakes' profile remove --regex '^nv(-[0-9]+)?$'
+nix --extra-experimental-features 'nix-command flakes' profile "$action" "$package"
 printf 'Installed nv. Ensure your Nix profile bin directory is on PATH, then run nv.\n'

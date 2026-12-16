@@ -34,10 +34,10 @@ initial evaluation and downloads can still take time. An existing link to this
 checkout is accepted; any other
 existing config path is refused without replacement.
 
-It detects `profile add` versus older `profile install` and passes the
-`nix-command` feature flag explicitly. No flakes, shell config changes, or global
-Nix settings are required. After a successful build and smoke check, it replaces
-an existing `nv` profile entry.
+The installer detects `profile add` versus older `profile install` and enables
+`nix-command` and `flakes` for its profile commands. This lets it read profiles
+with flake-based entries without requiring changes to your Nix settings. After
+a successful build and smoke check, it replaces an existing `nv` profile entry.
 
 ### Just tasks
 
@@ -91,7 +91,7 @@ from this checkout.
 To uninstall only the launcher:
 
 ```sh
-nix --extra-experimental-features nix-command profile remove nv
+nix --extra-experimental-features 'nix-command flakes' profile remove nv
 ```
 
 Removal leaves the checkout, config symlink, and editor data intact. Home Manager

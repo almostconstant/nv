@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The installer can update Nix profiles that already contain flake-based entries.
+
 ## 2026-12-17
 
 ### Changed
