@@ -27,8 +27,8 @@ nv path/to/file
 ```
 
 The installer builds pinned Neovim 0.13.0, runs an isolated launcher check, links
-`${XDG_CONFIG_HOME:-$HOME/.config}/nv` to this checkout, installs pinned
-Tree-sitter parsers, and adds the launcher to your Nix user profile. It prints
+`${XDG_CONFIG_HOME:-$HOME/.config}/nv` to this checkout, checks pinned
+plugins, and adds the launcher to your Nix user profile. It prints
 each stage and enables verbose Nix build output;
 initial evaluation and downloads can still take time. An existing link to this
 checkout is accepted; any other
@@ -82,8 +82,8 @@ bash scripts/install.sh
 
 If the installer reports a plugin revision mismatch, open `./result/bin/nv` with
 this checkout linked, run `:packupdate ++lockfile`, review the diff, and `:write`
-to apply the pinned revisions. Quit and rerun the installer to update the parsers.
-Fresh installs already use the lockfile.
+to apply the pinned revisions. Fresh installs already use the lockfile.
+Rebuild and reinstall the launcher to update Tree-sitter parsers and queries.
 
 The profile contains a specific store path, so `profile upgrade` cannot rebuild it
 from this checkout.
@@ -183,9 +183,8 @@ users should update or remove the package through Home Manager instead.
   dictionary on first use.
 - Tree-sitter highlighting covers Bash, C, CSS, Dockerfile, Go, HTML,
   JavaScript/TypeScript, JSON, Lua, Markdown, Nix, Perl, Python, Rust, SQL,
-  Terraform, TOML, TSX, and YAML. Nix supplies parser build tools;
-  `nvim-treesitter` owns parser versions and queries. Run `:TSUpdate` after
-  manually updating that plugin.
+  Terraform, TOML, TSX, and YAML. Nix supplies compiled parsers and matching
+  queries. They take precedence over older copies in the user data directory.
 - Tree-sitter folds start open with Nerd Font chevrons in an otherwise blank
   fold column. Closed folds keep the first line's syntax highlighting.
   Native `za`, `zc`, `zo`, `zM`, and `zR` mappings control them.

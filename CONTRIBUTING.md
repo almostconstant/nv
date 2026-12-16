@@ -31,6 +31,7 @@ nix-build nv.nix && bash tests/smoke.sh
 ```
 
 Use `bash tests/config.sh ./result/bin/nv` to test with the packaged editor.
+The launcher smoke test checks all packaged parsers and highlight queries.
 
 The default config suite must not require installed non-bundled Tree-sitter
 parsers. Use synthetic buffers with `noautocmd setlocal filetype=...` when
