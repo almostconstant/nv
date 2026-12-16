@@ -10,7 +10,7 @@ supplies Neovim and external tools; native `vim.pack` manages plugins.
 
 ## Status
 
-Editing tools, Blink completion, formatting, and language-server support are available.
+Editing tools, native LSP completion, formatting, and diagnostics are available.
 The 0.13 migration is tested on x86_64 Linux. macOS runtime validation is pending.
 
 ## Setup
@@ -134,9 +134,8 @@ users should update or remove the package through Home Manager instead.
   Indentation sits in a muted box, followed by a lavender cursor-position box. Indentation shows
   `␣` with effective space indentation width or `⇥` with tab display width, using
   current buffer settings. The command-line row stays
-  visible. A top winbar shows the relative file path, while Tree-sitter pins
-  enclosing classes and functions below it during long scrolls (`:TSContext toggle`
-  toggles the pinned context). The tabline shows Neovim tabpages, not individual buffers, and stays
+  visible. A top winbar shows the relative file path.
+  The tabline shows Neovim tabpages, not individual buffers, and stays
   hidden with only one tab. Clickable labels show the focused window's filetype
   icon, filename, and `+` when modified. It uses muted inactive tabs, a lavender
   active tab, and transparent empty space. Icons come from Mini Icons.
@@ -164,11 +163,11 @@ users should update or remove the package through Home Manager instead.
   directory opens (`:edit .` or `nv .`). Netrw remains loaded for remote URLs,
   such as `:edit scp://user@host//absolute/path/file`, and its `:Explore` command
   remains available.
-- Git signs mark added, changed, deleted, and untracked lines. `]h` and `[h`
-  move to the next and previous hunk; `<leader>gp` previews the current hunk,
-  `<leader>gd` diffs the current file, and `<leader>gq` lists repository hunks
-  in quickfix. Mini Git provides `:Git` for repository-aware Git commands such
-  as `:Git status`, `:Git log --oneline`, and `:Git commit`.
+- Mini Diff marks changes against the Git index. `]h` and `[h` navigate hunks.
+  `<leader>gp` toggles the buffer's inline diff overlay, including unsaved edits.
+  `<leader>gd` shows the saved file's unstaged diff. `<leader>gq` lists hunks
+  from Mini Diff-enabled buffers in quickfix. For the whole repository, use
+  Mini Git's `:Git diff` or `:Git status`.
 - Mini Pick finds files (`<leader>ff`), text (`<leader>fg`), buffers (`<leader>fb`),
   provinces (`<leader>fp`), help (`<leader>fh`), references (`<leader>fr`), document or workspace symbols
   (`<leader>fs` / `<leader>fS`), diagnostics (`<leader>fd`), and keymaps
@@ -178,9 +177,7 @@ users should update or remove the package through Home Manager instead.
   function/class descriptions in keymap search and clues.
   `<leader>f.` resumes the previous picker and query;
   `<leader>q` toggles the quickfix list.
-- Markdown renders through [Markview and Snacks Image](#markdown-rendering) in
-  the normal buffer. Local `\r` toggles Markview; `gx` remains Neovim's native
-  link opener.
+- Edit [Markdown](#markdown-rendering) as source and open links with native `gx`.
 - English and Norwegian Bokmål spell checking is enabled for plain text and
   off by default for Markdown; local `\s` toggles it. Neovim may offer to download the missing Bokmål
   dictionary on first use.
@@ -193,74 +190,40 @@ users should update or remove the package through Home Manager instead.
   fold column. Closed folds keep the first line's syntax highlighting.
   Native `za`, `zc`, `zo`, `zM`, and `zR` mappings control them.
   Without a Nerd Font, use `:set fillchars+=foldopen:▾,foldclose:▸`.
-- Tree-sitter text objects select functions (`af` / `if`), classes (`ac` / `ic`),
-  parameters (`aa` / `ia`), conditionals (`ai` / `ii`), loops (`aL` / `iL`),
-  and comments (`a/` / `i/`) where language queries support them. Native `al` /
-  `il` select all buffer lines / the current line without surrounding whitespace;
-  loop objects use capital `L`.
+- Use Visual `an` / `in` for Tree-sitter nodes and `]N` / `[N` to extend
+  the selection to siblings. Native `al` / `il` select all buffer lines /
+  the current line without surrounding whitespace.
   See the [0.13 key conflicts](docs/configuration.md#native-013-key-conflicts).
 - Diagnostics display inline when a language server or other provider is active.
-  ShellCheck, Hadolint, SQLFluff, and TFLint lint shell scripts, Dockerfiles, SQL,
-  and Terraform on save. Select SQLFluff's dialect per project in `.sqlfluff`
-  (for example, `[sqlfluff]` followed by `dialect = snowflake`).
 - LSP support covers Bash, C/C++, CSS, Dockerfile, Go, HTML, JSON, Lua, Markdown
   (Marksman), Nix (`nixd`), Python (Basedpyright plus Ruff linting), SQL,
   Terraform, JavaScript/TypeScript, and YAML. Nix supplies each server; `nvim-lspconfig`
   supplies pinned server definitions. Rust LSP is not enabled.
-- `<leader>cf` formats the current buffer through Conform, without saving it.
-  Formatting on save is not enabled. Nix supplies StyLua (Lua), nixfmt (Nix),
-  shfmt (shell), Ruff (Python), Taplo (TOML), and Prettier (JS/TS/JSX/TSX,
-  JSON/JSONC, YAML, HTML/CSS/SCSS/Less, Markdown/MDX). SQL uses the existing
-  SQLFluff with project configuration and dialect. Other filetypes fall back to
-  an attached LSP formatter when available. `:ConformInfo` shows formatter
-  availability and errors.
-- Blink completion combines LSP, path, snippet, and buffer suggestions. It
-  preselects without inserting; `<C-X><C-O>` opens the menu, `<C-N>` and `<C-P>`
-  select, and `<C-Y>` accepts. `<C-Space>` opens the menu or toggles
-  documentation. Signature help appears when available, while ghost text previews
-  suggestions after the menu closes.
+- `<leader>cf` requests formatting from attached LSP providers. No formatting on save.
+- Native LSP completion opens on server trigger characters. Use `<C-X><C-O>`
+  for manual omni completion, `<C-X><C-F>` for filenames, and `<C-Y>` to accept.
 - References to the symbol under the cursor highlight after a short pause when
   the attached language server supports document highlights.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
 
 ## Markdown rendering
 
-Markdown renders in the normal editor buffer and soft-wraps at word boundaries
-without changing file contents.
+Markdown source soft-wraps at word boundaries without changing file contents.
 
 | Action | Markdown-local key |
 | --- | --- |
-| Toggle Markview rendering | `\r` |
-| Toggle 80-column Zen view | `\z` |
 | Open browser preview | `\p` |
 | Stop browser preview | `\P` |
 | Toggle wrapping | `\w` |
 | Toggle spelling | `\s` |
 | Toggle checkbox on current line | `\x` |
 
-Headings have no background or Markview gutter signs; Setext underlines and
-horizontal rules stay source-sized. Bullets use `·`; checkboxes use muted `☐`
-and muted green `☑`.
-Code backgrounds use Markview's wrapping-compatible `simple` style. `\r`
-toggles Markview only; Snacks document images remain active.
-
-`\z` opens the same buffer in Snacks Zen's centered 80-column window. The whole
-view uses one opaque background, hiding the underlying duplicate. Cursor-scope
-dimming is disabled, so prose keeps uniform brightness. Snacks owns window
-cleanup and option restoration. Markview, images, edits, and source buffer remain
-shared.
-
-Snacks renders images inline in Kitty; Nix supplies ImageMagick. Run
-`:checkhealth snacks` if images do not appear. With tmux, Kitty graphics may
-require `set -g allow-passthrough on`. Terminal image placement still needs a
-visual check in Kitty; headless tests cannot verify pixels.
-
-Use browser preview for wide tables, Mermaid, and math. It starts on demand,
+Use browser preview for images, wide tables, Mermaid, and math. It starts on demand,
 binds to `127.0.0.1`, and serves from the document's directory. Preview trusted
 documents only. No Mermaid CLI or terminal math renderer is installed.
 
 Try [the Markdown showcase](docs/markdown-showcase.md). `after/plugin/markdown.lua`
-owns plugin setup and styling; `after/ftplugin/markdown.lua` owns Markdown-local
+owns preview setup; `after/ftplugin/markdown.lua` owns Markdown-local
 settings and keys.
 
 ## Documentation

@@ -67,9 +67,8 @@ multicursors. Use `@{register}` to play a macro or `@@` to repeat the last one p
 
 Native `al` selects all lines in the buffer, and `il` selects the current line
 without surrounding whitespace. Keep both unmapped in Visual and operator-pending
-modes. Tree-sitter around/inside loop objects move to `aL` / `iL`; other existing
-Tree-sitter textobjects are unchanged. `tests/native.lua` exercises native objects
-and real loop selection with the bundled Lua parser and plugin queries.
+modes. `tests/native.lua` exercises both objects. Use native Visual `an` / `in`
+for Tree-sitter selection.
 
 ## References
 

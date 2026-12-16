@@ -1,13 +1,9 @@
 # Markdown reading showcase
 
-Use this file to compare **Markview**, raw Markdown, **Snacks Image**, and the
-**browser preview**. Rendering differences are expected; this is a visual test,
-not a promise that every renderer supports every extension.
+Compare Markdown source in Neovim with the browser preview.
 
 | Action | Key |
 | :--- | :--- |
-| Toggle Markview rendering | `\r` |
-| Toggle 80-column Zen view | `\z` |
 | Open browser preview | `\p` |
 | Stop browser preview | `\P` |
 | Open link under cursor | `gx` |
@@ -42,7 +38,7 @@ Code containing a backtick: `` `quoted` ``. Code containing pipes: `a | b`.
 
 Unicode: æ ø å — café — 日本語 — λ → ∞. Emoji: 🌱 🐈 ✅.
 
-This is a long paragraph intended to soft-wrap at the normal window edge without inserting actual newlines. Use `\r` to compare Markview rendering with native source display, concealed link destinations, **bold phrases**, and inline code such as `vim.opt_local.wrap = true` while moving the cursor through the paragraph.
+This is a long paragraph intended to soft-wrap at the normal window edge without inserting actual newlines. Compare **bold phrases** and inline code such as `vim.opt_local.wrap = true` with the browser preview.
 
 This sentence has a soft
 line break in its source.
@@ -87,7 +83,7 @@ GitHub-style alerts below are extensions; styling may differ by renderer.
 > Useful context, not an error.
 
 > [!TIP]
-> Use `\r` to compare rendered and source views.
+> Use `\p` to compare rendered and source views.
 
 > [!IMPORTANT]
 > Local image should work without network access.
@@ -125,8 +121,7 @@ Narrow terminal windows may wrap or clip this table. Compare browser preview.
 
 | Component | Purpose | Example path or command | Notes |
 | :--- | :--- | :--- | :--- |
-| Markview | Render headings, lists, links, and tables | `after/ftplugin/markdown.lua` | Text remains editable while presentation changes |
-| Snacks Image | Show actual images using Kitty graphics | `docs/assets/markdown-shapes.png` | Scrolling and resizing should keep image placement sensible |
+| Neovim | Edit Markdown source | `after/ftplugin/markdown.lua` | Soft wrapping preserves line breaks |
 | Browser preview | Render complete documents and Mermaid diagrams | `:LivePreview start` | Browser is the fallback for large diagrams and wide tables |
 
 ## 6. Code blocks
@@ -228,8 +223,7 @@ Mermaid CLI is intentionally not included in nv.
 ```mermaid
 flowchart LR
     A[Open Markdown] --> B{Need richer view?}
-    B -->|Text and tables| C[Markview]
-    B -->|Images| D[Snacks Image]
+    B -->|Source| C[Neovim]
     B -->|Diagrams or wide tables| E[Browser preview]
 ```
 
@@ -279,22 +273,14 @@ $$
 \sum_{i=1}^{n} i = \frac{n(n+1)}{2}
 $$
 
-Browser preview supports math. Snacks math conversion is disabled in nv.
+Use the browser preview for math.
 
 ## 12. Visual check list
 
-- [ ] Headings and inline styles remain readable, without heading backgrounds or gutter signs.
-- [ ] Setext underlines and horizontal rules stay source-sized instead of spanning the window.
-- [ ] Bullets use `·`; checkboxes use muted `☐` and green `☑`; `\x` toggles this task.
+- [ ] `\x` toggles this task.
 - [ ] Markdown soft-wraps at the normal window edge.
-- [ ] `\z` opens a centered 80-column view with no visible duplicate behind it.
-- [ ] Code backgrounds remain readable while wrapping.
-- [ ] `\r` toggles Markview without changing layout or image handling.
-- [ ] Resizing, changing files, opening splits, and repeated toggles behave normally.
 - [ ] Tables align; wide-table limitations are understandable.
 - [ ] Long paragraphs remain single source lines; toggling never changes file contents.
-- [ ] Local images render in Kitty and stay placed while scrolling.
-- [ ] Images still behave after resizing or opening a split.
 - [ ] `gx` opens ordinary external links.
 - [ ] Relative links, references, and anchors have been checked separately.
 - [ ] `\p` opens browser preview with images and Mermaid diagrams.

@@ -30,21 +30,12 @@ bash tests/config.sh
 nix-build nv.nix && bash tests/smoke.sh
 ```
 
-For formatter/tool packaging changes, also exercise the packaged executables:
-
-```sh
-nix-build nv.nix
-NV_TEST_FORMATTERS=1 bash tests/config.sh ./result/bin/nv
-```
-
-This checks formatter availability and formats Nix and JSON through Conform.
-The regular full-config check covers editing modules, Nix LSP enablement, and
-undo history reloaded from disk without requiring the extra tools on `PATH`.
+Use `bash tests/config.sh ./result/bin/nv` to test with the packaged editor.
 
 The default config suite must not require installed non-bundled Tree-sitter
 parsers. Use synthetic buffers with `noautocmd setlocal filetype=...` when
 loading a filetype only for mapping/option checks. `tests/native.lua` covers native
-all-lines/current-line objects and real loop selection using bundled Lua;
+all-lines/current-line objects and multicursors;
 `tests/runtime.lua` checks yank and LSP callbacks; `tests/realm.lua` covers tab
 cwd adoption beneath a buffer-local `:bcd`.
 
