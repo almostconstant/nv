@@ -1,11 +1,9 @@
 # Markdown reading showcase
 
-Compare Markdown source in Neovim with the browser preview.
+Try Markdown editing, wrapping, and link navigation in Neovim.
 
 | Action | Key |
 | :--- | :--- |
-| Open browser preview | `\p` |
-| Stop browser preview | `\P` |
 | Open link under cursor | `gx` |
 | Toggle line wrapping | `\w` |
 | Toggle checkbox on current line | `\x` |
@@ -38,7 +36,7 @@ Code containing a backtick: `` `quoted` ``. Code containing pipes: `a | b`.
 
 Unicode: æ ø å — café — 日本語 — λ → ∞. Emoji: 🌱 🐈 ✅.
 
-This is a long paragraph intended to soft-wrap at the normal window edge without inserting actual newlines. Compare **bold phrases** and inline code such as `vim.opt_local.wrap = true` with the browser preview.
+This is a long paragraph intended to soft-wrap at the normal window edge without inserting actual newlines. Try moving across **bold phrases** and inline code such as `vim.opt_local.wrap = true`.
 
 This sentence has a soft
 line break in its source.
@@ -83,16 +81,13 @@ GitHub-style alerts below are extensions; styling may differ by renderer.
 > Useful context, not an error.
 
 > [!TIP]
-> Use `\p` to compare rendered and source views.
+> Use `\w` to toggle wrapping.
 
 > [!IMPORTANT]
 > Local image should work without network access.
 
 > [!WARNING]
 > Remote images contact external servers when fetched.
-
-> [!CAUTION]
-> Browser previews should be used with trusted documents.
 
 ## 5. Tables
 
@@ -117,12 +112,11 @@ GitHub-style alerts below are extensions; styling may differ by renderer.
 
 ### Wide table
 
-Narrow terminal windows may wrap or clip this table. Compare browser preview.
+Narrow terminal windows may wrap or clip this table.
 
 | Component | Purpose | Example path or command | Notes |
 | :--- | :--- | :--- | :--- |
 | Neovim | Edit Markdown source | `after/ftplugin/markdown.lua` | Soft wrapping preserves line breaks |
-| Browser preview | Render complete documents and Mermaid diagrams | `:LivePreview start` | Browser is the fallback for large diagrams and wide tables |
 
 ## 6. Code blocks
 
@@ -178,10 +172,6 @@ links are a separate test; do not assume identical support to inline links.
 
 Raw path for `gf`: `configuration.md`.
 
-Paths outside this document's directory, such as `../README.md`, may not be
-served by the browser preview's document-root setting. This is an intentional
-boundary test, not necessarily a rendering failure.
-
 <a id="explicit-target"></a>
 
 **Explicit anchor target.** Browser and terminal navigation may differ.
@@ -217,25 +207,19 @@ not prevent reading the rest of the document.
 
 ## 10. Mermaid diagrams
 
-Use `\p` for rendered diagrams. Terminal view may retain fenced source;
-Mermaid CLI is intentionally not included in nv.
+Neovim displays Mermaid diagrams as fenced source.
 
 ```mermaid
 flowchart LR
-    A[Open Markdown] --> B{Need richer view?}
-    B -->|Source| C[Neovim]
-    B -->|Diagrams or wide tables| E[Browser preview]
+    A[Open Markdown] --> B[Edit source] --> C[Save]
 ```
 
 ```mermaid
 sequenceDiagram
     participant Reader
     participant Neovim
-    participant Browser
     Reader->>Neovim: Open this document
-    Reader->>Neovim: Press local leader + p
-    Neovim->>Browser: Open local preview
-    Browser-->>Reader: Render Markdown and Mermaid
+    Reader->>Neovim: Toggle wrapping
 ```
 
 ## 11. Renderer-dependent extras
@@ -273,8 +257,6 @@ $$
 \sum_{i=1}^{n} i = \frac{n(n+1)}{2}
 $$
 
-Use the browser preview for math.
-
 ## 12. Visual check list
 
 - [ ] `\x` toggles this task.
@@ -283,6 +265,3 @@ Use the browser preview for math.
 - [ ] Long paragraphs remain single source lines; toggling never changes file contents.
 - [ ] `gx` opens ordinary external links.
 - [ ] Relative links, references, and anchors have been checked separately.
-- [ ] `\p` opens browser preview with images and Mermaid diagrams.
-- [ ] Browser updates after editing text.
-- [ ] `\P` stops browser preview server.

@@ -177,7 +177,7 @@ users should update or remove the package through Home Manager instead.
   function/class descriptions in keymap search and clues.
   `<leader>f.` resumes the previous picker and query;
   `<leader>q` toggles the quickfix list.
-- Edit [Markdown](#markdown-rendering) as source and open links with native `gx`.
+- Edit [Markdown](#markdown) as source and open links with native `gx`.
 - English and Norwegian Bokmål spell checking is enabled for plain text and
   off by default for Markdown; local `\s` toggles it. Neovim may offer to download the missing Bokmål
   dictionary on first use.
@@ -205,25 +205,17 @@ users should update or remove the package through Home Manager instead.
   the attached language server supports document highlights.
 - Normal-mode Escape clears search highlighting; yanks briefly highlight text.
 
-## Markdown rendering
+## Markdown
 
 Markdown source soft-wraps at word boundaries without changing file contents.
 
 | Action | Markdown-local key |
 | --- | --- |
-| Open browser preview | `\p` |
-| Stop browser preview | `\P` |
 | Toggle wrapping | `\w` |
 | Toggle spelling | `\s` |
 | Toggle checkbox on current line | `\x` |
 
-Use browser preview for images, wide tables, Mermaid, and math. It starts on demand,
-binds to `127.0.0.1`, and serves from the document's directory. Preview trusted
-documents only. No Mermaid CLI or terminal math renderer is installed.
-
-Try [the Markdown showcase](docs/markdown-showcase.md). `after/plugin/markdown.lua`
-owns preview setup; `after/ftplugin/markdown.lua` owns Markdown-local
-settings and keys.
+Try the [Markdown showcase](docs/markdown-showcase.md) to check wrapping, links, and tasks.
 
 ## Documentation
 
