@@ -10,8 +10,8 @@ build:
 check:
     bash scripts/check.sh
 
-# Start the full config with isolated plugin data.
-test-config: check
+# Load the config in the packaged editor with isolated plugin data.
+test-config: check build
     bash tests/config.sh
 
 # Build and check the isolated launcher.
@@ -19,8 +19,7 @@ test-launcher: build
     bash tests/smoke.sh
 
 # Run every check before release.
-test-full: check test-launcher
-    bash tests/config.sh ./result/bin/nv
+test-full: test-launcher test-config
 
 # Build, check, link the config, and install into the Nix user profile.
 install:

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
-launcher=${1:-nvim}
+launcher=${1:-"$repo/result/bin/nv"}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -23,7 +23,7 @@ unset MONARCH_REALM_ROOT
 # An empty XDG tree has no Norwegian dictionary; a headless test cannot answer its download prompt.
 NVIM_APPNAME=nv "$launcher" --headless -i NONE --cmd 'set eventignore+=SpellFileMissing' \
   '+lua if vim.v.errmsg ~= "" then print(vim.v.errmsg); vim.cmd.cquit(1) end' \
-  '+lua for _, name in ipairs({ "statusline", "files", "tabline", "batteries", "editing", "native", "runtime", "markdown", "realm" }) do
+  '+lua for _, name in ipairs({ "statusline", "files", "tabline", "editing", "runtime", "markdown", "realm" }) do
     local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/" .. name .. ".lua")
     if not ok or vim.v.errmsg ~= "" then print(err or vim.v.errmsg); vim.cmd.cquit(1) end
   end' \

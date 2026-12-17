@@ -17,28 +17,21 @@ Match the check to the change:
 | Release | `just test-full` |
 
 `check` only validates Lua and shell syntax; it does not build or load plugins.
-`test-config` starts the full config in temporary XDG directories and may download
-plugins. `test-launcher` builds the package, then verifies the launcher with an
-isolated filename containing spaces. Installer changes should be exercised
+Both test tasks build the pinned launcher. `test-config` loads the configuration
+in temporary XDG directories and downloads plugins. `test-launcher` checks
+argument forwarding, parsers and highlight queries. Installer changes should be exercised
 manually because installation modifies the user profile.
 
 Without Just, run the corresponding scripts directly:
 
 ```sh
 bash scripts/check.sh
+nix-build nv.nix
+bash tests/smoke.sh
 bash tests/config.sh
-nix-build nv.nix && bash tests/smoke.sh
 ```
 
-Use `bash tests/config.sh ./result/bin/nv` to test with the packaged editor.
-The launcher smoke test checks all packaged parsers and highlight queries.
-
-The default config suite must not require installed non-bundled Tree-sitter
-parsers. Use synthetic buffers with `noautocmd setlocal filetype=...` when
-loading a filetype only for mapping/option checks. `tests/native.lua` covers native
-all-lines/current-line objects and multicursors;
-`tests/runtime.lua` checks yank and LSP callbacks; `tests/realm.lua` covers tab
-cwd adoption beneath a buffer-local `:bcd`.
+Test our mappings, custom behavior and integration points, not upstream defaults.
 
 Audit new native defaults against config mappings at every runtime upgrade; see
 the [0.13 conflicts](docs/configuration.md#native-013-key-conflicts).

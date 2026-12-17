@@ -51,15 +51,18 @@ vim.hl.hl_op = hl_op
 vim.api.nvim_buf_delete(first, { force = true })
 vim.api.nvim_buf_delete(second, { force = true })
 assert(ok, err)
--- Exercise the native Kitty encoder without a terminal or a capability probe.
-local supported, send = vim.ui.img._supported, vim.api.nvim_ui_send
-local sequences = {}
-vim.ui.img._supported = function() return true end
-vim.api.nvim_ui_send = function(data) table.insert(sequences, data) end
+
+-- Test our image lifecycle, not the terminal protocol.
+local img, shown = vim.ui.img
+vim.ui.img = {
+  _supported = function() return true end,
+  set = function(data) shown = data; return 42 end,
+  del = function(id) assert(id == 42); shown = nil end,
+}
 local repo = vim.fs.dirname(vim.uv.fs_realpath(vim.fn.stdpath("config") .. "/tests"))
 vim.cmd.Image(repo .. "/docs/assets/markdown-shapes.png")
-assert(sequences[1]:find("a=t", 1, true) and sequences[#sequences]:find("a=p", 1, true), "Send and place PNG")
+assert(shown, "Display the PNG")
 vim.cmd.Image()
-assert(sequences[#sequences]:find("a=d", 1, true), "Remove the displayed image")
-vim.ui.img._supported, vim.api.nvim_ui_send = supported, send
+assert(not shown, "Clear the image")
+vim.ui.img = img
 print("Runtime API callback checks passed")

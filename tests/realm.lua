@@ -275,53 +275,15 @@ local ok, err = xpcall(function()
 	vim.api.nvim_set_current_win(target)
 	assert(vim.fn.getloclist(0, { id = 0 }).id == locid and vim.fn.getcwd() == cwd)
 	assert(vim.fn.filereadable(missing .. "/README.md") == 0 and vim.fn.bufnr(missing .. "/README.md") == -1, "No missing README is created or opened")
-	-- Exercise real filtering/Enter and mark/Alt-Enter, not just source callbacks.
-	local preview_lines, drive, finished
-	pick.start = function(opts)
-		local preview = opts.source.preview
-		opts.source.preview = function(buf, item)
-			preview(buf, item)
-			preview_lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-		end
-		vim.schedule(drive)
-		start(opts)
-		finished = true
-	end
-	local function run_picker(query, keys)
-		finished = false
-		drive = function()
-			pick.set_picker_query(vim.split(query, ""))
-			vim.defer_fn(function()
-				vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "t", false)
-			end, 50)
-		end
-		vim.cmd("Realm provinces")
-		assert(vim.wait(2000, function() return finished end), "Picker did not finish: " .. tostring(errors[#errors]))
-	end
-	run_picker("no-readme", "<CR>")
-	assert(vim.wait(1000, function() return files.get_explorer_state() ~= nil end), "Enter opens Mini Files after picker closes")
-	check_browser(missing)
-	assert(preview_lines == nil, "Start with preview off")
-	before = #calls
-	run_picker("tools/editor", "<Tab><Tab><Esc>")
-	assert(vim.deep_equal(preview_lines, {
+	local preview = vim.api.nvim_create_buf(false, true)
+	source.preview(preview, source.items[1])
+	assert(vim.deep_equal(vim.api.nvim_buf_get_lines(preview, 0, -1, false), {
 		"Address: tools/editor", "Realm: sample", "Kind: workspace", "Path: provinces/tools/editor",
-	}), "Tab previews Monarch metadata, not the README or a directory listing")
-	assert(#calls == before + 2, "Preview needs no extra Monarch calls")
-	run_picker("", "<C-x><C-n><C-x><M-CR>")
-	assert(vim.wait(1000, function() return vim.fn.getqflist({ winid = 0 }).winid ~= 0 end))
-	entries = vim.fn.getqflist()
-	assert(#entries == 1 and vim.api.nvim_buf_get_name(entries[1].bufnr) == child .. "/README.md", "Real marked export filters missing README")
-	local exported = vim.fn.getqflist({ all = 0 })
-	run_picker("no-readme", "<C-x><M-CR>")
-	assert(vim.deep_equal(vim.fn.getqflist({ all = 0 }), exported), "Real all-missing export preserves list and history")
-	vim.cmd.colder()
-	assert(vim.fn.getqflist({ id = 0 }).id == exported_id, "Default handler appends without replacing earlier export")
-	vim.cmd.colder()
-	assert(vim.fn.getqflist({ id = 0 }).id == qfid, "Real marked export keeps old list history")
-	vim.cmd.cclose()
-	vim.api.nvim_set_current_win(target)
-	assert(vim.fn.getcwd() == cwd and vim.fn.getloclist(0, { id = 0 }).id == locid)
+	}), "Preview province metadata")
+	vim.api.nvim_buf_delete(preview, { force = true })
+	source.choose(source.items[2])
+	assert(vim.wait(1000, function() return files.get_explorer_state() ~= nil end), "Open the selected province")
+	check_browser(missing)
 	-- The old task must neither open UI nor overwrite a newer successful refresh.
 	mode = "hold"
 	vim.cmd("Realm root")

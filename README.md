@@ -53,9 +53,9 @@ just install       # Run the installer
 ```
 
 You can also run the scripts directly.
-Use `check` for routine configuration edits. `test-config` and `test-full`
-download plugins into temporary directories, so they are slower and require
-network access.
+Use `check` for routine configuration edits. The test tasks build the pinned
+launcher. `test-config` and `test-full` download plugins into temporary
+directories and require network access.
 
 Your Nix profile's `bin` directory must be on `PATH`, normally configured by Nix's
 shell initialization. If `nv` is not found, check that initialization; a common
