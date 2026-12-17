@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2026-12-17
+
 ### Changed
 
 - Native floating windows now share Catppuccin borders and titles with Mini.
