@@ -68,7 +68,7 @@ vim.system = function(argv, opts, callback)
 		if mode == "bad-path" then data.provinces[1].path = "../escape" end
 		if mode == "bad-kind" then data.provinces[1].kind = nil end
 	end
-	assert(opts.timeout == 3000, "Bound CLI reads")
+	assert(opts.timeout and opts.timeout > 0, "Bound CLI reads")
 	local result = { code = 0, stdout = mode == "bad-json" and "not json" or vim.json.encode({ ok = true, data = data }) }
 	if mode == "failed" then result = { code = 1, stderr = "private stderr sentinel" } end
 	if mode == "timeout" then result = { code = 124, stderr = "" } end
@@ -322,7 +322,7 @@ local ok, err = xpcall(function()
 		run("Realm root")
 		assert(#errors == before + 1 and level == vim.log.levels.ERROR, "Visible failure: " .. broken)
 		if broken == "missing-cli" then assert(errors[#errors]:find("Could not start monarch context realm", 1, true), errors[#errors]) end
-		if broken == "timeout" then assert(errors[#errors]:find("monarch context realm timed out after 3s", 1, true), errors[#errors]) end
+		if broken == "timeout" then assert(errors[#errors]:find("monarch context realm timed out", 1, true), errors[#errors]) end
 		if broken == "failed" then assert(errors[#errors]:find("private stderr sentinel", 1, true)) end
 		assert(realm.path() == vim.fn.expand("%:~:."):gsub("/", " › "), "Failed realm clears stale scope")
 	end

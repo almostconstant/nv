@@ -31,7 +31,9 @@ bash tests/smoke.sh
 bash tests/config.sh
 ```
 
-Test our mappings, custom behavior and integration points, not upstream defaults.
+For configuration, check that Neovim starts without errors or warnings.
+Don't copy settings, mappings or plugin defaults into tests. Add focused
+checks for behavior we implement, such as checkbox toggling or realm navigation.
 
 Audit new native defaults against config mappings at every runtime upgrade; see
 the [0.13 conflicts](docs/configuration.md#native-013-key-conflicts).

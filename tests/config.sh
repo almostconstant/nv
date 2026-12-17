@@ -20,21 +20,26 @@ export XDG_CACHE_HOME="$tmp/cache"
 # Never query a developer's real realm during isolated configuration tests.
 unset MONARCH_REALM_ROOT
 
-# An empty XDG tree has no Norwegian dictionary; a headless test cannot answer its download prompt.
-NVIM_APPNAME=nv "$launcher" --headless -i NONE --cmd 'set eventignore+=SpellFileMissing' \
-  '+lua if vim.v.errmsg ~= "" then print(vim.v.errmsg); vim.cmd.cquit(1) end' \
-  '+lua for _, name in ipairs({ "statusline", "files", "tabline", "editing", "runtime", "markdown", "realm" }) do
+export NVIM_APPNAME=nv
+
+# vim.notify warnings don't set v:warningmsg. Keep vim.pack progress informational.
+"$launcher" --headless -i NONE \
+  --cmd 'lua local notify = vim.notify; vim.notify = function(msg, level, opts)
+    if level and level >= vim.log.levels.WARN then vim.v.warningmsg = msg end
+    return notify(msg, level, opts)
+  end' \
+  '+autocmd VimEnter * lua vim.schedule(function()
+    if vim.v.errmsg ~= "" or vim.v.warningmsg ~= "" then vim.cmd.cquit(1) end
+    vim.cmd.qa()
+  end)'
+echo "Config startup passed"
+
+# Synthetic files need neither running servers nor spell dictionary downloads.
+"$launcher" --headless -i NONE --cmd 'set eventignore+=SpellFileMissing' \
+  '+lua for _, c in ipairs(vim.lsp.get_configs({ enabled = true })) do vim.lsp.enable(c.name, false) end' \
+  '+lua for _, name in ipairs({ "files", "tabline", "runtime", "markdown", "realm" }) do
     local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/" .. name .. ".lua")
     if not ok or vim.v.errmsg ~= "" then print(err or vim.v.errmsg); vim.cmd.cquit(1) end
   end' \
   +qa
-
-# Native directory handling starts at VimEnter.
-NVIM_APPNAME=nv "$launcher" --headless -i NONE . \
-  '+lua vim.schedule(function()
-    local ok, err = pcall(dofile, vim.fn.stdpath("config") .. "/tests/directory.lua")
-    if not ok or vim.v.errmsg ~= "" then print(err or vim.v.errmsg); vim.cmd.cquit(1) end
-    vim.cmd.qa()
-  end)'
-
-echo "Full config check passed"
+echo "Custom behavior checks passed"

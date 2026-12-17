@@ -1,21 +1,7 @@
 -- Run through tests/config.sh with the full plugin configuration loaded.
 local files = require("mini.files")
-local pick = require("mini.pick")
-local deep = vim.fn.maparg("<Space>fF", "n", false, true).callback
-assert(type(deep) == "function", "Deep file mapping must exist")
-local cli, command = pick.builtin.cli
-pick.builtin.cli = function(opts) command = opts.command end
-deep()
-assert(vim.deep_equal(command, {
-  "rg", "--files", "--color=never", "--no-ignore-vcs", "--glob", "!**/node_modules/**", "--glob", "!**/.venv/**",
-}), "Deep search includes Git-ignored files but excludes dependency trees")
-pick.builtin.cli = cli
-
 local open = vim.fn.maparg("<Space>e", "n", false, true).callback
-assert(type(open) == "function", "Explorer mapping must use Mini Files")
-assert(not files.config.windows.preview, "Start with previews disabled")
 assert(not files.config.options.permanent_delete, "Use recoverable trash")
-assert(vim.fn.exists(":Explore") == 0, "Keep netrw disabled")
 
 vim.cmd.enew({ bang = true })
 open()
