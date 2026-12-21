@@ -1,5 +1,4 @@
 -- Synthetic files and CLI responses only; run through tests/config.sh.
-local realm = require("realm")
 local pick = require("mini.pick")
 local files = require("mini.files")
 local tmp = vim.fn.tempname() .. " realm % space"
@@ -8,34 +7,37 @@ local child = root .. "/provinces/tools/editor"
 local outside = tmp .. "/sample-other"
 local missing = root .. "/provinces/no-readme"
 local unreadable = root .. "/provinces/unreadable"
+local clone = child .. "/monarch/repo"
+local worktree = child .. "/worktrees/main"
 local system, notify, start = vim.system, vim.notify, pick.start
 local env, landing = vim.env.MONARCH_REALM_ROOT, vim.g.realm_landing_file
-local calls, errors, mode = {}, {}, "ok"
+local realm, calls, errors, mode, cancelled
 local held, level, after_list
-local cancelled = 0
 local cwd = vim.fn.getcwd()
+
 local function file(path)
 	vim.fn.mkdir(vim.fs.dirname(path), "p")
 	vim.fn.writefile({ "# Synthetic map" }, path)
 end
-file(root .. "/MAP.md")
-file(child .. "/MAP.md")
-file(root .. "/provinces/root/MAP.md")
-file(root .. "/provinces/province/sub/MAP.md")
-file(child .. "/notes/100% ready.md")
-file(outside .. "/MAP.md")
-file(child .. "/README.md")
-file(child .. "/src/main.lua")
-vim.fn.mkdir(root .. "/.git", "p") -- The realm's repo must not win over the province.
-local clone = child .. "/monarch/repo"
-local worktree = child .. "/worktrees/main"
-vim.fn.mkdir(clone .. "/.git", "p")
-vim.fn.mkdir(worktree, "p")
-vim.fn.writefile({ "gitdir: " .. child .. "/.repo.git/worktrees/main" }, worktree .. "/.git")
-for _, checkout in ipairs({ clone, worktree }) do file(checkout .. "/src/main.lua") end
-file(missing .. "/MAP.md")
-file(missing .. "/worktrees/main/README.md")
-file(unreadable .. "/README.md")
+
+local function fixture()
+	file(root .. "/MAP.md")
+	file(child .. "/MAP.md")
+	file(root .. "/provinces/root/MAP.md")
+	file(root .. "/provinces/province/sub/MAP.md")
+	file(child .. "/notes/100% ready.md")
+	file(outside .. "/MAP.md")
+	file(child .. "/README.md")
+	file(child .. "/src/main.lua")
+	vim.fn.mkdir(root .. "/.git", "p") -- The realm's repo must not win over the province.
+	vim.fn.mkdir(clone .. "/.git", "p")
+	vim.fn.mkdir(worktree, "p")
+	vim.fn.writefile({ "gitdir: " .. child .. "/.repo.git/worktrees/main" }, worktree .. "/.git")
+	for _, checkout in ipairs({ clone, worktree }) do file(checkout .. "/src/main.lua") end
+	file(missing .. "/worktrees/main/README.md")
+	file(unreadable .. "/README.md")
+end
+
 local filereadable = vim.fn.filereadable
 -- Deterministic even when the test user can bypass filesystem permissions.
 vim.fn.filereadable = function(path)
@@ -95,6 +97,21 @@ vim.system = function(argv, opts, callback)
 	end)
 end
 
+-- A marker runs behind callbacks already in the editor queue.
+local function drain()
+	local done = false
+	vim.schedule(function() done = true end)
+	assert(vim.wait(1000, function() return done end), "Editor queue did not drain")
+end
+
+local function late_failure(result)
+	local callback = assert(held)
+	held = nil
+	callback(result)
+	drain() -- read_json resumes from await(vim.schedule).
+	drain() -- Its scheduled on_complete has now had a turn, even for a discarded result.
+end
+
 local function before_publish(command, interrupt)
 	local done = false
 	after_list = function()
@@ -118,19 +135,39 @@ local function rejected(command)
 		and vim.deep_equal(tabs, vim.api.nvim_list_tabpages()) and vim.api.nvim_get_current_buf() == buf, command)
 end
 
+local function seed_lists()
+	vim.fn.setqflist({}, " ", { title = "keep me", items = { { filename = outside .. "/MAP.md", lnum = 1 } } })
+	local qfid = vim.fn.getqflist({ id = 0 }).id
+	vim.fn.setloclist(0, {}, " ", { title = "keep local", items = { { filename = outside .. "/MAP.md", lnum = 1 } } })
+	local locid = vim.fn.getloclist(0, { id = 0 }).id
+	return qfid, locid
+end
+
+local function check_browser(path, target, original)
+	assert(files.get_explorer_state().anchor == path, "Browse requested root")
+	assert(vim.api.nvim_win_get_buf(target) == original, "Underlying buffer is untouched")
+	assert(vim.fn.getcwd() == cwd, "Browser preserves cwd")
+	press("q")
+	assert(files.get_explorer_state() == nil, "Default q closes browser")
+	assert(vim.api.nvim_get_current_win() == target and vim.api.nvim_get_current_buf() == original, "q returns to original buffer")
+end
+
+local function check_log(expected)
+	local log = table.concat(vim.fn.readfile(vim.fn.stdpath("log") .. "/nv-realm.log"), "\n")
+	assert(log:find(expected, 1, true), log)
+	assert(not log:find(tmp, 1, true) and not log:find("private stderr sentinel", 1, true) and not log:find("tools/editor", 1, true), "Keep context out of persistent logs")
+end
+
 local function maps()
+	file(missing .. "/MAP.md")
 	local map, home = child .. "/MAP.md", root .. "/MAP.md"
+	local qfid, locid = seed_lists()
 	vim.cmd.tabnew()
 	local tab, win = vim.fn.tabpagenr(), vim.api.nvim_get_current_win()
 	vim.cmd.tcd({ args = { outside }, magic = { file = false } })
 	vim.cmd.edit({ args = { worktree .. "/src/main.lua" }, magic = { file = false } })
-	mode = "hold"
-	vim.cmd.runtime("plugin/realm.lua")
-	assert(held and #calls == 1, "Selected startup begins a refresh")
-	mode = "ok"
 	opens("Realm", map)
-	assert(cancelled == 1 and vim.api.nvim_get_current_win() == win, "Command supersedes startup and edits in place")
-	held({ code = 1, stderr = "obsolete startup" })
+	assert(vim.api.nvim_get_current_win() == win, "Plain Realm edits in place")
 	local before = #calls
 	for line, matches in pairs({
 		["vertical Realm tools/"] = { "tools/editor" }, ["tab Realm /tools/"] = { "/tools/editor" },
@@ -217,87 +254,18 @@ local function maps()
 	vim.cmd.tabclose()
 	assert(vim.fn.getcwd() == child and vim.fn.getcwd(-1, tab) == outside and vim.bo.modified)
 	vim.cmd.edit({ bang = true })
-
-	-- Even a completed task can lose ownership before its publication callback runs.
-	for _, response in ipairs({ "ok", "bad-kind" }) do
-		mode = response
-		local count, messages = #calls, #errors
-		before_publish("Realm /", function() vim.cmd("Realm tcd root") end)
-		assert(#calls == count + 2 and #errors == messages + 1 and vim.fn.getcwd() == root)
-		assert(vim.api.nvim_get_current_buf() == original and realm.path() == "sample › tools/editor › src › main.lua",
-			"Warm tcd defeats scheduled " .. response)
-	end
-	before = #errors
-	mode = "hold"
-	vim.cmd("Realm /")
-	vim.cmd("Realm tcd")
-	assert(cancelled == 2 and vim.fn.getcwd() == child, "Warm tcd cancels running work")
-	mode = "ok"
-	held({ code = 124 })
-	vim.cmd.enew()
-	vim.api.nvim_buf_set_name(0, child .. "/new.lua")
-	local buf = vim.api.nvim_get_current_buf()
-	before_publish("Realm", function() vim.api.nvim_buf_set_name(buf, child .. "/renamed.lua") end)
-	assert(vim.api.nvim_get_current_buf() == buf and #errors == before + 1, "Rename blocks a stale edit")
-	assert(realm.path() == "late › tools/editor › renamed.lua", "Stale source still publishes current metadata")
-	before_publish("Realm /", function() vim.api.nvim_buf_set_name(buf, child .. "/again.lua") end)
-	assert(vim.api.nvim_get_current_buf() == buf, "Explicit destinations still guard raw name changes")
-	vim.cmd.enew()
-	before_publish("Realm", function() vim.cmd.tcd({ args = { outside }, magic = { file = false } }) end)
-	assert(vim.api.nvim_buf_get_name(0) == "", "Changed effective cwd blocks a stale edit")
-	before_publish("Realm /", function() vim.env.MONARCH_REALM_ROOT = nil end)
-	vim.env.MONARCH_REALM_ROOT = root
-	assert(#vim.fn.getcompletion("Realm province ", "cmdline") == 0 and vim.api.nvim_buf_get_name(0) == "",
-		"Deselection discards scheduled metadata and edit")
-	local redraw = vim.cmd.redrawstatus
-	for _, response in ipairs({ "ok", "bad-kind" }) do
-		mode = response
-		before_publish("Realm /", function()
-			vim.cmd.redrawstatus = function(opts)
-				vim.cmd.redrawstatus = redraw
-				redraw(opts)
-				vim.env.MONARCH_REALM_ROOT = nil
-			end
-		end)
-		assert(not vim.env.MONARCH_REALM_ROOT, "Redraw hook ran")
-		vim.env.MONARCH_REALM_ROOT = root
-		assert(#vim.fn.getcompletion("Realm province ", "cmdline") == 0 and vim.api.nvim_buf_get_name(0) == ""
-			and #errors == before + 1, "Redraw deselection discards " .. response .. " silently")
-	end
-	mode = "ok"
-	vim.cmd.runtime("plugin/realm.lua")
-	assert(vim.wait(1000, function() return #vim.fn.getcompletion("Realm province ", "cmdline") > 0 end))
-	assert(vim.api.nvim_get_current_win() == win and vim.api.nvim_buf_get_name(0) == "" and #errors == before + 1,
-		"Selected startup refreshes quietly without opening UI")
 	vim.cmd.tabclose()
+	assert(vim.fn.getqflist({ id = 0 }).id == qfid and vim.fn.getcwd() == cwd, "Maps preserve quickfix and cwd")
+	assert(vim.fn.getloclist(0, { id = 0 }).id == locid, "Maps preserve the location list")
 end
 
-local ok, err = xpcall(function()
-	vim.env.MONARCH_REALM_ROOT, vim.g.realm_landing_file = nil, nil
-	local before = #calls
-	vim.cmd.runtime("plugin/realm.lua")
-	assert(#calls == before and #errors == 0, "Unselected startup only registers Realm")
-	vim.cmd("Realm root")
-	assert(#calls == before and errors[#errors]:find("MONARCH_REALM_ROOT"), "No realm autodiscovery")
-	vim.env.MONARCH_REALM_ROOT = root
-	vim.fn.setqflist({}, " ", { title = "keep me", items = { { filename = outside .. "/MAP.md", lnum = 1 } } })
-	local qfid = vim.fn.getqflist({ id = 0 }).id
-	vim.fn.setloclist(0, {}, " ", { title = "keep local", items = { { filename = outside .. "/MAP.md", lnum = 1 } } })
-	local locid = vim.fn.getloclist(0, { id = 0 }).id
-	maps()
-	assert(vim.fn.getqflist({ id = 0 }).id == qfid and vim.fn.getcwd() == cwd, "Maps preserve quickfix and cwd")
+local function browsing_and_cwd()
+	local qfid, locid = seed_lists()
+	local other_tab = vim.fn.tabpagenr()
 	vim.cmd.edit({ args = { child .. "/MAP.md" }, magic = { file = false } })
 	local target, original = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
-	local function check_browser(path)
-		assert(files.get_explorer_state().anchor == path, "Browse requested root")
-		assert(vim.api.nvim_win_get_buf(target) == original, "Underlying buffer is untouched")
-		assert(vim.fn.getcwd() == cwd, "Browser preserves cwd")
-		press("q")
-		assert(files.get_explorer_state() == nil, "Default q closes browser")
-		assert(vim.api.nvim_get_current_win() == target and vim.api.nvim_get_current_buf() == original, "q returns to original buffer")
-	end
 	run("Realm root")
-	check_browser(root)
+	check_browser(root, target, original)
 	local resolve = vim.fn.resolve
 	vim.fn.resolve = function(path)
 		if path == child .. "/MAP.md" then error("cannot resolve") end
@@ -306,14 +274,14 @@ local ok, err = xpcall(function()
 	run("Realm province tools/editor")
 	vim.fn.resolve = resolve
 	assert(level == vim.log.levels.INFO and errors[#errors]:find("Browsing province tools/editor", 1, true))
-	check_browser(child)
+	check_browser(child, target, original)
 	run("Realm province")
-	check_browser(child)
+	check_browser(child, target, original)
 	vim.cmd("tab split")
 	vim.cmd.edit({ args = { child .. "/README.md" }, magic = { file = false } })
 	local preload = package.preload["mini.files"]
 	package.loaded["mini.files"], package.preload["mini.files"] = nil, function() error("Mini Files is not installed") end
-	before = #calls
+	local before = #calls
 	vim.cmd("Realm tcd")
 	package.loaded["mini.files"], package.preload["mini.files"] = files, preload
 	assert(errors[#errors] == "Realm: Tab working directory: " .. child and #calls == before)
@@ -328,7 +296,7 @@ local ok, err = xpcall(function()
 	assert(level == vim.log.levels.INFO and #calls == before, "Root-file adoption uses cached editor-host metadata")
 	assert(vim.api.nvim_get_current_buf() == root_buf and vim.bo.modified, "Root-file adoption preserves the current buffer and unsaved edits")
 	assert(vim.api.nvim_buf_is_loaded(province_buf), "Root-file adoption preserves the province buffer")
-	assert(vim.fn.getcwd(-1, 1) == cwd and vim.api.nvim_win_get_buf(target) == original, "Root-file adoption leaves the other tab's cwd and buffer untouched")
+	assert(vim.fn.getcwd(-1, other_tab) == cwd and vim.api.nvim_win_get_buf(target) == original, "Root-file adoption leaves the other tab's cwd and buffer untouched")
 	vim.cmd.undo() -- Discard the test edit without reloading the Markdown buffer.
 	vim.cmd("tcd -")
 	assert(vim.fn.getcwd() == child, "Root-file adoption retains native cwd history")
@@ -362,83 +330,6 @@ local ok, err = xpcall(function()
 	vim.cmd("Realm tcd root extra")
 	assert(level == vim.log.levels.ERROR and vim.fn.getcwd() == cwd, "Reject extra arguments")
 	vim.cmd.tabclose()
-
-	local checkout = missing .. "/worktrees/main"
-	files.open(checkout, false)
-	rejected("vertical Realm unreadable")
-	assert(files.get_explorer_state(), "Invalid map must not dismiss the explorer")
-	local close, asked = files.close, false
-	files.close = function() asked = true; return false end
-	before_publish("Realm", function() files.set_branch({ missing, missing .. "/worktrees", checkout }, { depth_focus = 1 }) end)
-	assert(not asked and files.get_explorer_state(), "Changed explorer focus prevents closing")
-	before_publish("Realm /", function() files.set_branch({ missing, missing .. "/worktrees", checkout }, { depth_focus = 3 }) end)
-	assert(not asked and files.get_explorer_state(), "Explicit destinations still guard explorer focus")
-	vim.cmd("Realm")
-	assert(vim.wait(1000, function() return asked end))
-	assert(files.get_explorer_state() and vim.api.nvim_win_get_buf(target) == original, "Respect refused closure")
-	files.close = close
-	opens("Realm", missing .. "/MAP.md")
-	assert(not files.get_explorer_state() and vim.api.nvim_get_current_win() == target, "Focused directory beats underlying file")
-	vim.api.nvim_set_current_buf(original)
-	vim.g.realm_landing_file = "temporary.md"
-	file(missing .. "/temporary.md")
-	files.open(checkout, false)
-	files.close = function()
-		assert(close())
-		vim.fn.delete(missing .. "/temporary.md")
-		return true
-	end
-	run("vertical Realm")
-	files.close = close
-	assert(level == vim.log.levels.ERROR and vim.api.nvim_get_current_buf() == original and vim.fn.winlayout()[1] == "leaf",
-		"Revalidate after closing before splitting")
-	vim.g.realm_landing_file = nil
-	files.open(checkout, false)
-	files.close = function()
-		assert(close())
-		vim.cmd.enew()
-		return true
-	end
-	vim.cmd("Realm")
-	assert(vim.wait(1000, function() return not files.get_explorer_state() end))
-	files.close = close
-	assert(vim.api.nvim_buf_get_name(0) == "", "Changed target buffer prevents the edit after close")
-	vim.api.nvim_set_current_buf(original)
-	vim.cmd("tab split")
-	files.open(checkout, false)
-	files.close = function()
-		assert(close())
-		vim.cmd("Realm tcd root")
-		return true
-	end
-	before = #calls
-	run("vertical Realm")
-	files.close = close
-	assert(#calls == before + 2 and vim.fn.getcwd(-1, 0) == root and vim.api.nvim_get_current_buf() == original
-		and vim.fn.winlayout()[1] == "leaf", "Warm tcd during normal close supersedes the pending split")
-	vim.cmd.tabclose()
-	files.open(checkout, false)
-	run("Realm province")
-	check_browser(missing) -- Explorer's province, not the underlying buffer's.
-	local other_tab = vim.fn.tabpagenr()
-	vim.cmd("tab split")
-	vim.cmd.lcd({ args = { child }, magic = { file = false } })
-	files.open(missing, false)
-	files.set_branch({ missing, missing .. "/worktrees", checkout }, { depth_focus = 2 })
-	before = #calls
-	press("\\c")
-	assert(#calls == before and errors[#errors] == "Realm: Tab working directory: " .. missing .. "/worktrees")
-	press("<BS>")
-	local explorer = files.get_explorer_state()
-	assert(explorer.branch[explorer.depth_focus] == missing, "Backspace returns to the explorer's starting directory")
-	press("q")
-	assert(vim.fn.maparg("\\c", "n") == "", "Directory shortcut is local to Mini Files")
-	assert(vim.fn.getcwd() == missing .. "/worktrees", "Adopt focused directory, not anchor or highlighted checkout")
-	assert(vim.fn.haslocaldir(-1, 0) == 1 and vim.fn.getcwd(-1, other_tab) == cwd, "Only this tab adopts the directory")
-	vim.cmd("tcd -")
-	assert(vim.fn.getcwd() == child, "Native tcd - restores previous working directory")
-	vim.cmd.tabclose()
-	assert(vim.fn.getcwd() == cwd and vim.api.nvim_get_current_buf() == original)
 
 	-- A buffer-local cwd wins over the tab cwd, even when Realm changes it.
 	-- Use a disposable buffer/tab so its :bcd cannot leak into later tests.
@@ -502,13 +393,101 @@ local ok, err = xpcall(function()
 	assert(not realm.path():find("tools/editor", 1, true), "Special buffer has normal winbar")
 	vim.cmd("Realm tcd")
 	assert(errors[#errors]:find("Open a file", 1, true) and vim.fn.getcwd() == cwd, "Do not infer a province from a special buffer name")
+end
+
+local function explorer()
+	local qfid, locid = seed_lists()
+	file(missing .. "/MAP.md")
+	vim.cmd.edit({ args = { child .. "/MAP.md" }, magic = { file = false } })
+	local target, original = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+	local checkout = missing .. "/worktrees/main"
+	files.open(checkout, false)
+	rejected("vertical Realm unreadable")
+	assert(files.get_explorer_state(), "Invalid map must not dismiss the explorer")
+	local close, asked = files.close, false
+	files.close = function() asked = true; return false end
+	before_publish("Realm", function() files.set_branch({ missing, missing .. "/worktrees", checkout }, { depth_focus = 1 }) end)
+	assert(not asked and files.get_explorer_state(), "Changed explorer focus prevents closing")
+	before_publish("Realm /", function() files.set_branch({ missing, missing .. "/worktrees", checkout }, { depth_focus = 3 }) end)
+	assert(not asked and files.get_explorer_state(), "Explicit destinations still guard explorer focus")
+	vim.cmd("Realm")
+	assert(vim.wait(1000, function() return asked end))
+	assert(files.get_explorer_state() and vim.api.nvim_win_get_buf(target) == original, "Respect refused closure")
+	files.close = close
+	opens("Realm", missing .. "/MAP.md")
+	assert(not files.get_explorer_state() and vim.api.nvim_get_current_win() == target, "Focused directory beats underlying file")
+	vim.api.nvim_set_current_buf(original)
+	vim.g.realm_landing_file = "temporary.md"
+	file(missing .. "/temporary.md")
+	files.open(checkout, false)
+	files.close = function()
+		assert(close())
+		vim.fn.delete(missing .. "/temporary.md")
+		return true
+	end
+	run("vertical Realm")
+	files.close = close
+	assert(level == vim.log.levels.ERROR and vim.api.nvim_get_current_buf() == original and vim.fn.winlayout()[1] == "leaf",
+		"Revalidate after closing before splitting")
+	vim.g.realm_landing_file = nil
+	files.open(checkout, false)
+	files.close = function()
+		assert(close())
+		vim.cmd.enew()
+		return true
+	end
+	vim.cmd("Realm")
+	assert(vim.wait(1000, function() return not files.get_explorer_state() end))
+	files.close = close
+	assert(vim.api.nvim_buf_get_name(0) == "", "Changed target buffer prevents the edit after close")
+	vim.api.nvim_set_current_buf(original)
+	vim.cmd("tab split")
+	files.open(checkout, false)
+	files.close = function()
+		assert(close())
+		vim.cmd("Realm tcd root")
+		return true
+	end
+	local before = #calls
+	run("vertical Realm")
+	files.close = close
+	assert(#calls == before + 2 and vim.fn.getcwd(-1, 0) == root and vim.api.nvim_get_current_buf() == original
+		and vim.fn.winlayout()[1] == "leaf", "Warm tcd during normal close supersedes the pending split")
+	vim.cmd.tabclose()
+	files.open(checkout, false)
+	run("Realm province")
+	check_browser(missing, target, original) -- Explorer's province, not the underlying buffer's.
+	local other_tab = vim.fn.tabpagenr()
+	vim.cmd("tab split")
+	vim.cmd.lcd({ args = { child }, magic = { file = false } })
+	files.open(missing, false)
+	files.set_branch({ missing, missing .. "/worktrees", checkout }, { depth_focus = 2 })
+	before = #calls
+	press("\\c")
+	assert(#calls == before and errors[#errors] == "Realm: Tab working directory: " .. missing .. "/worktrees")
+	press("<BS>")
+	local explorer = files.get_explorer_state()
+	assert(explorer.branch[explorer.depth_focus] == missing, "Backspace returns to the explorer's starting directory")
+	press("q")
+	assert(vim.fn.maparg("\\c", "n") == "", "Directory shortcut is local to Mini Files")
+	assert(vim.fn.getcwd() == missing .. "/worktrees", "Adopt focused directory, not anchor or highlighted checkout")
+	assert(vim.fn.haslocaldir(-1, 0) == 1 and vim.fn.getcwd(-1, other_tab) == cwd, "Only this tab adopts the directory")
+	vim.cmd("tcd -")
+	assert(vim.fn.getcwd() == child, "Native tcd - restores previous working directory")
+	vim.cmd.tabclose()
+	assert(vim.fn.getcwd() == cwd and vim.api.nvim_get_current_buf() == original)
+	assert(vim.fn.getqflist({ id = 0 }).id == qfid and vim.fn.getloclist(0, { id = 0 }).id == locid,
+		"Explorer navigation preserves quickfix and location lists")
+end
+
+local function picker()
+	local qfid, locid = seed_lists()
 	vim.cmd.edit({ args = { root .. "/MAP.md" }, magic = { file = false } })
-	original = vim.api.nvim_get_current_buf()
-	vim.api.nvim_buf_delete(vim.fn.bufnr(missing .. "/MAP.md"), {})
-	vim.fn.delete(missing .. "/MAP.md")
+	local target, original = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
 	run("Realm province no-readme")
-	check_browser(missing)
-	assert(vim.fn.filereadable(missing .. "/README.md") == 0, "Browsing needs no README or MAP")
+	check_browser(missing, target, original)
+	assert(not vim.uv.fs_stat(missing .. "/README.md") and not vim.uv.fs_stat(missing .. "/MAP.md"),
+		"Browsing needs no README or MAP")
 	run("Realm province unknown")
 	assert(errors[#errors]:find("Unknown province", 1, true))
 	local source
@@ -545,14 +524,15 @@ local ok, err = xpcall(function()
 	vim.api.nvim_buf_delete(preview, { force = true })
 	source.choose(source.items[2])
 	assert(vim.wait(1000, function() return files.get_explorer_state() ~= nil end), "Open the selected province")
-	check_browser(missing)
+	check_browser(missing, target, original)
+	check_log("[WARN] Missing")
+
 	-- A deferred choice must expire immediately, not only when the next cache publishes.
 	local function supersede_choice(command)
-		local done = false
 		source.choose(source.items[2])
 		vim.cmd(command)
-		vim.schedule(function() done = true end)
-		assert(vim.wait(1000, function() return done end) and not files.get_explorer_state(), command .. " supersedes choice")
+		drain() -- Behind the deferred picker choice.
+		assert(not files.get_explorer_state(), command .. " supersedes choice")
 	end
 	supersede_choice("Realm tcd root")
 	assert(vim.fn.getcwd() == root)
@@ -566,12 +546,92 @@ local ok, err = xpcall(function()
 	assert(held and files.get_explorer_state() == nil, "Command returned while CLI was pending")
 	mode = "ok"
 	run("Realm province tools/editor")
-	before = #errors
-	held({ code = 1, stderr = "obsolete failure" })
-	vim.wait(30, function() return false end)
+	local before = #errors
+	late_failure({ code = 1, stderr = "obsolete failure" })
 	assert(#errors == before, "Superseded failure is silent")
-	check_browser(child)
+	check_browser(child, target, original)
 	assert(realm.path() == "sample › MAP.md", "Superseded failures do not clear current scope")
+end
+
+local function ownership_and_errors()
+	vim.env.MONARCH_REALM_ROOT = nil
+	local before = #calls
+	vim.cmd("Realm root")
+	assert(#calls == before and errors[#errors]:find("MONARCH_REALM_ROOT"), "No realm autodiscovery")
+	vim.env.MONARCH_REALM_ROOT = root
+	vim.cmd.tabnew()
+	local win = vim.api.nvim_get_current_win()
+	vim.cmd.edit({ args = { worktree .. "/src/main.lua" }, magic = { file = false } })
+	mode = "hold"
+	vim.cmd.runtime("plugin/realm.lua")
+	assert(held and #calls == before + 1, "Selected startup begins a refresh")
+	mode = "ok"
+	opens("Realm", child .. "/MAP.md")
+	assert(cancelled == 1 and vim.api.nvim_get_current_win() == win, "Command supersedes startup and edits in place")
+	before = #errors
+	late_failure({ code = 1, stderr = "obsolete startup" })
+	assert(#errors == before, "Superseded startup is silent")
+
+	vim.cmd.edit({ args = { child .. "/src/main.lua" }, magic = { file = false } })
+	local original = vim.api.nvim_get_current_buf()
+	-- Even a completed task can lose ownership before its publication callback runs.
+	for _, response in ipairs({ "ok", "bad-kind" }) do
+		mode = response
+		local count, messages = #calls, #errors
+		before_publish("Realm /", function() vim.cmd("Realm tcd root") end)
+		assert(#calls == count + 2 and #errors == messages + 1 and vim.fn.getcwd() == root)
+		assert(vim.api.nvim_get_current_buf() == original and realm.path() == "sample › tools/editor › src › main.lua",
+			"Warm tcd defeats scheduled " .. response)
+	end
+	before = #errors
+	local cancellations = cancelled
+	mode = "hold"
+	vim.cmd("Realm /")
+	vim.cmd("Realm tcd")
+	assert(cancelled == cancellations + 1 and vim.fn.getcwd() == child, "Warm tcd cancels running work")
+	mode = "ok"
+	late_failure({ code = 124 })
+	assert(#errors == before + 1 and vim.api.nvim_get_current_buf() == original, "Cancelled timeout is silent")
+
+	before = #errors
+	vim.cmd.enew()
+	vim.api.nvim_buf_set_name(0, child .. "/new.lua")
+	local buf = vim.api.nvim_get_current_buf()
+	before_publish("Realm", function() vim.api.nvim_buf_set_name(buf, child .. "/renamed.lua") end)
+	assert(vim.api.nvim_get_current_buf() == buf and #errors == before, "Rename blocks a stale edit")
+	assert(realm.path() == "late › tools/editor › renamed.lua", "Stale source still publishes current metadata")
+	before_publish("Realm /", function() vim.api.nvim_buf_set_name(buf, child .. "/again.lua") end)
+	assert(vim.api.nvim_get_current_buf() == buf, "Explicit destinations still guard raw name changes")
+	vim.cmd.enew()
+	before_publish("Realm", function() vim.cmd.tcd({ args = { outside }, magic = { file = false } }) end)
+	assert(vim.api.nvim_buf_get_name(0) == "", "Changed effective cwd blocks a stale edit")
+	before_publish("Realm /", function() vim.env.MONARCH_REALM_ROOT = nil end)
+	vim.env.MONARCH_REALM_ROOT = root
+	assert(#vim.fn.getcompletion("Realm province ", "cmdline") == 0 and vim.api.nvim_buf_get_name(0) == "",
+		"Deselection discards scheduled metadata and edit")
+	local redraw = vim.cmd.redrawstatus
+	for _, response in ipairs({ "ok", "bad-kind" }) do
+		mode = response
+		before_publish("Realm /", function()
+			vim.cmd.redrawstatus = function(opts)
+				vim.cmd.redrawstatus = redraw
+				redraw(opts)
+				vim.env.MONARCH_REALM_ROOT = nil
+			end
+		end)
+		assert(not vim.env.MONARCH_REALM_ROOT, "Redraw hook ran")
+		vim.env.MONARCH_REALM_ROOT = root
+		assert(#vim.fn.getcompletion("Realm province ", "cmdline") == 0 and vim.api.nvim_buf_get_name(0) == ""
+			and #errors == before, "Redraw deselection discards " .. response .. " silently")
+	end
+	mode = "ok"
+	vim.cmd.runtime("plugin/realm.lua")
+	assert(vim.wait(1000, function() return #vim.fn.getcompletion("Realm province ", "cmdline") > 0 end))
+	assert(vim.api.nvim_get_current_win() == win and vim.api.nvim_buf_get_name(0) == "" and #errors == before,
+		"Selected startup refreshes quietly without opening UI")
+	vim.cmd.tabclose()
+
+	vim.cmd.edit({ args = { root .. "/MAP.md" }, magic = { file = false } })
 	mode = "hold"
 	vim.cmd("Realm root")
 	vim.cmd("tabnew")
@@ -588,8 +648,7 @@ local ok, err = xpcall(function()
 	vim.env.MONARCH_REALM_ROOT = nil
 	local count = #calls
 	assert(#vim.fn.getcompletion("Realm province ", "cmdline") == 0 and #calls == count, "Completion does not call Monarch")
-	held({ code = 124 })
-	vim.wait(30, function() return false end)
+	late_failure({ code = 124 })
 	assert(#errors == before and not files.get_explorer_state(), "Discard late result from a deselected realm")
 	vim.env.MONARCH_REALM_ROOT = root
 	for _, broken in ipairs({ "missing-cli", "failed", "timeout", "bad-json", "bad-path", "bad-kind" }) do
@@ -603,6 +662,7 @@ local ok, err = xpcall(function()
 		assert(realm.path() == vim.fn.expand("%:~:."):gsub("/", " › "), "Failed realm clears stale scope")
 	end
 	mode = "ok"
+	local checkout = missing .. "/worktrees/main"
 	vim.cmd("tab split")
 	files.open(checkout, false)
 	before = #errors
@@ -612,14 +672,53 @@ local ok, err = xpcall(function()
 	press("q")
 	assert(vim.fn.getcwd() == checkout and errors[#errors] == "Realm: Tab working directory: " .. checkout)
 	vim.cmd.tabclose()
-	local log = table.concat(vim.fn.readfile(vim.fn.stdpath("log") .. "/nv-realm.log"), "\n")
-	assert(log:find("[ERROR] monarch context realm timed out", 1, true) and log:find("[WARN] Missing", 1, true), log)
-	assert(not log:find(tmp, 1, true) and not log:find("private stderr sentinel", 1, true) and not log:find("tools/editor", 1, true), "Keep context out of persistent logs")
+	check_log("[ERROR] monarch context realm timed out")
 	vim.env.MONARCH_REALM_ROOT = nil
 	assert(realm.path() == vim.fn.expand("%:~:."):gsub("/", " › "))
+end
+
+local scenario_name
+local function scenario(name, check)
+	scenario_name = name
+	calls, errors, mode, cancelled = {}, {}, "ok", 0
+	held, level, after_list = nil, nil, nil
+	pick.start = start
+	vim.env.MONARCH_REALM_ROOT, vim.g.realm_landing_file = nil, nil
+	fixture()
+	-- A disposable tab isolates the window, buffer, local directories and cwd history.
+	vim.cmd.tabnew()
+	local tab = vim.api.nvim_get_current_tabpage()
+	vim.cmd.tcd({ args = { cwd }, magic = { file = false } })
+	-- Re-register the real command and autocmds against a fresh module and cold cache.
+	package.loaded.realm = nil
+	vim.cmd.runtime("plugin/realm.lua")
+	realm = require("realm")
+	assert(#calls == 0 and #errors == 0, "Unselected startup only registers Realm")
+	vim.env.MONARCH_REALM_ROOT = root
+
+	check()
+	assert(vim.api.nvim_get_current_tabpage() == tab and vim.fn.winlayout()[1] == "leaf", "Unexpected layout")
+	assert(not files.get_explorer_state(), "Explorer left open")
+	vim.cmd.tabclose()
+	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+		if vim.startswith(vim.api.nvim_buf_get_name(buf), tmp .. "/") then vim.api.nvim_buf_delete(buf, {}) end
+	end
+	assert(vim.fn.getcwd() == cwd, "Scenario changed the original cwd")
+	assert(vim.v.errmsg == "", vim.v.errmsg)
+	assert(vim.fn.delete(tmp, "rf") == 0, "Could not remove synthetic Realm")
+end
+
+local ok, err = xpcall(function()
+	scenario("maps", maps)
+	scenario("browsing, cwd and winbar", browsing_and_cwd)
+	scenario("Mini Files explorer", explorer)
+	scenario("picker and README export", picker)
+	scenario("async ownership and errors", ownership_and_errors)
 end, debug.traceback)
 vim.system, vim.notify, pick.start, vim.fn.filereadable = system, notify, start, filereadable
 vim.env.MONARCH_REALM_ROOT, vim.g.realm_landing_file = env, landing
-vim.fn.delete(tmp, "rf")
-assert(ok, err)
+if not ok then
+	vim.fn.delete(tmp, "rf")
+	error("Realm " .. scenario_name .. ": " .. tostring(err), 0)
+end
 print("Realm behavior checks passed")
