@@ -14,6 +14,11 @@
   0.13.x plugin. Opening maps, breadcrumbs and `:Realm tcd` work without Mini.
 - `Ctrl-Option-9` jumps to a tag like `Ctrl-]` in Normal and Visual modes.
 
+### Changed
+
+- Stacked splits have shaded statuslines, and side-by-side splits have a
+  thicker vertical divider.
+
 ### Fixed
 
 - Marksman now follows cross-file Markdown links in linked worktrees of this repository.

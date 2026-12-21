@@ -4,8 +4,12 @@ local function apply()
   local surface = light and "#e6e9ef" or "#313244"
   local lavender = light and "#7287fd" or "#b4befe"
 
-  hl(0, "StatusLine", { fg = "fg" })
-  hl(0, "StatusLineNC", { fg = light and "#6c6f85" or "#a6adc8" })
+  local muted = light and "#5c5f77" or "#a6adc8"
+  hl(0, "StatusLine", { fg = "fg", bg = light and "#ccd0da" or "#45475a", bold = true })
+  hl(0, "StatusLineNC", { fg = muted, bg = surface })
+  hl(0, "WinSeparator", { fg = light and "#7c7f93" or "#7f849c" })
+  hl(0, "WinBar", { fg = "fg" })
+  hl(0, "WinBarNC", { fg = muted })
   hl(0, "TabLine", { fg = "fg", bg = light and "#ccd0da" or surface })
   hl(0, "TabLineSel", { fg = "#1e1e2e", bg = lavender, bold = true })
 
@@ -17,9 +21,7 @@ local function apply()
 
   -- Mini already links its windows, borders and focused titles to native groups.
   for group, target in pairs({
-    WinBar = "StatusLine",
-    WinBarNC = "StatusLineNC",
-    TabLineFill = "StatusLine",
+    TabLineFill = "WinBar",
     MiniFilesTitle = "NormalFloat",
     MiniFilesBorderModified = "NvFloatAttention",
     MiniFilesCursorLine = "NvFloatCursorLine",
