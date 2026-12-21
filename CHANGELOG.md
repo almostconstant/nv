@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Open the current Province or Realm map with `:Realm`, the Realm map with
+  `:Realm /`, or a Province map with `:Realm tools/editor`. Use `:vertical`,
+  `:horizontal` or `:tab` for placement. `g:realm_landing_file` changes the
+  default `MAP.md` for both roots without changing marked README export.
+- [Realm navigation](docs/realm-navigation.md) can run as a standalone Neovim
+  0.13.x plugin. Opening maps, breadcrumbs and `:Realm tcd` work without Mini.
+
 ### Fixed
 
 - Marksman now follows cross-file Markdown links in linked worktrees of this repository.
