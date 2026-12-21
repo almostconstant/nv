@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `Ctrl-Option-9` jumps to a tag like `Ctrl-]` in Normal and Visual modes.
+
 ### Fixed
 
 - The installer can update Nix profiles that already contain flake-based entries.

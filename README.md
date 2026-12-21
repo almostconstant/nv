@@ -173,6 +173,8 @@ users should update or remove the package through Home Manager instead.
   function/class descriptions in keymap search and clues.
   `<leader>f.` resumes the previous picker and query;
   `<leader>q` toggles the quickfix list.
+- `Ctrl-Option-9` (`Ctrl-Alt-9`) is an alias for `Ctrl-]` in Normal and Visual
+  modes. It jumps to a tag or LSP definition. Use `Ctrl-T` to return.
 - Edit [Markdown](#markdown) as source and open links with native `gx`.
 - English and Norwegian Bokmål spell checking is enabled for plain text and
   off by default for Markdown; local `\s` toggles it. Neovim may offer to download the missing Bokmål
