@@ -161,9 +161,9 @@ end
 local function maps()
 	file(missing .. "/MAP.md")
 	local map, home = child .. "/MAP.md", root .. "/MAP.md"
-	local qfid, locid = seed_lists()
 	vim.cmd.tabnew()
 	local tab, win = vim.fn.tabpagenr(), vim.api.nvim_get_current_win()
+	local qfid, locid = seed_lists()
 	vim.cmd.tcd({ args = { outside }, magic = { file = false } })
 	vim.cmd.edit({ args = { worktree .. "/src/main.lua" }, magic = { file = false } })
 	opens("Realm", map)
@@ -253,10 +253,10 @@ local function maps()
 	assert(vim.fn.tabpagenr() == tab + 1 and vim.fn.getcwd(-1, tab) == outside, "Preserve originating tab cwd")
 	vim.cmd.tabclose()
 	assert(vim.fn.getcwd() == child and vim.fn.getcwd(-1, tab) == outside and vim.bo.modified)
+	assert(vim.fn.getloclist(win, { id = 0 }).id == locid, "Maps preserve the navigation window's location list")
 	vim.cmd.edit({ bang = true })
 	vim.cmd.tabclose()
 	assert(vim.fn.getqflist({ id = 0 }).id == qfid and vim.fn.getcwd() == cwd, "Maps preserve quickfix and cwd")
-	assert(vim.fn.getloclist(0, { id = 0 }).id == locid, "Maps preserve the location list")
 end
 
 local function browsing_and_cwd()
@@ -651,15 +651,20 @@ local function ownership_and_errors()
 	late_failure({ code = 124 })
 	assert(#errors == before and not files.get_explorer_state(), "Discard late result from a deselected realm")
 	vim.env.MONARCH_REALM_ROOT = root
+	local root_buf = vim.api.nvim_get_current_buf()
+	local unscoped = vim.fn.expand("%:~:."):gsub("/", " › ")
 	for _, broken in ipairs({ "missing-cli", "failed", "timeout", "bad-json", "bad-path", "bad-kind" }) do
-		mode = broken
 		before = #errors
+		mode = "ok"
+		vim.cmd.runtime("plugin/realm.lua")
+		assert(vim.wait(1000, function() return realm.path() == "sample › MAP.md" end), "Warm scope before " .. broken)
+		mode = broken
 		run("Realm root")
 		assert(#errors == before + 1 and level == vim.log.levels.ERROR, "Visible failure: " .. broken)
 		if broken == "missing-cli" then assert(errors[#errors]:find("Could not start monarch context realm", 1, true), errors[#errors]) end
 		if broken == "timeout" then assert(errors[#errors]:find("monarch context realm timed out", 1, true), errors[#errors]) end
 		if broken == "failed" then assert(errors[#errors]:find("private stderr sentinel", 1, true)) end
-		assert(realm.path() == vim.fn.expand("%:~:."):gsub("/", " › "), "Failed realm clears stale scope")
+		assert(vim.api.nvim_get_current_buf() == root_buf and realm.path() == unscoped, "Clear scope after " .. broken)
 	end
 	mode = "ok"
 	local checkout = missing .. "/worktrees/main"
