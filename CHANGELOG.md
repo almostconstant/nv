@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2026-12-21
+
 ### Added
 
 - Open the current Province or Realm map with `:Realm`, the Realm map with
@@ -10,19 +12,11 @@
   default `MAP.md` for both roots without changing marked README export.
 - [Realm navigation](docs/realm-navigation.md) can run as a standalone Neovim
   0.13.x plugin. Opening maps, breadcrumbs and `:Realm tcd` work without Mini.
-
-### Fixed
-
-- Marksman now follows cross-file Markdown links in linked worktrees of this repository.
-
-## 2026-12-21
-
-### Added
-
 - `Ctrl-Option-9` jumps to a tag like `Ctrl-]` in Normal and Visual modes.
 
 ### Fixed
 
+- Marksman now follows cross-file Markdown links in linked worktrees of this repository.
 - The installer can update Nix profiles that already contain flake-based entries.
 
 ## 2026-12-17
