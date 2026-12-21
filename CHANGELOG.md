@@ -16,8 +16,8 @@
 
 ### Changed
 
-- Stacked splits have shaded statuslines, and side-by-side splits have a
-  thicker vertical divider.
+- Stacked splits have shaded native statuslines with lavender and teal accents,
+  and side-by-side splits have a thicker vertical divider.
 
 ### Fixed
 

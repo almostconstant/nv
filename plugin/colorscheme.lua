@@ -5,8 +5,9 @@ local function apply()
   local lavender = light and "#7287fd" or "#b4befe"
 
   local muted = light and "#5c5f77" or "#a6adc8"
-  hl(0, "StatusLine", { fg = "fg", bg = light and "#ccd0da" or "#45475a", bold = true })
+  hl(0, "StatusLine", { fg = light and "#4c4fa8" or lavender, bg = light and "#ccd0da" or "#45475a", bold = true })
   hl(0, "StatusLineNC", { fg = muted, bg = surface })
+  hl(0, "NvStatusRuler", { fg = light and "#125d56" or "#94e2d5" })
   hl(0, "WinSeparator", { fg = light and "#7c7f93" or "#7f849c" })
   hl(0, "WinBar", { fg = "fg" })
   hl(0, "WinBarNC", { fg = muted })

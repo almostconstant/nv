@@ -14,7 +14,8 @@ vim.opt.smartcase = true
 vim.opt.splitright = true
 vim.opt.splitbelow = true
 vim.opt.fillchars:append({ vert = "┃" })
-vim.o.statusline = " %<%t %m%r%=%l:%c  %p%% "
+-- Tint the native ruler without replacing the stock statusline or its layout.
+vim.o.rulerformat = "%$NvStatusRuler$" .. vim.api.nvim_get_option_info2("rulerformat", {}).default .. "%*"
 vim.opt.expandtab = false
 vim.opt.shiftwidth = 4
 vim.opt.softtabstop = 0
