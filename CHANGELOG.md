@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Marksman now follows cross-file Markdown links in linked worktrees of this repository.
+
 ## 2026-12-21
 
 ### Added

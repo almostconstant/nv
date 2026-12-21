@@ -1,0 +1,2 @@
+# Let Marksman index linked Git worktrees where .git is a file.
+# Remove once our Marksman version includes https://github.com/artempyanykh/marksman/pull/477.
