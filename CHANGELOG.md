@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2026-12-21
+
 ### Added
 
 - `Ctrl-Option-9` jumps to a tag like `Ctrl-]` in Normal and Visual modes.
