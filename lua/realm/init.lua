@@ -56,7 +56,7 @@ end
 local function buffer_path(buf)
 	if vim.bo[buf].buftype ~= "" then return end
 	local name = vim.api.nvim_buf_get_name(buf)
-	if name ~= "" then return resolved(name) end
+	if name ~= "" then return resolved(name), name end
 end
 
 local function province_for(path)
@@ -67,7 +67,7 @@ local function province_for(path)
 	return best
 end
 
-local function update_buffer(buf)
+function M.update_buffer(buf)
 	labels[buf] = nil
 	if not state then return end
 	local path = buffer_path(buf)
@@ -78,19 +78,30 @@ local function update_buffer(buf)
 	labels[buf] = scope .. " › " .. path:sub(#base + (base == "/" and 1 or 2)):gsub("/", " › ")
 end
 
+function M.forget_buffer(buf)
+	labels[buf] = nil
+end
+
+local function valid_address(address)
+	return type(address) == "string" and address:match("^[%w_%-/]+$")
+		and not address:find("//", 1, true) and address:sub(1, 1) ~= "/" and address:sub(-1) ~= "/"
+end
+
 local function load_context(root)
 	local realm = read_json({ "context", "realm" }, root).realm
 	if type(realm) ~= "table" or type(realm.root) ~= "string" or realm.root:sub(1, 1) ~= "/"
 		or type(realm.id) ~= "string" or realm.id == "" then fail("Invalid Monarch realm context") end
 	local base = vim.uv.fs_realpath(realm.root)
-	if not base or base ~= vim.uv.fs_realpath(root) then fail("Monarch returned a different or unavailable realm root") end
+	if not base or base ~= vim.uv.fs_realpath(root) or vim.fn.isdirectory(base) ~= 1 then
+		fail("Monarch returned a different or unavailable realm root")
+	end
 	local data = read_json({ "province", "list" }, root)
 	if type(data.provinces) ~= "table" or not vim.islist(data.provinces) then fail("Invalid Monarch province list") end
 	for _, province in ipairs(data.provinces) do
 		local address = type(province) == "table" and province.address
-		if type(address) ~= "string" or not address:match("^[%w_%-/]+$")
-			or address:find("//", 1, true) or address:sub(1, 1) == "/" or address:sub(-1) == "/"
-			or province.path ~= "provinces/" .. address then fail("Invalid Monarch province address/path") end
+		if not valid_address(address) or province.path ~= "provinces/" .. address then
+			fail("Invalid Monarch province address/path")
+		end
 		if type(province.kind) ~= "string" or province.kind == "" then fail("Invalid Monarch province kind") end
 		province.root = resolved(vim.fs.joinpath(base, province.path))
 		if not province.root or not within(province.root, base) then fail("Province is outside the selected realm", address) end
@@ -99,7 +110,9 @@ local function load_context(root)
 end
 
 local function cancel_refresh()
-	if pending then pending:close(); pending = nil end
+	local task = pending
+	pending = nil
+	if task then task:close() end
 end
 
 local function refresh(choose)
@@ -112,8 +125,8 @@ local function refresh(choose)
 	pending = task
 	task:on_complete(vim.schedule_wrap(function(err, realm)
 		if pending ~= task then return end
-		pending = nil
 		if root ~= vim.env.MONARCH_REALM_ROOT then
+			pending = nil
 			state, labels = nil, {}
 			vim.cmd("redrawstatus!")
 			return
@@ -123,14 +136,18 @@ local function refresh(choose)
 		end
 		state, labels = err == nil and realm or nil, {}
 		if state then
-			for _, b in ipairs(vim.api.nvim_list_bufs()) do update_buffer(b) end
+			for _, b in ipairs(vim.api.nvim_list_bufs()) do M.update_buffer(b) end
 		end
 		vim.cmd("redrawstatus!")
-		if err then report(err); return end
-		if choose and win == vim.api.nvim_get_current_win() and buf == vim.api.nvim_get_current_buf() then
-			local ok, problem = pcall(choose, realm)
-			if not ok then report(problem) end
+		-- Keep ownership through the action: closing an explorer can run other commands.
+		if pending ~= task then return end
+		if err then
+			report(err)
+		elseif choose and win == vim.api.nvim_get_current_win() and buf == vim.api.nvim_get_current_buf() then
+			local ok, problem = pcall(choose, realm, task)
+			if not ok and pending == task then report(problem) end
 		end
+		if pending == task then pending = nil end
 	end))
 end
 
@@ -140,18 +157,24 @@ function M.path()
 		or vim.fn.expand("%:~:."):gsub("/", " › ")
 end
 
+local function mini(module, action)
+	local ok, feature = pcall(require, module)
+	if not ok then fail("Install and configure " .. module .. " to " .. action) end
+	return feature
+end
+
 local function browse(path, description)
 	local real = vim.uv.fs_realpath(path)
 	if not real or vim.fn.isdirectory(real) ~= 1 then fail("Directory no longer exists", path) end
 	if not within(real, state.root) then fail("Directory is outside the selected realm", path) end
-	local files = require("mini.files")
+	local files = mini("mini.files", "browse directories")
 	files.open(real, false)
 	local explorer = files.get_explorer_state()
 	if explorer and explorer.anchor == real then info("Browsing " .. description) end
 end
 
 local function provinces_picker(realm)
-	local pick = require("mini.pick")
+	local pick = mini("mini.pick", "pick provinces")
 	local items = {}
 	for _, province in ipairs(realm.provinces) do
 		table.insert(items, { text = province.address, path = province.root, province = province })
@@ -193,8 +216,12 @@ local function provinces_picker(realm)
 	} })
 end
 
+local function focused_explorer()
+	local files = package.loaded["mini.files"]
+	if vim.bo.filetype == "minifiles" and files then return files.get_explorer_state() end
+end
+
 local function focused_dir(explorer)
-	if not explorer then return end
 	local dir = vim.uv.fs_realpath(explorer.branch[explorer.depth_focus])
 	if not dir or vim.fn.isdirectory(dir) ~= 1 then fail("Browsed directory no longer exists") end
 	return dir
@@ -206,8 +233,7 @@ local function tab_cwd(target)
 		return info("Loading realm metadata; tab directory unchanged")
 	end
 	cancel_refresh()
-	local files = package.loaded["mini.files"]
-	local explorer = vim.bo.filetype == "minifiles" and files and files.get_explorer_state()
+	local explorer = focused_explorer()
 	local win = explorer and explorer.target_window or vim.api.nvim_get_current_win()
 	local dir
 	if target == "root" then
@@ -246,63 +272,126 @@ local function tab_cwd(target)
 	info("Tab working directory: " .. dir)
 end
 
+-- A missing filename permits cwd fallback; an unresolvable filename does not.
+local function source()
+	local explorer = focused_explorer()
+	if explorer then
+		local target = explorer.target_window
+		if not target or not vim.api.nvim_win_is_valid(target) then fail("Explorer target window is unavailable") end
+		return {
+			dir = focused_dir(explorer), focus = explorer.branch[explorer.depth_focus],
+			target = target, buf = vim.api.nvim_win_get_buf(target),
+		}
+	end
+	local path, name = buffer_path(0)
+	if name then
+		if not path or path == "" then fail("Cannot resolve current file", name) end
+		return { path = path, name = name }
+	end
+	local cwd = vim.uv.fs_realpath(vim.fn.getcwd())
+	if not cwd then fail("Cannot resolve working directory") end
+	return { cwd = cwd }
+end
+
+local function landing_file(realm, province, name)
+	if type(name) ~= "string" or name == "" or name:sub(1, 1) == "/" or name:find("\0", 1, true)
+		or ("/" .. name .. "/"):find("/../", 1, true) then
+		fail("Set g:realm_landing_file to a relative file path without .. components")
+	end
+	local root = province and province.root or realm.root
+	if vim.uv.fs_realpath(selected) ~= realm.root
+		or (province and vim.uv.fs_realpath(vim.fs.joinpath(realm.root, province.path)) ~= root) then
+		fail("Registered directory changed or no longer exists")
+	end
+	local path = vim.fs.joinpath(root, name)
+	local real = vim.uv.fs_realpath(path)
+	local stat = real and within(real, root) and vim.uv.fs_stat(real)
+	if not stat or stat.type ~= "file" or vim.fn.filereadable(real) ~= 1 then
+		fail("Expected a readable landing file inside the registered directory", path)
+	end
+	return real
+end
+
+local function open_map(realm, province, origin, mods, task)
+	local name = vim.g.realm_landing_file
+	if name == nil then name = "MAP.md" end
+	local path = landing_file(realm, province, name)
+	if origin.target then
+		-- Normal close may prompt, run autocmds, or be declined. Never synchronize.
+		if not package.loaded["mini.files"].close() then return end
+		if pending ~= task or selected ~= vim.env.MONARCH_REALM_ROOT
+			or vim.api.nvim_get_current_win() ~= origin.target or vim.api.nvim_get_current_buf() ~= origin.buf then return end
+		if landing_file(realm, province, name) ~= path then return end
+	end
+	local split = mods.vertical or mods.horizontal or mods.tab >= 0
+	local ok, err = pcall(vim.cmd[split and "split" or "edit"], { args = { path }, mods = mods, magic = { file = false } })
+	if not ok then fail("Could not open landing file", err) end
+end
+
+local actions = { "root", "province", "provinces", "tcd" }
+
 local function command(opts)
 	local args = opts.fargs
-	if args[1] == "tcd" and (#args == 1 or (#args == 2 and args[2] == "root")) then return tab_cwd(args[2]) end
-	if not ((args[1] == "root" or args[1] == "provinces") and #args == 1)
-		and not (args[1] == "province" and #args <= 2) then
-		fail("Use :Realm root, :Realm province [ADDRESS], :Realm provinces, or :Realm tcd [root]")
+	local first = args[1]
+	if first == "tcd" and (#args == 1 or (#args == 2 and args[2] == "root")) then return tab_cwd(args[2]) end
+	if first == "root" and #args == 1 then return refresh(function(realm) browse(realm.root, "realm " .. realm.id) end) end
+	if first == "provinces" and #args == 1 then return refresh(provinces_picker) end
+	local browsing = first == "province"
+	local address
+	if browsing then
+		address = args[2]
+	elseif first and first ~= "/" then
+		address = first:gsub("^/", "")
 	end
-	local location
-	if args[1] == "province" and not args[2] then
-		location = focused_dir(require("mini.files").get_explorer_state()) or buffer_path(0)
+	if #args > (browsing and 2 or 1) or first == "tcd" or (address and not valid_address(address)) then
+		fail("Use :Realm [ / | ADDRESS | /ADDRESS | root | province [ADDRESS] | provinces | tcd [root] ]")
 	end
-	refresh(function(realm)
-		if args[1] == "root" then return browse(realm.root, "realm " .. realm.id) end
-		if args[1] == "provinces" then return provinces_picker(realm) end
+	local origin = source()
+	refresh(function(realm, task)
+		local ok, current = pcall(source)
+		if not ok or not vim.deep_equal(origin, current) then return end
 		local province
-		if args[2] then
-			for _, p in ipairs(realm.provinces) do if p.address == args[2] then province = p; break end end
-			if not province then fail("Unknown province address", args[2]) end
-		else
+		if address then
+			for _, p in ipairs(realm.provinces) do if p.address == address then province = p; break end end
+			if not province then fail("Unknown province address", address) end
+		elseif first ~= "/" then
+			local location = origin.dir or origin.path or (not browsing and origin.cwd)
 			province = location and province_for(location)
-			if not province then fail("Current location is not in a province of the selected realm") end
 		end
+		if not browsing then return open_map(realm, province, origin, opts.smods, task) end
+		if not province then fail("Current location is not in a province of the selected realm") end
 		browse(province.root, "province " .. province.address)
 	end)
 end
 
-function M.setup()
-	vim.api.nvim_create_user_command("Realm", function(opts)
-		local ok, err = pcall(command, opts)
-		if not ok then report(err) end
-	end, {
-		nargs = "+",
-		desc = "Browse realm directories or set the tab working directory",
-		complete = function(lead, line)
-			local candidates = { "root", "province", "provinces", "tcd" }
-			if line:match("^%s*Realm%s+province%s+") then
-				if not state or selected ~= vim.env.MONARCH_REALM_ROOT then return {} end
-				candidates = vim.tbl_map(function(p) return p.address end, state.provinces)
-			elseif line:match("^%s*Realm%s+tcd%s+%S*$") then candidates = { "root" }
-			elseif not line:match("^%s*Realm%s+[^%s]*$") then return {} end
-			return vim.tbl_filter(function(item) return vim.startswith(item, lead) end, candidates)
-		end,
-	})
-	local group = vim.api.nvim_create_augroup("nv.realm", { clear = true })
-	vim.api.nvim_create_autocmd({ "BufEnter", "BufFilePost", "BufWritePost" }, {
-		group = group,
-		desc = "Cache realm breadcrumb for file buffers",
-		callback = function(ev) update_buffer(ev.buf) end,
-	})
-	vim.api.nvim_create_autocmd("OptionSet", {
-		group = group, pattern = "buftype",
-		-- OptionSet supplies buf=0; the affected buffer is current during the callback.
-		callback = function() update_buffer(vim.api.nvim_get_current_buf()) end,
-	})
-	vim.api.nvim_create_autocmd("BufWipeout", {
-		group = group, desc = "Discard cached realm breadcrumb", callback = function(ev) labels[ev.buf] = nil end,
-	})
+function M.command(opts)
+	local ok, err = pcall(command, opts)
+	if not ok then report(err) end
+end
+
+function M.complete(lead, line, cursor)
+	local args = line:sub(1, cursor):match("%f[%w]Realm%s+(.*)$")
+	if not args then return {} end
+	local first = not args:find("%s")
+	local candidates = {}
+	if first then
+		vim.list_extend(candidates, actions)
+		table.insert(candidates, "/")
+	elseif args:match("^tcd%s+%S*$") then
+		return vim.startswith("root", lead) and { "root" } or {}
+	elseif not args:match("^province%s+%S*$") then
+		return {}
+	end
+	if state and selected == vim.env.MONARCH_REALM_ROOT then
+		for _, p in ipairs(state.provinces) do
+			local slash = first and (vim.startswith(lead, "/") or vim.list_contains(actions, p.address))
+			table.insert(candidates, slash and "/" .. p.address or p.address)
+		end
+	end
+	return vim.tbl_filter(function(item) return vim.startswith(item, lead) end, candidates)
+end
+
+function M.startup()
 	if vim.env.MONARCH_REALM_ROOT and vim.env.MONARCH_REALM_ROOT ~= "" then
 		local ok, err = pcall(refresh)
 		if not ok then report(err) end
