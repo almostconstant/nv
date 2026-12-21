@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run separately from the full nv suite; no plugin downloads or real Realm.
+# Portable Realm smoke for test-full or focused runs; no plugin downloads or real Realm.
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd -P)

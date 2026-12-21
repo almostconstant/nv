@@ -13,14 +13,16 @@ Match the check to the change:
 | --- | --- |
 | Documentation, options, mappings, or filetype settings | `just check` |
 | Plugin setup or integration | `just test-config` |
+| Portable Realm plugin | `just test-config test-realm` |
 | `nv.nix` or launcher behavior | `just test-launcher` |
 | Release | `just test-full` |
 
 `check` only validates Lua and shell syntax; it does not build or load plugins.
-Both test tasks build the pinned launcher. `test-config` loads the configuration
-in temporary XDG directories and downloads plugins. `test-launcher` checks
-argument forwarding, parsers and highlight queries. Installer changes should be exercised
-manually because installation modifies the user profile.
+`test-full` builds the pinned launcher once and runs all three test tasks.
+`test-config` loads the configuration in temporary XDG directories and downloads
+plugins. `test-launcher` checks argument forwarding, parsers and highlight queries.
+`test-realm` loads only the portable Realm plugin without Mini or a real Realm.
+Exercise installer changes manually because installation modifies the user profile.
 
 Without Just, run the corresponding scripts directly:
 
@@ -29,6 +31,7 @@ bash scripts/check.sh
 nix-build nv.nix
 bash tests/smoke.sh
 bash tests/config.sh
+bash tests/realm-smoke.sh
 ```
 
 For configuration, check that Neovim starts without errors or warnings.

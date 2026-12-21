@@ -103,16 +103,16 @@ From the **integrated** checkout, run:
 ```sh
 just test-full
 ./result/bin/nv --version
-bash tests/realm-smoke.sh ./result/bin/nv
 git diff --check
 ```
 
-The full suite includes `tests/realm.lua` with Mini. The separate smoke script
-also accepts an absolute packaged `nvim` path instead of the launcher. It copies
-the portable files to a disposable runtimepath and starts twice with synthetic
-Monarch responses. Expect `unselected` and `selected` passes covering startup,
-cached breadcrumbs and completion, `tcd`, map jumps, a single setting redirecting
-both roots, and useful errors for unavailable Mini actions. No real Realm needed.
+The full suite runs `tests/realm.lua` with Mini and the standalone smoke without
+Mini. To run just the smoke, use `just test-realm` or pass an existing editor to
+`bash tests/realm-smoke.sh /absolute/path/to/nvim`. The script copies the portable
+files to a disposable runtimepath and starts twice with synthetic Monarch responses.
+Expect `unselected` and `selected` passes covering startup, cached breadcrumbs and
+completion, `tcd`, map jumps, a single setting redirecting both roots, and useful
+errors for unavailable Mini actions. No real Realm needed.
 
 ## Interactive trial in nv
 

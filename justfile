@@ -18,8 +18,12 @@ test-config: check build
 test-launcher: build
     bash tests/smoke.sh
 
+# Smoke-test the portable Realm plugin without Mini.
+test-realm: build
+    bash tests/realm-smoke.sh
+
 # Run every check before release.
-test-full: test-launcher test-config
+test-full: test-launcher test-config test-realm
 
 # Build, check, link the config, and install into the Nix user profile.
 install:
