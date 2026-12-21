@@ -14,7 +14,7 @@ vim.opt.smartcase = true
 vim.opt.splitright = true
 vim.opt.splitbelow = true
 vim.opt.fillchars:append({ vert = "┃" })
-vim.o.statusline = " %<%f %m%r%=%y  %l:%c  %p%% "
+vim.o.statusline = " %<%t %m%r%=%l:%c  %p%% "
 vim.opt.expandtab = false
 vim.opt.shiftwidth = 4
 vim.opt.softtabstop = 0

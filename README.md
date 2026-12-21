@@ -130,8 +130,8 @@ users should update or remove the package through Home Manager instead.
   Markdown, and YAML on their recommended space-based settings.
 - Mouse support is enabled in all modes and at hit-enter or more prompts.
 - Statuslines divide stacked splits, with a brighter bar for the focused window.
-  They show the filename and edit flags on the left, and file type and cursor
-  position on the right. Side-by-side splits use a heavier vertical divider.
+  They show the filename and edit flags on the left, and cursor position and
+  progress on the right. Side-by-side splits use a heavier vertical divider.
   The command-line row stays visible. A top winbar shows the relative file path.
   The tabline shows Neovim tabpages, not individual buffers, and stays
   hidden with only one tab. Clickable labels show the focused window's filetype
