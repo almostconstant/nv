@@ -21,7 +21,7 @@ end
 file(root .. "/MAP.md")
 file(child .. "/MAP.md")
 file(root .. "/provinces/root/MAP.md")
-file(root .. "/provinces/root/sub/MAP.md")
+file(root .. "/provinces/province/sub/MAP.md")
 file(child .. "/notes/100% ready.md")
 file(outside .. "/MAP.md")
 file(child .. "/README.md")
@@ -69,8 +69,11 @@ vim.system = function(argv, opts, callback)
 			{ address = "no-readme", kind = "filesystem", path = "provinces/no-readme" },
 			{ address = "unreadable", kind = "filesystem", path = "provinces/unreadable" },
 			{ address = "root", kind = "filesystem", path = "provinces/root" },
-			{ address = "root/sub", kind = "filesystem", path = "provinces/root/sub" },
+			{ address = "province/sub", kind = "filesystem", path = "provinces/province/sub" },
 		} }
+		if mode == "alias" then
+			table.insert(data.provinces, { address = "alias", kind = "filesystem", path = "provinces/alias" })
+		end
 		if mode == "bad-path" then data.provinces[1].path = "../escape" end
 		if mode == "bad-kind" then data.provinces[1].kind = nil end
 	end
@@ -140,7 +143,17 @@ local function maps()
 	opens("Realm /", home)
 	opens("Realm tools/editor", map)
 	opens("Realm /root", root .. "/provinces/root/MAP.md")
-	opens("Realm root/sub", root .. "/provinces/root/sub/MAP.md")
+	opens("Realm province/sub", root .. "/provinces/province/sub/MAP.md")
+	local alias = root .. "/provinces/alias"
+	mode = "alias"
+	for _, destination in ipairs({ root, child }) do
+		assert(vim.uv.fs_symlink(destination, alias))
+		rejected("vertical Realm alias")
+		assert(#vim.fn.getcompletion("Realm province ", "cmdline") == 0
+			and realm.path() == vim.fn.expand("%:~:."):gsub("/", " › "), "Aliased registration invalidates the whole cache")
+		assert(vim.uv.fs_unlink(alias))
+	end
+	mode = "ok"
 	vim.g.realm_landing_file = "notes/100% ready.md"
 	opens("Realm /tools/editor", child .. "/notes/100% ready.md")
 	file(child .. "/notes/private")
@@ -160,10 +173,25 @@ local function maps()
 	vim.cmd.lcd({ args = { child }, magic = { file = false } })
 	vim.cmd.edit({ args = { outside .. "/MAP.md" }, magic = { file = false } })
 	local resolve = vim.fn.resolve
-	vim.fn.resolve = function() error("cannot resolve") end
+	vim.fn.resolve = function(path)
+		if path == outside .. "/MAP.md" then error("cannot resolve") end
+		return resolve(path)
+	end
 	rejected("Realm")
+	assert(errors[#errors]:find("Cannot resolve current file", 1, true))
+	opens("Realm /", home)
+	vim.cmd.edit({ args = { outside .. "/MAP.md" }, magic = { file = false } })
+	opens("Realm tools/editor", map)
 	vim.fn.resolve = resolve
+	vim.cmd.edit({ args = { outside .. "/MAP.md" }, magic = { file = false } })
 	opens("Realm", home) -- Named outside file beats province lcd.
+	vim.cmd.enew()
+	local getcwd = vim.fn.getcwd
+	vim.fn.getcwd = function() return tmp .. "/absent-cwd" end
+	rejected("Realm")
+	assert(errors[#errors]:find("Cannot resolve working directory", 1, true))
+	opens("Realm /tools/editor", map)
+	vim.fn.getcwd = getcwd
 	vim.cmd.enew()
 	vim.cmd.bcd({ args = { missing }, magic = { file = false } })
 	assert(vim.fn.getcwd() == missing and vim.fn.getcwd(-1, tab) == outside)
@@ -212,6 +240,8 @@ local function maps()
 	before_publish("Realm", function() vim.api.nvim_buf_set_name(buf, child .. "/renamed.lua") end)
 	assert(vim.api.nvim_get_current_buf() == buf and #errors == before + 1, "Rename blocks a stale edit")
 	assert(realm.path() == "late › tools/editor › renamed.lua", "Stale source still publishes current metadata")
+	before_publish("Realm /", function() vim.api.nvim_buf_set_name(buf, child .. "/again.lua") end)
+	assert(vim.api.nvim_get_current_buf() == buf, "Explicit destinations still guard raw name changes")
 	vim.cmd.enew()
 	before_publish("Realm", function() vim.cmd.tcd({ args = { outside }, magic = { file = false } }) end)
 	assert(vim.api.nvim_buf_get_name(0) == "", "Changed effective cwd blocks a stale edit")
@@ -219,6 +249,22 @@ local function maps()
 	vim.env.MONARCH_REALM_ROOT = root
 	assert(#vim.fn.getcompletion("Realm province ", "cmdline") == 0 and vim.api.nvim_buf_get_name(0) == "",
 		"Deselection discards scheduled metadata and edit")
+	local redraw = vim.cmd.redrawstatus
+	for _, response in ipairs({ "ok", "bad-kind" }) do
+		mode = response
+		before_publish("Realm /", function()
+			vim.cmd.redrawstatus = function(opts)
+				vim.cmd.redrawstatus = redraw
+				redraw(opts)
+				vim.env.MONARCH_REALM_ROOT = nil
+			end
+		end)
+		assert(not vim.env.MONARCH_REALM_ROOT, "Redraw hook ran")
+		vim.env.MONARCH_REALM_ROOT = root
+		assert(#vim.fn.getcompletion("Realm province ", "cmdline") == 0 and vim.api.nvim_buf_get_name(0) == ""
+			and #errors == before + 1, "Redraw deselection discards " .. response .. " silently")
+	end
+	mode = "ok"
 	vim.cmd.runtime("plugin/realm.lua")
 	assert(vim.wait(1000, function() return #vim.fn.getcompletion("Realm province ", "cmdline") > 0 end))
 	assert(vim.api.nvim_get_current_win() == win and vim.api.nvim_buf_get_name(0) == "" and #errors == before + 1,
@@ -252,7 +298,13 @@ local ok, err = xpcall(function()
 	end
 	run("Realm root")
 	check_browser(root)
+	local resolve = vim.fn.resolve
+	vim.fn.resolve = function(path)
+		if path == child .. "/MAP.md" then error("cannot resolve") end
+		return resolve(path)
+	end
 	run("Realm province tools/editor")
+	vim.fn.resolve = resolve
 	assert(level == vim.log.levels.INFO and errors[#errors]:find("Browsing province tools/editor", 1, true))
 	check_browser(child)
 	run("Realm province")
@@ -319,7 +371,8 @@ local ok, err = xpcall(function()
 	files.close = function() asked = true; return false end
 	before_publish("Realm", function() files.set_branch({ missing, missing .. "/worktrees", checkout }, { depth_focus = 1 }) end)
 	assert(not asked and files.get_explorer_state(), "Changed explorer focus prevents closing")
-	files.set_branch({ missing, missing .. "/worktrees", checkout }, { depth_focus = 3 })
+	before_publish("Realm /", function() files.set_branch({ missing, missing .. "/worktrees", checkout }, { depth_focus = 3 }) end)
+	assert(not asked and files.get_explorer_state(), "Explicit destinations still guard explorer focus")
 	vim.cmd("Realm")
 	assert(vim.wait(1000, function() return asked end))
 	assert(files.get_explorer_state() and vim.api.nvim_win_get_buf(target) == original, "Respect refused closure")
@@ -351,6 +404,19 @@ local ok, err = xpcall(function()
 	files.close = close
 	assert(vim.api.nvim_buf_get_name(0) == "", "Changed target buffer prevents the edit after close")
 	vim.api.nvim_set_current_buf(original)
+	vim.cmd("tab split")
+	files.open(checkout, false)
+	files.close = function()
+		assert(close())
+		vim.cmd("Realm tcd root")
+		return true
+	end
+	before = #calls
+	run("vertical Realm")
+	files.close = close
+	assert(#calls == before + 2 and vim.fn.getcwd(-1, 0) == root and vim.api.nvim_get_current_buf() == original
+		and vim.fn.winlayout()[1] == "leaf", "Warm tcd during normal close supersedes the pending split")
+	vim.cmd.tabclose()
 	files.open(checkout, false)
 	run("Realm province")
 	check_browser(missing) -- Explorer's province, not the underlying buffer's.
@@ -438,6 +504,7 @@ local ok, err = xpcall(function()
 	assert(errors[#errors]:find("Open a file", 1, true) and vim.fn.getcwd() == cwd, "Do not infer a province from a special buffer name")
 	vim.cmd.edit({ args = { root .. "/MAP.md" }, magic = { file = false } })
 	original = vim.api.nvim_get_current_buf()
+	vim.api.nvim_buf_delete(vim.fn.bufnr(missing .. "/MAP.md"), {})
 	vim.fn.delete(missing .. "/MAP.md")
 	run("Realm province no-readme")
 	check_browser(missing)
@@ -479,9 +546,23 @@ local ok, err = xpcall(function()
 	source.choose(source.items[2])
 	assert(vim.wait(1000, function() return files.get_explorer_state() ~= nil end), "Open the selected province")
 	check_browser(missing)
+	-- A deferred choice must expire immediately, not only when the next cache publishes.
+	local function supersede_choice(command)
+		local done = false
+		source.choose(source.items[2])
+		vim.cmd(command)
+		vim.schedule(function() done = true end)
+		assert(vim.wait(1000, function() return done end) and not files.get_explorer_state(), command .. " supersedes choice")
+	end
+	supersede_choice("Realm tcd root")
+	assert(vim.fn.getcwd() == root)
+	vim.cmd("tcd -")
+	source = nil
+	vim.cmd("Realm provinces")
+	assert(vim.wait(1000, function() return source ~= nil end))
 	-- The old task must neither open UI nor overwrite a newer successful refresh.
 	mode = "hold"
-	vim.cmd("Realm root")
+	supersede_choice("Realm root")
 	assert(held and files.get_explorer_state() == nil, "Command returned while CLI was pending")
 	mode = "ok"
 	run("Realm province tools/editor")
